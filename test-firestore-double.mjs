@@ -9,6 +9,7 @@ export class InMemoryFirestoreDouble {
   constructor() {
     this.docs = new Map();
     this.readEvents = [];
+    this.versions = new Map();
     this._txQueue = Promise.resolve();
   }
   _docRef(path) {
@@ -25,16 +26,22 @@ export class InMemoryFirestoreDouble {
         return {
           id: path.split('/').at(-1),
           exists: val !== undefined,
+          updateTime: db.versions.get(path) ?? 0,
           data: () => (val === undefined ? undefined : structuredClone(val)),
         };
       },
       async set(data) {
         db.docs.set(path, structuredClone(data));
+        db.versions.set(path, (db.versions.get(path) ?? 0) + 1);
       },
-      async update(patch) {
+      async update(patch, precondition) {
+        if (precondition && precondition.lastUpdateTime !== (db.versions.get(path) ?? 0)) {
+          throw Object.assign(new Error('FAILED_PRECONDITION'), {code:9});
+        }
         const cur = db.docs.get(path);
         if (!cur) throw new Error(`NOT_FOUND: ${path}`);
         db.docs.set(path, { ...structuredClone(cur), ...structuredClone(patch) });
+        db.versions.set(path, (db.versions.get(path) ?? 0) + 1);
       },
     };
   }
@@ -120,6 +127,7 @@ export class InMemoryFirestoreDouble {
       };
       const result = await fn(tx);
       for (const s of staged) {
+        this.versions.set(s.path, (this.versions.get(s.path) ?? 0) + 1);
         if (s.op === 'set') {
           this.docs.set(s.path, s.data);
         } else {

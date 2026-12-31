@@ -21,6 +21,9 @@ test('state counts are exact without returning submission documents; frozen coun
   assert.equal(open.result.length,6);
   assert.ok(open.result.every(x=>x.round.submittedCount===4&&x.round.reveal===undefined));
   assert.equal(open.events.filter(e=>e.kind==='count'&&e.path===collectionPath).length,6);
+  // Six caller-specific state reads plus one shared deadline precheck.
+  assert.equal(open.events.filter(e=>e.kind==='point'&&e.path==='sessions/'+sid).length,7);
+  assert.equal(open.events.filter(e=>e.kind==='point'&&e.path==='sessions/'+sid+'/rounds/'+rid).length,7);
   assert.equal(open.events.filter(e=>e.kind==='collection'&&e.path===collectionPath).length,0);
   assert.equal(open.events.filter(e=>e.kind==='point'&&e.path.startsWith(collectionPath+'/')).length,5);
   assert.deepEqual(open.result[1].me.receipt,{type:submitted[0].type,tileId:submitted[0].tileId,receivedAt:submitted[0].receivedAt});
@@ -61,4 +64,48 @@ test('concurrent deadline checks close once per process and do not refetch submi
   assert.equal(db.readEvents.filter(e=>e.kind==='collection'&&e.path.endsWith('/submissions')).length,1);
   assert.equal(repo.expiryFlights.size,0);
   await assert.rejects(repo.submit(sid,rid,guests[1],{type:'pass',idempotencyKey:'timed-late-1'}),e=>e.code==='ROUND_CLOSED');
+});
+
+test('failed deadline precheck is evicted and the next read closes with persisted tally',async()=>{
+  const db=new InMemoryFirestoreDouble();let now=100000;
+  const repo=new FirestoreGameRepository({db,packs:loadPacks(),clock:()=>now});
+  const lobby=await repo.createSession('host',{packId:'BINGO-DEMO-001',roundCount:5,durationSec:10});
+  await repo.joinSession(lobby.code,'learner');
+  const opened=await repo.command(lobby.sid,'host',{action:'start',expectedRevision:lobby.revision});
+  await repo.submit(lobby.sid,opened.round.rid,'learner',{type:'pass',idempotencyKey:'recover-pass-0'});
+  now=opened.round.deadlineAt;
+  const original=db.runTransaction.bind(db);
+  let failures=0;
+  db.runTransaction=async(fn)=>{failures++;throw new Error('synthetic transient transaction failure');};
+  const failed=await Promise.allSettled([repo.getPublicState(lobby.sid,'host'),repo.getPublicState(lobby.sid,'learner')]);
+  assert.ok(failed.every(x=>x.status==='rejected'));
+  assert.equal(failures,1);assert.equal(repo.expiryFlights.size,0);
+  db.runTransaction=original;
+  const closed=await repo.getPublicState(lobby.sid,'host');
+  assert.equal(closed.phase,'ROUND_CLOSED');assert.equal(closed.round.submittedCount,1);
+  assert.equal(closed.round.reveal,undefined);
+  assert.equal(repo.expiryFlights.size,0);
+});
+
+test('persisted stale closing claim is recoverable across independent repositories, with one immutable tally',async()=>{
+  const db=new InMemoryFirestoreDouble();let now=100000;
+  const opts={db,packs:loadPacks(),clock:()=>now};
+  const a=new FirestoreGameRepository(opts),b=new FirestoreGameRepository(opts);
+  const lobby=await a.createSession('host',{packId:'BINGO-DEMO-001',roundCount:5,durationSec:10});
+  await a.joinSession(lobby.code,'learner');
+  const opened=await a.command(lobby.sid,'host',{action:'start',expectedRevision:lobby.revision});
+  const rid=opened.round.rid;
+  const input={type:'pass',idempotencyKey:'recover-stale-claim'};
+  const receipt=await a.submit(lobby.sid,rid,'learner',input);
+  now=opened.round.deadlineAt+3001;
+  await db.collection('sessions').doc(lobby.sid).collection('rounds').doc(rid).update({
+    closeClaim:{token:'crashed-worker',deadlineAt:opened.round.deadlineAt,until:opened.round.deadlineAt+3000}
+  });
+  db.readEvents.length=0;
+  const result=await Promise.all([a.getPublicState(lobby.sid,'host'),b.getPublicState(lobby.sid,'learner')]);
+  assert.ok(result.every(x=>x.phase==='ROUND_CLOSED'&&x.round.submittedCount===1&&x.round.reveal===undefined));
+  assert.equal(result[0].revision,result[1].revision);
+  assert.equal(db.readEvents.filter(e=>e.kind==='collection'&&e.path.endsWith('/submissions')).length,1);
+  assert.equal((await db.collection('sessions').doc(lobby.sid).collection('rounds').doc(rid).get()).data().closeClaim,null);
+  assert.deepEqual(await b.submit(lobby.sid,rid,'learner',input),receipt);
 });

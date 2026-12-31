@@ -126,6 +126,7 @@ if (process.argv.includes('--worker')) {
         assert.equal(res.status,200,JSON.stringify(res.data));
         assert.equal(res.data.round.rid,rid);
         assert.equal(res.data.round.reveal,undefined);
+        assert.equal(res.data.round.closeClaim,undefined);
         if(guest&&i<80){
           assert.equal(res.data.me.receipt.receivedAt,receipts[i].receivedAt);
           assert.equal(res.data.me.receipt.type,receipts[i].type);
@@ -150,6 +151,7 @@ if (process.argv.includes('--worker')) {
     const closed=await req(b,statePath);
     assert.equal(closed.data.phase,'ROUND_CLOSED');
     assert.equal(closed.data.round.reveal,undefined);
+    assert.equal((await admin.db.collection('sessions').doc(sid).collection('rounds').doc(rid).get()).data().closeClaim,null);
     const frozen=await wave('frozen');
     assert.ok(frozen.every(({res})=>res.data.round.submittedCount===80&&res.data.phase==='ROUND_CLOSED'));
     assert.ok(frozen.every(({res})=>res.data.revision===closed.data.revision));
@@ -169,6 +171,24 @@ if (process.argv.includes('--worker')) {
       p95Ms:Math.round(spans.sort((x,y)=>x-y)[Math.ceil(spans.length*.95)-1]),maxMs:Math.round(Math.max(...spans)),
       waves:pollResults.map(x=>({label:x.label,ms:x.elapsedMs})),closedRevision:closed.data.revision,
       tally:{submitted:80,selected:70,pass:10,absent:20},nextCount:0}));
+
+    // Simulate a worker dying just after obtaining an advisory claim on the
+    // next round. Other processes must wait for the stored lease to expire,
+    // then recover exactly once without opening the answer key.
+    const nextRid=next.data.round.rid,nextDeadline=next.data.round.deadlineAt;
+    const nextRoundRef=admin.db.collection('sessions').doc(sid).collection('rounds').doc(nextRid);
+    await sleep(nextDeadline-Date.now()+20);
+    const crashUntil=Date.now()+3000;
+    await nextRoundRef.update({closeClaim:{token:'synthetic-crashed-worker',deadlineAt:nextDeadline,until:crashUntil}});
+    await sleep(crashUntil-Date.now()-250);
+    const recoveryStart=Date.now();
+    const recovered=await Promise.all([req(a,statePath),req(b,statePath),req(b,statePath,'GET',undefined,roster[0].idToken)]);
+    assert.ok(Date.now()>=crashUntil);
+    assert.ok(recovered.every(r=>r.status===200&&r.data.phase==='ROUND_CLOSED'&&r.data.round.submittedCount===0&&r.data.round.reveal===undefined&&r.data.round.closeClaim===undefined));
+    assert.equal(new Set(recovered.map(r=>r.data.revision)).size,1);
+    assert.equal(recovered[0].data.revision,next.data.revision+1);
+    assert.equal((await nextRoundRef.get()).data().closeClaim,null);
+    console.info('CLAIM_RECOVERY_RESULT',JSON.stringify({status:'recovered',elapsedMs:Date.now()-recoveryStart,closedRevision:recovered[0].data.revision,submitted:0}));
 
   });
 }

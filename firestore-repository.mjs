@@ -12,7 +12,7 @@
  *  - sessions/{sid}/practice/{uid}
  *  - sessions/{sid}/events/{eventId}
  */
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { bingoLines, shuffle, GameError, id, keyHash } from './game.mjs';
 
 const fail = (code, msg, status = 409) => {
@@ -20,6 +20,9 @@ const fail = (code, msg, status = 409) => {
 };
 const validInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const publicTile = t => ({ id: t.id, label: t.label });
+const CLOSE_CLAIM_MS = 3000;
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const claimConflict = e => [5, 9, 10, 'NOT_FOUND', 'FAILED_PRECONDITION', 'ABORTED'].includes(e?.code);
 
 export class FirestoreGameRepository {
   constructor({ db, packs, clock = Date.now, maxPlayers = 100, ttlMs = 4 * 60 * 60 * 1000 }) {
@@ -34,8 +37,8 @@ export class FirestoreGameRepository {
     // Serialize only admission transactions for a code on this Node instance.
     // Firestore transactions remain authoritative across processes.
     this.joinQueues = new Map();
-    // Coalesce simultaneous automatic deadline checks per round on this process.
-    // Cross-process synchronization remains solely the Firestore transaction.
+    // Coalesce simultaneous automatic deadline reads and closing per session on this process.
+    // Cross-process claim reduces contention; the close transaction remains authoritative.
     this.expiryFlights = new Map();
     this.maxQueuedJoins = Math.max(200, maxPlayers * 2);
   }
@@ -277,50 +280,105 @@ export class FirestoreGameRepository {
       generatedAt: now,
     };
     const nextRev = s.stateRevision + 1;
-    tx.update(this._roundRef(sid, r.rid), { closedAt: now, aggregateReady: true });
+    tx.update(this._roundRef(sid, r.rid), { closedAt: now, aggregateReady: true, closeClaim: null });
     tx.set(this._aggregateRef(sid, r.rid), agg);
     tx.update(this._sessionRef(sid), { status: 'ROUND_CLOSED', stateRevision: nextRev });
     return { agg, nextRev };
   }
 
   async expireRoundIfNeeded(sid) {
-    const now = this.clock();
+    // Share the entire precheck, not only the closing transaction. A large
+    // synchronized poll must not issue 100 duplicate session/round lookups
+    // before reaching the same transaction. No result is cached after the
+    // flight completes; each new burst observes the current persisted state.
+    const existing = this.expiryFlights.get(sid);
+    if (existing) return existing;
+    const flight = this._checkAndExpire(sid);
+    this.expiryFlights.set(sid, flight);
+    try {
+      await flight;
+    } finally {
+      if (this.expiryFlights.get(sid) === flight) this.expiryFlights.delete(sid);
+    }
+  }
+
+  async _checkAndExpire(sid) {
     const sessionSnap = await this._sessionRef(sid).get();
     if (!sessionSnap.exists) return;
     const s0 = sessionSnap.data();
-    if (s0.expiresAt <= now) return;
+    if (s0.expiresAt <= this.clock()) return;
     if (s0.status !== 'ROUND_OPEN' || !s0.currentRoundId) return;
     const roundSnap0 = await this._roundRef(sid, s0.currentRoundId).get();
     if (!roundSnap0.exists) return;
     const r0 = roundSnap0.data();
-    if (r0.deadlineAt === null || now < r0.deadlineAt) return;
+    if (r0.deadlineAt === null || this.clock() < r0.deadlineAt) return;
 
-    const flightKey = sid + ':' + s0.currentRoundId;
-    const existing = this.expiryFlights.get(flightKey);
-    if (existing) return existing;
-    const flight = this.db.runTransaction(async tx => {
-      const [sSnap, rSnap] = await Promise.all([
-        tx.get(this._sessionRef(sid)),
-        tx.get(this._roundRef(sid, s0.currentRoundId)),
-      ]);
-      if (!sSnap.exists || !rSnap.exists) return;
-      const s = sSnap.data();
-      const r = rSnap.data();
-      if (s.status !== 'ROUND_OPEN' || s.currentRoundId !== r.rid) return;
-      if (r.deadlineAt === null || this.clock() < r.deadlineAt) return;
-      // Recheck state before reading the full tally. Another instance may have
-      // closed or extended the round while this transaction was waiting.
-      const [cSnap, subsSnap] = await Promise.all([
-        tx.get(this._privateContentRef(sid)),
-        tx.get(this._submissionsCol(sid, r.rid)),
-      ]);
-      await this._closeRoundInTx(tx, sid, s, rSnap, cSnap.data().pack, subsSnap);
-    });
-    this.expiryFlights.set(flightKey, flight);
+    // Elect one closer with a conditional write on the existing round doc.
+    // This avoids two workers locking the same session while scanning answers.
+    // It is advisory: submissions use the persisted deadline, and the final
+    // transaction still validates every state/round condition before freezing.
+    const roundRef = this._roundRef(sid, r0.rid);
+    let snapshot = roundSnap0;
+    const token = randomUUID();
+    const started = Date.now();
+    for (;;) {
+      if (!snapshot.exists) return;
+      const round = snapshot.data();
+      const now = this.clock();
+      if (round.closedAt != null || round.deadlineAt === null || now < round.deadlineAt) return;
+      if (Date.now() - started > CLOSE_CLAIM_MS * 2) {
+        fail('CLOSE_BUSY', '마감 처리 중입니다. 다시 시도해 주세요.', 503);
+      }
+      if (round.closeClaim?.deadlineAt === round.deadlineAt && round.closeClaim.until > now) {
+        // Another worker is closing. Observe persisted close/extend or recover
+        // after its lease expires. No result is synthesized before commit.
+        await wait(75 + randomInt(40));
+        const current = await this._sessionRef(sid).get();
+        if (!current.exists || current.data().expiresAt <= this.clock() ||
+            current.data().status !== 'ROUND_OPEN' || current.data().currentRoundId !== round.rid) return;
+        snapshot = await roundRef.get();
+        continue;
+      }
+      try {
+        await roundRef.update({ closeClaim: { token, deadlineAt: round.deadlineAt, until: now + CLOSE_CLAIM_MS } },
+          { lastUpdateTime: snapshot.updateTime });
+        break;
+      } catch (e) {
+        if (!claimConflict(e)) throw e;
+        snapshot = await roundRef.get();
+      }
+    }
+
     try {
-      await flight;
+      await this.db.runTransaction(async tx => {
+        const [sSnap, rSnap] = await Promise.all([
+          tx.get(this._sessionRef(sid)),
+          tx.get(roundRef),
+        ]);
+        if (!sSnap.exists || !rSnap.exists) return;
+        const s = sSnap.data();
+        const r = rSnap.data();
+        if (s.expiresAt <= this.clock() || s.status !== 'ROUND_OPEN' || s.currentRoundId !== r.rid) return;
+        if (r.deadlineAt === null || this.clock() < r.deadlineAt) return;
+        // A stale claim does not give an owner authority to accept responses.
+        // The transaction alone determines the authoritative closed snapshot.
+        const [cSnap, subsSnap] = await Promise.all([
+          tx.get(this._privateContentRef(sid)),
+          tx.get(this._submissionsCol(sid, r.rid)),
+        ]);
+        await this._closeRoundInTx(tx, sid, s, rSnap, cSnap.data().pack, subsSnap);
+      });
     } finally {
-      if (this.expiryFlights.get(flightKey) === flight) this.expiryFlights.delete(flightKey);
+      // On failure or cancellation, clear only our claim, never another
+      // worker's. On process crash the short lease permits another worker.
+      try {
+        const latest = await roundRef.get();
+        if (latest.exists && latest.data().closeClaim?.token === token) {
+          await roundRef.update({closeClaim:null}, {lastUpdateTime:latest.updateTime});
+        }
+      } catch {
+        // Safe recovery via lease expiry; do not mask the original failure.
+      }
     }
   }
 
@@ -399,7 +457,7 @@ export class FirestoreGameRepository {
         if (!validInt(sec, 1, 60)) fail('BAD_SETTINGS', '연장시간 오류', 400);
         const nextDeadline = Math.min(r.deadlineAt + sec * 1000, now + 60000);
         const nextRev = s.stateRevision + 1;
-        tx.update(this._roundRef(sid, curRid), { deadlineAt: nextDeadline });
+        tx.update(this._roundRef(sid, curRid), { deadlineAt: nextDeadline, closeClaim: null });
         tx.update(this._sessionRef(sid), { stateRevision: nextRev });
         tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
         return;
