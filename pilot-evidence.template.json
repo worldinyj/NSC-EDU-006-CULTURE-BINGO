@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "unverified",
+  "dataClass": "fictional_only",
+  "buildCommit": null,
+  "approvals": {
+    "pilotAuthorization": "pending",
+    "networkAndCostAuthorization": "pending",
+    "volunteerConsent": "pending",
+    "contentExpertReview": "pending",
+    "securityAndPrivacyReview": "pending",
+    "retentionAndDeletionReview": "pending",
+    "facilitatorAcceptance": "pending",
+    "independentEvidenceReview": "pending",
+    "releaseAuthorization": "pending"
+  },
+  "stages": [
+    {
+      "id": "small",
+      "status": "not_run",
+      "stageAuthorized": "pending",
+      "date": null,
+      "participants": 0,
+      "devices": {
+        "iosPhones": 0,
+        "androidPhones": 0,
+        "hostComputer": 0,
+        "projectorDisplay": 0
+      },
+      "network": {
+        "classroomWifi": "not_run",
+        "cellularFallback": "not_run",
+        "controlledDisconnect": "not_run"
+      },
+      "metrics": {
+        "roundsCompleted": 0,
+        "successfulJoins": 0,
+        "verifiedReconnects": 0,
+        "verifiedReceipts": 0,
+        "responseSamples": 0,
+        "p95ResponseMs": null
+      },
+      "checks": {
+        "iosCameraQr": "not_run",
+        "androidCameraQr": "not_run",
+        "joinCodeFallback": "not_run",
+        "classroomWifi": "not_run",
+        "wifiLossReconnect": "not_run",
+        "cellularFallback": "not_run",
+        "sameBoardAndReceipt": "not_run",
+        "hostProjectorFlow": "not_run",
+        "fiveRoundsAndTimeLimit": "not_run",
+        "lateDuplicateRejected": "not_run",
+        "noAnswerBeforeReveal": "not_run",
+        "noGuestPrivateLeak": "not_run",
+        "smallGroupWithheld": "not_run",
+        "debriefClose": "not_run",
+        "touchTargetsAndLandscape": "not_run",
+        "keyboardAndFocus": "not_run",
+        "voiceOver": "not_run",
+        "talkBack": "not_run",
+        "zoomAndReducedMotion": "not_run",
+        "failureStopAndRecovery": "not_run",
+        "aggregateOnlyEvidence": "not_run"
+      }
+    },
+    {
+      "id": "classroom",
+      "status": "not_run",
+      "stageAuthorized": "pending",
+      "date": null,
+      "participants": 0,
+      "devices": {
+        "iosPhones": 0,
+        "androidPhones": 0,
+        "hostComputer": 0,
+        "projectorDisplay": 0
+      },
+      "network": {
+        "classroomWifi": "not_run",
+        "cellularFallback": "not_run",
+        "controlledDisconnect": "not_run"
+      },
+      "metrics": {
+        "roundsCompleted": 0,
+        "successfulJoins": 0,
+        "verifiedReconnects": 0,
+        "verifiedReceipts": 0,
+        "responseSamples": 0,
+        "p95ResponseMs": null
+      },
+      "checks": {
+        "iosCameraQr": "not_run",
+        "androidCameraQr": "not_run",
+        "joinCodeFallback": "not_run",
+        "classroomWifi": "not_run",
+        "wifiLossReconnect": "not_run",
+        "cellularFallback": "not_run",
+        "sameBoardAndReceipt": "not_run",
+        "hostProjectorFlow": "not_run",
+        "fiveRoundsAndTimeLimit": "not_run",
+        "lateDuplicateRejected": "not_run",
+        "noAnswerBeforeReveal": "not_run",
+        "noGuestPrivateLeak": "not_run",
+        "smallGroupWithheld": "not_run",
+        "debriefClose": "not_run",
+        "touchTargetsAndLandscape": "not_run",
+        "keyboardAndFocus": "not_run",
+        "voiceOver": "not_run",
+        "talkBack": "not_run",
+        "zoomAndReducedMotion": "not_run",
+        "failureStopAndRecovery": "not_run",
+        "aggregateOnlyEvidence": "not_run"
+      }
+    },
+    {
+      "id": "scale",
+      "status": "not_run",
+      "stageAuthorized": "pending",
+      "date": null,
+      "participants": 0,
+      "devices": {
+        "iosPhones": 0,
+        "androidPhones": 0,
+        "hostComputer": 0,
+        "projectorDisplay": 0
+      },
+      "network": {
+        "classroomWifi": "not_run",
+        "cellularFallback": "not_run",
+        "controlledDisconnect": "not_run"
+      },
+      "metrics": {
+        "roundsCompleted": 0,
+        "successfulJoins": 0,
+        "verifiedReconnects": 0,
+        "verifiedReceipts": 0,
+        "responseSamples": 0,
+        "p95ResponseMs": null
+      },
+      "checks": {
+        "iosCameraQr": "not_run",
+        "androidCameraQr": "not_run",
+        "joinCodeFallback": "not_run",
+        "classroomWifi": "not_run",
+        "wifiLossReconnect": "not_run",
+        "cellularFallback": "not_run",
+        "sameBoardAndReceipt": "not_run",
+        "hostProjectorFlow": "not_run",
+        "fiveRoundsAndTimeLimit": "not_run",
+        "lateDuplicateRejected": "not_run",
+        "noAnswerBeforeReveal": "not_run",
+        "noGuestPrivateLeak": "not_run",
+        "smallGroupWithheld": "not_run",
+        "debriefClose": "not_run",
+        "touchTargetsAndLandscape": "not_run",
+        "keyboardAndFocus": "not_run",
+        "voiceOver": "not_run",
+        "talkBack": "not_run",
+        "zoomAndReducedMotion": "not_run",
+        "failureStopAndRecovery": "not_run",
+        "aggregateOnlyEvidence": "not_run"
+      }
+    }
+  ]
+}

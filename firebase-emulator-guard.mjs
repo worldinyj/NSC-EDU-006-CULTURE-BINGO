@@ -19,11 +19,11 @@ export function assertLoopbackHostPort(raw, envName) {
   }
   const value = raw.trim();
   if (/^[a-z]+:\/\//i.test(value) || value.includes('/') || value.includes('@') || value.includes('?') || value.includes('#')) {
-    throw new Error(`${envName} must be <host>:<port> without scheme/path/credentials: ${value}`);
+    throw new Error(`${envName} must be <host>:<port> without scheme/path/credentials (value redacted)`);
   }
   const match = value.match(/^(\[::1\]|[^:]+):(\d+)$/);
   if (!match) {
-    throw new Error(`${envName} must match <host>:<port>: ${value}`);
+    throw new Error(`${envName} must match <host>:<port> (value redacted)`);
   }
   const [, host, portStr] = match;
   const port = Number(portStr);

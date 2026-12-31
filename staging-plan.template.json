@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "app": "NSC-EDU-006",
+  "mode": "planning",
+  "release": {
+    "version": null,
+    "commit": null,
+    "tree": null
+  },
+  "resources": {
+    "projectId": null,
+    "region": null,
+    "baseOrigin": null,
+    "networkScope": null,
+    "credentialMode": null,
+    "firestoreClientAccess": "deny_all",
+    "hostAuth": null,
+    "guestAuth": null,
+    "projectIsolationConfirmed": null,
+    "cloudAdapter": "not_implemented",
+    "maxInstances": null,
+    "requestConcurrency": null,
+    "maxParticipants": 100,
+    "pollIntervalMs": 1500,
+    "sessionMinutes": null,
+    "classesPerMonth": null,
+    "monthlyBudgetKrw": null,
+    "budgetAlerts": null,
+    "stopProcedure": null,
+    "deployEnabled": false
+  },
+  "retention": {
+    "accessHours": null,
+    "rawDays": null,
+    "anonymousAggregateDays": null,
+    "ttlTimestamp": null,
+    "recursiveCleanup": null,
+    "logRawChoices": false,
+    "logTokens": false,
+    "retainRealNames": false
+  },
+  "checks": {
+    "sourceRights": {
+      "ownerRole": "content_expert",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "consentAndPrivacy": {
+      "ownerRole": "privacy_owner",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "projectIsolation": {
+      "ownerRole": "service_owner",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "budgetAndStopProcedure": {
+      "ownerRole": "finance_owner",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "iamAndSecretStorage": {
+      "ownerRole": "security_owner",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "cloudAdapterAndApprovedOnly": {
+      "ownerRole": "developer",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "authenticatedStagingSmoke": {
+      "ownerRole": "developer",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "ttlAndRecursiveDeletion": {
+      "ownerRole": "privacy_owner",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "redactedLoggingAndAlerts": {
+      "ownerRole": "security_owner",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "canaryAndRollback": {
+      "ownerRole": "service_owner",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "physicalPilot": {
+      "ownerRole": "facilitator",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    },
+    "releaseSignoff": {
+      "ownerRole": "release_owner",
+      "state": "pending",
+      "evidenceRef": null,
+      "checkedAt": null
+    }
+  }
+}
