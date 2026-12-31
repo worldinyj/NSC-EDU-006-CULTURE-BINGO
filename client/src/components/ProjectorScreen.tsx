@@ -1,3 +1,4 @@
+import { LearningGuide } from './LearningGuide';
 import { PracticeDebrief } from './PracticeDebrief';
 import { PreviewEntryCard } from './PreviewEntryCard';
 import { QrJoinCard } from './QrJoinCard';
@@ -87,6 +88,7 @@ export function ProjectorScreen({
           <p className="muted centered sp">
             현재 참가 인원 <strong className="projector-emphasis">{state.participants}명</strong>
           </p>
+          <LearningGuide state={state} role="projector" />
         </div>
       )}
 
@@ -147,6 +149,7 @@ export function ProjectorScreen({
                 <h2>{reveal.explanation}</h2>
               </div>
             )}
+            {state.phase === 'ROUND_REVEALED' && <LearningGuide state={state} role="projector" />}
           </div>
         )}
     </section>

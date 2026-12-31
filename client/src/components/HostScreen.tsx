@@ -1,3 +1,4 @@
+import { LearningGuide } from './LearningGuide';
 import { PracticeDebrief } from './PracticeDebrief';
 import { useEffect, useState, type FormEvent } from 'react';
 import { PreviewEntryCard } from './PreviewEntryCard';
@@ -488,6 +489,8 @@ export function HostScreen({
           )}
         </div>
 
+        {state.phase === 'LOBBY' && <LearningGuide state={state} role="host" />}
+
         {state.phase === 'FINISHED' && <PracticeDebrief state={state} busy={busy} onClose={() => void onSendCommand('closePractice')} />}
 
         {reveal && state.phase !== 'FINISHED' && (
@@ -515,6 +518,8 @@ export function HostScreen({
             </p>
           </div>
         )}
+
+        {state.phase === 'ROUND_REVEALED' && <LearningGuide state={state} role="host" />}
 
         {state.phase !== 'CANCELLED' && state.phase !== 'FINISHED' && (
           <button

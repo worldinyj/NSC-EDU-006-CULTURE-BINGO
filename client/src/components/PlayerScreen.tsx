@@ -1,3 +1,4 @@
+import { LearningGuide } from './LearningGuide';
 import { useState, type FormEvent } from 'react';
 import { BingoBoard } from './BingoBoard';
 import { PreviewEntryCard } from './PreviewEntryCard';
@@ -176,6 +177,7 @@ export function PlayerScreen({
           </div>
           <h1 className="sp">시작을 기다리고 있어요.</h1>
           <div className="banner">강사가 게임을 시작하면 첫 번째 상황이 열립니다.</div>
+          <LearningGuide state={state} role="player" />
           {previewMode && (
             <button
               type="button"
@@ -415,6 +417,7 @@ export function PlayerScreen({
         </div>
 
         <RevealFeedback state={state} />
+        {state.phase === 'ROUND_REVEALED' && <LearningGuide state={state} role="player" />}
       </section>
     </div>
   );
