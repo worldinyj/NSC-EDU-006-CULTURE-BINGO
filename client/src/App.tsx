@@ -33,12 +33,22 @@ export function App(props: AppProps = {}) {
     transport: controller.transport,
   });
 
+  const isPlayerRoundOpen = Boolean(
+    controller.role === 'player' &&
+      controller.state?.phase === 'ROUND_OPEN' &&
+      controller.state.me,
+  );
+
   return (
-    <main className="shell">
+    <main
+      className={isPlayerRoundOpen ? 'shell shell-player-open' : 'shell'}
+      data-player-round-open={isPlayerRoundOpen ? 'true' : 'false'}
+    >
       <AppHeader
         role={controller.role}
         authMode={controller.authMode}
         previewMode={controller.previewMode}
+        compact={isPlayerRoundOpen}
         onSelectRole={controller.switchRole}
       />
 
@@ -58,6 +68,7 @@ export function App(props: AppProps = {}) {
       {controller.previewMode && (
         <PreviewBanner
           busy={controller.busy}
+          compact={isPlayerRoundOpen}
           onReset={controller.resetPreview}
           onExit={() => void controller.exitPreview()}
         />
