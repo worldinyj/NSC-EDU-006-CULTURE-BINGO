@@ -258,7 +258,7 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
 
   // Version & preview entry rendered
   await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
-  assert.match(env.container.textContent, /v0\.4\.2-dev/);
+  assert.match(env.container.textContent, /v0\.4\.3-dev/);
   assert.match(env.container.textContent, /비운영 개발용/);
 
   // 1. Start isolated 6-participant preview session

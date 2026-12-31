@@ -123,8 +123,9 @@ export class FirestoreGameRepository {
       .sort((a, b) => b.createdAt - a.createdAt);
   }
 
-  async createSession(ownerUid, { packId, roundCount = 8, durationSec = 15, manualClose = false } = {}) {
+  async createSession(ownerUid, { packId, packVersion, roundCount = 8, durationSec = 15, manualClose = false } = {}) {
     const pack = this.packs.get(packId);
+    if (pack && packVersion !== undefined && packVersion !== pack.version) fail('PACK_VERSION_CHANGED', '콘텐츠 판본이 변경되었습니다. 최신 목록을 확인해 주세요.', 409);
     if (!pack || !validInt(roundCount, 5, pack.rounds.length) || !validInt(durationSec, 10, 60) || typeof manualClose !== 'boolean') {
       fail('BAD_SETTINGS', '팩 또는 설정 오류', 400);
     }

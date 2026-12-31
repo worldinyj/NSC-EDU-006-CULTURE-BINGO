@@ -5,13 +5,19 @@ import { resolve, dirname } from 'node:path';
 import { timingSafeEqual, createHash, randomUUID } from 'node:crypto';
 import {SnapshotStore} from './snapshot-store.mjs';
 import {encodeJoinQr} from './qr-encoder.mjs';
-import {MemoryGame,GameError,token,validatePack} from './game.mjs';
+import {MemoryGame,GameError,token} from './game.mjs';
 import {assertLoopbackHostPort,initEmulatorAdmin} from './firebase-emulator-guard.mjs';
 import {createFirebaseAuthVerifier} from './firebase-auth-adapter.mjs';
 import {FirestoreGameRepository} from './firestore-repository.mjs';
+import {allowedHosts, newestDraftPacks, readJsonFile} from './content-review.mjs';
 const here=dirname(fileURLToPath(import.meta.url)),root=here;
-const read=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
-export function loadPacks(){const {framework,behaviors,packs}=read('content-bundle.json');return packs.map(p=>validatePack(p,framework,behaviors));}
+// Optional staged archive is a local-only development input. Approval ledger
+// verification is offline; there is intentionally still no production mode.
+export function loadPacks({bundlePath=process.env.CONTENT_BUNDLE_PATH||resolve(root,'content-bundle.json'),sourceHosts=allowedHosts(process.env.CONTENT_PUBLIC_SOURCE_HOSTS||'')}={}){
+ const packs=newestDraftPacks(readJsonFile(bundlePath),{sourceHosts});
+ if(!packs.length)throw Error('No validated draft content packs.');
+ return packs;
+}
 const equal=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);};
 const send=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(obj));};
 const err=(code,msg,status=400)=>{throw new GameError(code,msg,status);};
@@ -42,8 +48,10 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
  const packMeta=()=>packs.map(p=>({id:p.packId,title:p.title,version:p.version,roundCount:p.rounds.length,audience:p.audience,draft:true}));
  const previewPublicState=(s,actor)=>({...previewGame.publicState(s,actor),code:'DEMO00',previewOnly:true,realParticipantsAllowed:false});
  function createPreviewSession(pa,input={}){
+  const pack=packs.find(p=>p.packId===(input.packId||packs[0].packId));
+  if(pack&&input.packVersion!==undefined&&input.packVersion!==pack.version)err('PACK_VERSION_CHANGED','콘텐츠 판본이 변경되었습니다. 최신 목록을 확인해 주세요.',409);
   for(const old of [...previewGame.sessions.values()])if(old.owner===pa.owner){previewGame.sessions.delete(old.sid);previewGame.codes.delete(old.code);}
-  const s=previewGame.create(pa.owner,{packId:input.packId||packs[0].packId,roundCount:input.roundCount??8,durationSec:input.durationSec??30,manualClose:Boolean(input.manualClose)});
+  const s=previewGame.create(pa.owner,{packId:input.packId||packs[0].packId,packVersion:input.packVersion,roundCount:input.roundCount??8,durationSec:input.durationSec??30,manualClose:Boolean(input.manualClose)});
   previewGame.join(s.code,pa.guest);s.players.get(pa.guest).name='미리보기 체험자';
   pa.bots.forEach((bot,i)=>{previewGame.join(s.code,bot);s.players.get(bot).name='모의 참여자 0'+(i+1);});
   return s;
