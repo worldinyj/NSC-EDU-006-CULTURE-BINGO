@@ -184,6 +184,7 @@ export interface PendingSubmission {
 
 export interface CreateSessionInput {
   packId: string;
+  packVersion?: number;
   roundCount: number;
   durationSec: number;
   manualClose: boolean;
@@ -200,7 +201,7 @@ export const BINGO_LINES: readonly (readonly [number, number, number])[] = [
   [2, 4, 6],
 ];
 
-export const APP_UI_VERSION = 'v0.4.2-dev';
+export const APP_UI_VERSION = 'v0.4.3-dev';
 
 export function formatCountdown(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
