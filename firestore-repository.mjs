@@ -1,0 +1,653 @@
+/**
+ * Firestore Admin SDK repository adapter for NSC-EDU-006 CULTURE BINGO (v0.3.0-dev).
+ * Mirrors TRD Section 3 collections and transaction guarantees:
+ *  - instructorAllowlist/{uid}
+ *  - joinCodes/{code}
+ *  - sessions/{sid}
+ *  - sessions/{sid}/private/content   (server-only frozen pack snapshot + answers)
+ *  - sessions/{sid}/participants/{uid}
+ *  - sessions/{sid}/rounds/{rid}
+ *  - sessions/{sid}/rounds/{rid}/submissions/{uid}  (1-per-uid immutable doc, zero session hotspot)
+ *  - sessions/{sid}/rounds/{rid}/results/aggregate
+ *  - sessions/{sid}/practice/{uid}
+ *  - sessions/{sid}/events/{eventId}
+ */
+import { randomInt } from 'node:crypto';
+import { bingoLines, shuffle, GameError, id, keyHash } from './game.mjs';
+
+const fail = (code, msg, status = 409) => {
+  throw new GameError(code, msg, status);
+};
+const validInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const publicTile = t => ({ id: t.id, label: t.label });
+
+export class FirestoreGameRepository {
+  constructor({ db, packs, clock = Date.now, maxPlayers = 100, ttlMs = 4 * 60 * 60 * 1000 }) {
+    if (!db || typeof db.collection !== 'function' || typeof db.runTransaction !== 'function') {
+      throw new Error('Firestore Admin db instance is required.');
+    }
+    this.db = db;
+    this.clock = clock;
+    this.packs = new Map(packs.map(p => [p.packId, p]));
+    this.maxPlayers = maxPlayers;
+    this.ttlMs = ttlMs;
+  }
+
+  _allowlistRef(uid) {
+    return this.db.collection('instructorAllowlist').doc(uid);
+  }
+  _joinCodeRef(code) {
+    return this.db.collection('joinCodes').doc(code);
+  }
+  _sessionRef(sid) {
+    return this.db.collection('sessions').doc(sid);
+  }
+  _privateContentRef(sid) {
+    return this._sessionRef(sid).collection('private').doc('content');
+  }
+  _participantsCol(sid) {
+    return this._sessionRef(sid).collection('participants');
+  }
+  _participantRef(sid, uid) {
+    return this._participantsCol(sid).doc(uid);
+  }
+  _roundsCol(sid) {
+    return this._sessionRef(sid).collection('rounds');
+  }
+  _roundRef(sid, rid) {
+    return this._roundsCol(sid).doc(rid);
+  }
+  _submissionsCol(sid, rid) {
+    return this._roundRef(sid, rid).collection('submissions');
+  }
+  _submissionRef(sid, rid, uid) {
+    return this._submissionsCol(sid, rid).doc(uid);
+  }
+  _aggregateRef(sid, rid) {
+    return this._roundRef(sid, rid).collection('results').doc('aggregate');
+  }
+  _practiceRef(sid, uid) {
+    return this._sessionRef(sid).collection('practice').doc(uid);
+  }
+  _eventRef(sid, eventId) {
+    return this._sessionRef(sid).collection('events').doc(eventId);
+  }
+
+  async isInstructorAllowed(uid) {
+    const snap = await this._allowlistRef(uid).get();
+    return Boolean(snap.exists && snap.data()?.enabled === true);
+  }
+
+  async setInstructorAllowlist(uid, { enabled = true, role = 'instructor' } = {}) {
+    await this._allowlistRef(uid).set({ enabled: Boolean(enabled), role, createdAt: this.clock() });
+  }
+
+  listPacks() {
+    return [...this.packs.values()].map(p => ({
+      id: p.packId,
+      title: p.title,
+      version: p.version,
+      roundCount: p.rounds.length,
+      audience: p.audience,
+      draft: true,
+    }));
+  }
+
+  async listHostSessions(ownerUid) {
+    const now = this.clock();
+    const snap = await this.db.collection('sessions').where('ownerUid', '==', ownerUid).get();
+    return snap.docs
+      .map(d => d.data())
+      .filter(s => s && s.status !== 'CANCELLED' && s.expiresAt > now)
+      .map(s => ({
+        sid: s.sid,
+        code: s.code,
+        title: s.packMeta.title,
+        phase: s.status,
+        participants: s.rosterCount,
+        createdAt: s.createdAt,
+      }))
+      .sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  async createSession(ownerUid, { packId, roundCount = 8, durationSec = 15, manualClose = false } = {}) {
+    const pack = this.packs.get(packId);
+    if (!pack || !validInt(roundCount, 5, pack.rounds.length) || !validInt(durationSec, 10, 60) || typeof manualClose !== 'boolean') {
+      fail('BAD_SETTINGS', '팩 또는 설정 오류', 400);
+    }
+
+    const frozenPack = structuredClone(pack);
+    const packHash = keyHash(frozenPack);
+    const now = this.clock();
+    const sid = id();
+
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const code = String(randomInt(100000, 1000000));
+      const reserved = await this.db.runTransaction(async tx => {
+        const codeSnap = await tx.get(this._joinCodeRef(code));
+        if (codeSnap.exists && codeSnap.data().expiresAt > now) {
+          return false;
+        }
+        const sessionDoc = {
+          sid,
+          code,
+          ownerUid,
+          status: 'LOBBY',
+          stateRevision: 1,
+          packId: frozenPack.packId,
+          packVersion: frozenPack.version,
+          packHash,
+          packMeta: {
+            id: frozenPack.packId,
+            title: frozenPack.title,
+            version: frozenPack.version,
+            draft: true,
+          },
+          settings: { roundCount, durationSec, manualClose },
+          currentRoundId: null,
+          currentRoundIndex: -1,
+          rosterCount: 0,
+          createdAt: now,
+          expiresAt: now + this.ttlMs,
+        };
+        tx.set(this._joinCodeRef(code), { sessionId: sid, expiresAt: sessionDoc.expiresAt });
+        tx.set(this._sessionRef(sid), sessionDoc);
+        tx.set(this._privateContentRef(sid), { pack: frozenPack, packHash, createdAt: now });
+        tx.set(this._eventRef(sid, id()), {
+          command: 'create',
+          actorRole: 'host',
+          at: now,
+          revision: 1,
+          outcome: 'ok',
+        });
+        return sessionDoc;
+      });
+      if (reserved) {
+        return this.getPublicState(sid, ownerUid);
+      }
+    }
+    fail('CAPACITY', '참가코드 생성에 실패했습니다. 다시 시도해 주세요.', 503);
+  }
+
+  async joinSession(code, guestUid) {
+    if (!/^\d{6}$/.test(code ?? '')) fail('INVALID_CODE', '6자리 코드를 입력해 주세요.', 400);
+    const now = this.clock();
+
+    const sid = await this.db.runTransaction(async tx => {
+      const codeSnap = await tx.get(this._joinCodeRef(code));
+      if (!codeSnap.exists || codeSnap.data().expiresAt <= now) {
+        fail('SESSION_NOT_FOUND', '참가코드를 확인해 주세요.', 404);
+      }
+      const targetSid = codeSnap.data().sessionId;
+      const [sessionSnap, contentSnap, participantSnap] = await Promise.all([
+        tx.get(this._sessionRef(targetSid)),
+        tx.get(this._privateContentRef(targetSid)),
+        tx.get(this._participantRef(targetSid, guestUid)),
+      ]);
+      if (!sessionSnap.exists || sessionSnap.data().expiresAt <= now) {
+        fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+      }
+      const s = sessionSnap.data();
+      if (participantSnap.exists) {
+        return targetSid;
+      }
+      if (s.status !== 'LOBBY') {
+        fail('JOIN_CLOSED', '이미 시작되었습니다. 다음 세션을 이용해 주세요.', 409);
+      }
+      if (s.rosterCount >= this.maxPlayers) {
+        fail('SESSION_FULL', '정원이 찼습니다.', 409);
+      }
+      const pack = contentSnap.data().pack;
+      const nextCount = s.rosterCount + 1;
+      tx.set(this._participantRef(targetSid, guestUid), {
+        uid: guestUid,
+        name: '초록별 ' + String(nextCount).padStart(2, '0'),
+        boardTileIds: shuffle(pack.tiles.map(t => t.id)),
+        markedTileIds: [],
+        practiceTileId: null,
+        joinedAt: now,
+      });
+      tx.update(this._sessionRef(targetSid), { rosterCount: nextCount });
+      return targetSid;
+    });
+
+    return this.getPublicState(sid, guestUid);
+  }
+
+  async _closeRoundInTx(tx, sid, s, roundSnap, contentPack, submissionsSnap) {
+    if (s.status !== 'ROUND_OPEN' || !roundSnap.exists) return null;
+    const r = roundSnap.data();
+    const spec = contentPack.rounds[r.index];
+    let recognized = 0;
+    let pass = 0;
+    let selected = 0;
+    const counts = {};
+    for (const doc of submissionsSnap.docs) {
+      const x = doc.data();
+      if (x.type === 'pass') {
+        pass++;
+        continue;
+      }
+      selected++;
+      counts[x.tileId] = (counts[x.tileId] ?? 0) + 1;
+      if (spec.acceptedTileIds.includes(x.tileId)) recognized++;
+    }
+    const now = this.clock();
+    const agg = {
+      roster: s.rosterCount,
+      submitted: submissionsSnap.docs.length,
+      selected,
+      pass,
+      absent: Math.max(0, s.rosterCount - submissionsSnap.docs.length),
+      recognized,
+      counts,
+      bingoParticipants: null,
+      resultHash: keyHash({ rid: r.rid, roster: s.rosterCount, submitted: submissionsSnap.docs.length, selected, pass, recognized, counts }),
+      generatedAt: now,
+    };
+    const nextRev = s.stateRevision + 1;
+    tx.update(this._roundRef(sid, r.rid), { closedAt: now, aggregateReady: true });
+    tx.set(this._aggregateRef(sid, r.rid), agg);
+    tx.update(this._sessionRef(sid), { status: 'ROUND_CLOSED', stateRevision: nextRev });
+    return { agg, nextRev };
+  }
+
+  async expireRoundIfNeeded(sid) {
+    const now = this.clock();
+    const sessionSnap = await this._sessionRef(sid).get();
+    if (!sessionSnap.exists) return;
+    const s0 = sessionSnap.data();
+    if (s0.expiresAt <= now) return;
+    if (s0.status !== 'ROUND_OPEN' || !s0.currentRoundId) return;
+    const roundSnap0 = await this._roundRef(sid, s0.currentRoundId).get();
+    if (!roundSnap0.exists) return;
+    const r0 = roundSnap0.data();
+    if (r0.deadlineAt === null || now < r0.deadlineAt) return;
+
+    await this.db.runTransaction(async tx => {
+      const [sSnap, cSnap, rSnap, subsSnap] = await Promise.all([
+        tx.get(this._sessionRef(sid)),
+        tx.get(this._privateContentRef(sid)),
+        tx.get(this._roundRef(sid, s0.currentRoundId)),
+        tx.get(this._submissionsCol(sid, s0.currentRoundId)),
+      ]);
+      if (!sSnap.exists || !rSnap.exists) return;
+      const s = sSnap.data();
+      const r = rSnap.data();
+      if (s.status !== 'ROUND_OPEN' || s.currentRoundId !== r.rid) return;
+      if (r.deadlineAt === null || this.clock() < r.deadlineAt) return;
+      await this._closeRoundInTx(tx, sid, s, rSnap, cSnap.data().pack, subsSnap);
+    });
+  }
+
+  async command(sid, hostUid, input) {
+    await this.expireRoundIfNeeded(sid);
+    const now = this.clock();
+
+    await this.db.runTransaction(async tx => {
+      const [sSnap, cSnap] = await Promise.all([
+        tx.get(this._sessionRef(sid)),
+        tx.get(this._privateContentRef(sid)),
+      ]);
+      if (!sSnap.exists || sSnap.data().expiresAt <= now) {
+        fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+      }
+      const s = sSnap.data();
+      if (s.ownerUid !== hostUid) {
+        fail('FORBIDDEN', '강사 권한이 필요합니다.', 403);
+      }
+      if (!input || input.expectedRevision !== s.stateRevision) {
+        fail('STATE_CONFLICT', '게임 상태가 변경되었습니다. 새로고침해 주세요.', 409);
+      }
+      const { action } = input;
+      const curRid = s.currentRoundId;
+      if (input.roundId && input.roundId !== curRid) {
+        fail('STATE_CONFLICT', '라운드가 변경되었습니다.', 409);
+      }
+
+      const contentPack = cSnap.data().pack;
+      const rSnap = curRid ? await tx.get(this._roundRef(sid, curRid)) : null;
+      const r = rSnap?.exists ? rSnap.data() : null;
+
+      // Read extra docs BEFORE any writes (Firestore transaction requirement)
+      let subsSnap = null;
+      let partsSnap = null;
+      let aggSnap = null;
+      if (action === 'close' && s.status === 'ROUND_OPEN' && curRid) {
+        subsSnap = await tx.get(this._submissionsCol(sid, curRid));
+      } else if (action === 'reveal' && s.status === 'ROUND_CLOSED' && curRid) {
+        [subsSnap, partsSnap, aggSnap] = await Promise.all([
+          tx.get(this._submissionsCol(sid, curRid)),
+          tx.get(this._participantsCol(sid)),
+          tx.get(this._aggregateRef(sid, curRid)),
+        ]);
+      }
+
+      // Now execute validated state transition writes
+      if (action === 'start' && s.status === 'LOBBY') {
+        if (s.rosterCount < 1) fail('NO_PLAYERS', '참가자가 필요합니다.', 409);
+        const rid = id();
+        const nextIndex = 0;
+        const spec = contentPack.rounds[nextIndex];
+        const nextRev = s.stateRevision + 1;
+        tx.set(this._roundRef(sid, rid), {
+          rid,
+          index: nextIndex,
+          scenario: spec.scenario,
+          openedAt: now,
+          deadlineAt: s.settings.manualClose ? null : now + s.settings.durationSec * 1000,
+          closedAt: null,
+          revealedAt: null,
+          aggregateReady: false,
+        });
+        tx.update(this._sessionRef(sid), {
+          status: 'ROUND_OPEN',
+          currentRoundId: rid,
+          currentRoundIndex: nextIndex,
+          stateRevision: nextRev,
+        });
+        tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
+        return;
+      }
+
+      if (action === 'extend' && s.status === 'ROUND_OPEN' && r && r.deadlineAt !== null) {
+        const sec = input.seconds ?? 5;
+        if (!validInt(sec, 1, 60)) fail('BAD_SETTINGS', '연장시간 오류', 400);
+        const nextDeadline = Math.min(r.deadlineAt + sec * 1000, now + 60000);
+        const nextRev = s.stateRevision + 1;
+        tx.update(this._roundRef(sid, curRid), { deadlineAt: nextDeadline });
+        tx.update(this._sessionRef(sid), { stateRevision: nextRev });
+        tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
+        return;
+      }
+
+      if (action === 'close' && s.status === 'ROUND_OPEN' && r) {
+        const res = await this._closeRoundInTx(tx, sid, s, rSnap, contentPack, subsSnap);
+        tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: res.nextRev, outcome: 'ok' });
+        return;
+      }
+
+      if (action === 'reveal' && s.status === 'ROUND_CLOSED' && r && r.aggregateReady && aggSnap?.exists) {
+        const spec = contentPack.rounds[r.index];
+        const acceptedSet = new Set(spec.acceptedTileIds);
+        const subMap = new Map(subsSnap.docs.map(d => [d.id, d.data()]));
+        let bingoCount = 0;
+
+        for (const pDoc of partsSnap.docs) {
+          const p = pDoc.data();
+          const marks = new Set(p.markedTileIds || []);
+          const sub = subMap.get(p.uid);
+          let changed = false;
+          if (sub && sub.type === 'select' && acceptedSet.has(sub.tileId) && !marks.has(sub.tileId)) {
+            marks.add(sub.tileId);
+            changed = true;
+          }
+          if (bingoLines(p.boardTileIds, marks).length > 0) bingoCount++;
+          if (changed) {
+            tx.update(this._participantRef(sid, p.uid), { markedTileIds: [...marks] });
+          }
+        }
+
+        const nextRev = s.stateRevision + 1;
+        tx.update(this._aggregateRef(sid, curRid), {
+          bingoParticipants: s.rosterCount >= 3 ? bingoCount : null,
+        });
+        tx.update(this._roundRef(sid, curRid), { revealedAt: now });
+        tx.update(this._sessionRef(sid), { status: 'ROUND_REVEALED', stateRevision: nextRev });
+        tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
+        return;
+      }
+
+      if (action === 'next' && s.status === 'ROUND_REVEALED' && s.currentRoundIndex + 1 < s.settings.roundCount) {
+        const nextIndex = s.currentRoundIndex + 1;
+        const spec = contentPack.rounds[nextIndex];
+        const rid = id();
+        const nextRev = s.stateRevision + 1;
+        tx.set(this._roundRef(sid, rid), {
+          rid,
+          index: nextIndex,
+          scenario: spec.scenario,
+          openedAt: now,
+          deadlineAt: s.settings.manualClose ? null : now + s.settings.durationSec * 1000,
+          closedAt: null,
+          revealedAt: null,
+          aggregateReady: false,
+        });
+        tx.update(this._sessionRef(sid), {
+          status: 'ROUND_OPEN',
+          currentRoundId: rid,
+          currentRoundIndex: nextIndex,
+          stateRevision: nextRev,
+        });
+        tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
+        return;
+      }
+
+      if (action === 'finish' && s.status === 'ROUND_REVEALED') {
+        const nextRev = s.stateRevision + 1;
+        tx.update(this._sessionRef(sid), { status: 'FINISHED', stateRevision: nextRev });
+        tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
+        return;
+      }
+
+      if (action === 'cancel' && !['FINISHED', 'CANCELLED'].includes(s.status)) {
+        const nextRev = s.stateRevision + 1;
+        tx.update(this._sessionRef(sid), { status: 'CANCELLED', stateRevision: nextRev });
+        tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
+        return;
+      }
+
+      fail('BAD_STATE', '현재 단계에서는 이 조작을 할 수 없습니다.', 409);
+    });
+
+    return this.getPublicState(sid, hostUid);
+  }
+
+  async submit(sid, rid, guestUid, input) {
+    if (!input || !['pass', 'select'].includes(input.type) || typeof input.idempotencyKey !== 'string' || input.idempotencyKey.length < 8 || input.idempotencyKey.length > 100) {
+      fail('INVALID_REQUEST', '요청 형식 오류', 400);
+    }
+    const tileId = input.type === 'select' ? input.tileId : null;
+    if (input.type === 'pass' && input.tileId != null) {
+      fail('INVALID_REQUEST', '패스에 타일을 지정할 수 없습니다.', 400);
+    }
+
+    await this.expireRoundIfNeeded(sid);
+
+    return this.db.runTransaction(async tx => {
+      const now = this.clock();
+      const [sSnap, pSnap, rSnap, subSnap] = await Promise.all([
+        tx.get(this._sessionRef(sid)),
+        tx.get(this._participantRef(sid, guestUid)),
+        tx.get(this._roundRef(sid, rid)),
+        tx.get(this._submissionRef(sid, rid, guestUid)),
+      ]);
+      if (!sSnap.exists || sSnap.data().expiresAt <= now) {
+        fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+      }
+      if (!pSnap.exists) {
+        fail('NOT_MEMBER', '참가코드로 입장해 주세요.', 403);
+      }
+      if (!rSnap.exists) {
+        fail('ROUND_NOT_FOUND', '라운드 없음', 404);
+      }
+
+      if (subSnap.exists) {
+        const old = subSnap.data();
+        if (old.key === input.idempotencyKey && old.type === input.type && old.tileId === tileId) {
+          return old;
+        }
+        fail('ALREADY_SUBMITTED', '이미 제출되었습니다.', 409);
+      }
+
+      const s = sSnap.data();
+      const r = rSnap.data();
+      const p = pSnap.data();
+      if (s.status !== 'ROUND_OPEN' || s.currentRoundId !== rid || (r.deadlineAt !== null && now >= r.deadlineAt)) {
+        fail('ROUND_CLOSED', '응답 시간이 종료되었습니다.', 409);
+      }
+      if (input.type === 'select' && (!p.boardTileIds.includes(tileId) || (p.markedTileIds || []).includes(tileId))) {
+        fail('INVALID_TILE', '선택할 수 없는 칸입니다.', 400);
+      }
+
+      const rec = {
+        uid: guestUid,
+        key: input.idempotencyKey,
+        type: input.type,
+        tileId,
+        receivedAt: now,
+      };
+      // Write ONLY to per-uid submission doc (no write to sessions/{sid} -> avoids hotspot contention)
+      tx.set(this._submissionRef(sid, rid, guestUid), rec);
+      return rec;
+    });
+  }
+
+  async practice(sid, guestUid, tileId) {
+    const now = this.clock();
+    return this.db.runTransaction(async tx => {
+      const [sSnap, pSnap] = await Promise.all([
+        tx.get(this._sessionRef(sid)),
+        tx.get(this._participantRef(sid, guestUid)),
+      ]);
+      if (!sSnap.exists || sSnap.data().expiresAt <= now) {
+        fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+      }
+      if (!pSnap.exists) {
+        fail('NOT_MEMBER', '참가코드로 입장해 주세요.', 403);
+      }
+      const s = sSnap.data();
+      const p = pSnap.data();
+      if (s.status !== 'FINISHED' || !p.boardTileIds.includes(tileId)) {
+        fail('BAD_STATE', '게임 종료 후 행동을 선택할 수 있습니다.', 409);
+      }
+      tx.update(this._participantRef(sid, guestUid), { practiceTileId: tileId });
+      tx.set(this._practiceRef(sid, guestUid), { tileId, selectedAt: now });
+      return tileId;
+    });
+  }
+
+  async getSessionForQr(sid, hostUid) {
+    const now = this.clock();
+    const sSnap = await this._sessionRef(sid).get();
+    if (!sSnap.exists || sSnap.data().expiresAt <= now) {
+      fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+    }
+    const s = sSnap.data();
+    if (s.ownerUid !== hostUid) {
+      fail('FORBIDDEN', '강사 권한이 필요합니다.', 403);
+    }
+    return { sid: s.sid, code: s.code };
+  }
+
+  async getPublicState(sid, actorUid) {
+    await this.expireRoundIfNeeded(sid);
+    const now = this.clock();
+    const [sSnap, cSnap, pSnap] = await Promise.all([
+      this._sessionRef(sid).get(),
+      this._privateContentRef(sid).get(),
+      this._participantRef(sid, actorUid).get(),
+    ]);
+    if (!sSnap.exists || sSnap.data().expiresAt <= now) {
+      fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+    }
+    const s = sSnap.data();
+    const host = s.ownerUid === actorUid;
+    const p = pSnap.exists ? pSnap.data() : null;
+    if (!host && !p) {
+      fail('FORBIDDEN', '참여 세션이 아닙니다.', 403);
+    }
+
+    const pack = cSnap.data().pack;
+    let r = null;
+    let submittedCount = 0;
+    let agg = null;
+    let receipt = null;
+
+    if (s.currentRoundId) {
+      const reads = [
+        this._roundRef(sid, s.currentRoundId).get(),
+        this._submissionsCol(sid, s.currentRoundId).get(),
+      ];
+      if (p) reads.push(this._submissionRef(sid, s.currentRoundId, actorUid).get());
+      const [rSnap, subsSnap, mySubSnap] = await Promise.all(reads);
+      if (rSnap.exists) {
+        r = rSnap.data();
+        submittedCount = subsSnap.docs.length;
+        if (mySubSnap?.exists) receipt = mySubSnap.data();
+        if (r.revealedAt !== null && r.revealedAt !== undefined && ['ROUND_REVEALED', 'FINISHED'].includes(s.status)) {
+          const aggSnap = await this._aggregateRef(sid, s.currentRoundId).get();
+          if (aggSnap.exists) agg = aggSnap.data();
+        }
+      }
+    }
+
+    const spec = r ? pack.rounds[r.index] : null;
+    const unlocked = Boolean(r && r.revealedAt !== null && r.revealedAt !== undefined && ['ROUND_REVEALED', 'FINISHED'].includes(s.status) && agg);
+
+    const out = {
+      sid: s.sid,
+      role: host ? 'host' : 'guest',
+      code: s.code,
+      phase: s.status,
+      revision: s.stateRevision,
+      serverNow: this.clock(),
+      pack: s.packMeta,
+      settings: s.settings,
+      participants: s.rosterCount,
+      round: r
+        ? {
+            rid: r.rid,
+            index: r.index + 1,
+            deadlineAt: r.deadlineAt,
+            scenario: spec.scenario,
+            submittedCount,
+          }
+        : null,
+    };
+
+    if (unlocked) {
+      out.round.reveal = {
+        accepted: spec.acceptedTileIds
+          .map(tid => pack.tiles.find(x => x.id === tid))
+          .map(t => ({
+            id: t.id,
+            label: t.label,
+            principleRefs: t.principleRefs,
+            attributeRefs: t.attributeRefs,
+            sourceRef: t.sourceRef,
+          })),
+        explanation: spec.explanation,
+        sourceRefs: spec.sourceRefs,
+        aggregate:
+          agg.selected >= 3
+            ? {
+                submitted: agg.submitted,
+                pass: agg.pass,
+                absent: agg.absent,
+                counts: Object.fromEntries(Object.entries(agg.counts || {}).filter(([, n]) => n >= 3)),
+                suppressed: Object.values(agg.counts || {}).some(n => n < 3),
+              }
+            : { submitted: agg.submitted, privacySuppressed: true },
+        bingoParticipants: s.rosterCount >= 3 ? agg.bingoParticipants : null,
+      };
+    }
+
+    if (p) {
+      const marksSet = new Set(p.markedTileIds || []);
+      out.me = {
+        name: p.name,
+        board: p.boardTileIds.map(tid => publicTile(pack.tiles.find(x => x.id === tid))),
+        marked: [...marksSet],
+        lines: bingoLines(p.boardTileIds, marksSet),
+        practice: p.practiceTileId ?? null,
+        receipt: receipt ? { type: receipt.type, tileId: receipt.tileId, receivedAt: receipt.receivedAt } : null,
+      };
+      if (unlocked && receipt) {
+        out.me.recognized = receipt.type === 'select' && spec.acceptedTileIds.includes(receipt.tileId);
+      }
+    }
+
+    return out;
+  }
+}
