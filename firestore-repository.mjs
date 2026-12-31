@@ -31,6 +31,10 @@ export class FirestoreGameRepository {
     this.packs = new Map(packs.map(p => [p.packId, p]));
     this.maxPlayers = maxPlayers;
     this.ttlMs = ttlMs;
+    // Serialize only admission transactions for a code on this Node instance.
+    // Firestore transactions remain authoritative across processes.
+    this.joinQueues = new Map();
+    this.maxQueuedJoins = Math.max(200, maxPlayers * 2);
   }
 
   _allowlistRef(uid) {
@@ -169,11 +173,35 @@ export class FirestoreGameRepository {
     fail('CAPACITY', '참가코드 생성에 실패했습니다. 다시 시도해 주세요.', 503);
   }
 
+  async _queueJoin(code, work) {
+    let queue = this.joinQueues.get(code);
+    if (!queue) {
+      queue = { tail: Promise.resolve(), pending: 0 };
+      this.joinQueues.set(code, queue);
+    }
+    if (queue.pending >= this.maxQueuedJoins) {
+      fail('JOIN_BUSY', '입장 요청이 많습니다. 잠시 후 같은 코드로 다시 시도해 주세요.', 503);
+    }
+    queue.pending++;
+    const attempt = queue.tail.then(work);
+    // A rejected request must not stall the next request; preserve its rejection for its caller.
+    queue.tail = attempt.then(() => undefined, () => undefined);
+    try {
+      return await attempt;
+    } catch (e) {
+      if ([4, 10, 'DEADLINE_EXCEEDED', 'ABORTED'].includes(e?.code)) {
+        fail('JOIN_BUSY', '입장 요청이 많습니다. 잠시 후 같은 코드로 다시 시도해 주세요.', 503);
+      }
+      throw e;
+    } finally {
+      if (--queue.pending === 0 && this.joinQueues.get(code) === queue) this.joinQueues.delete(code);
+    }
+  }
+
   async joinSession(code, guestUid) {
     if (!/^\d{6}$/.test(code ?? '')) fail('INVALID_CODE', '6자리 코드를 입력해 주세요.', 400);
-    const now = this.clock();
-
-    const sid = await this.db.runTransaction(async tx => {
+    const sid = await this._queueJoin(code, () => this.db.runTransaction(async tx => {
+      const now = this.clock();
       const codeSnap = await tx.get(this._joinCodeRef(code));
       if (!codeSnap.exists || codeSnap.data().expiresAt <= now) {
         fail('SESSION_NOT_FOUND', '참가코드를 확인해 주세요.', 404);
@@ -209,7 +237,7 @@ export class FirestoreGameRepository {
       });
       tx.update(this._sessionRef(targetSid), { rosterCount: nextCount });
       return targetSid;
-    });
+    }));
 
     return this.getPublicState(sid, guestUid);
   }

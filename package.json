@@ -1,6 +1,6 @@
 {
   "name": "culture-bingo-studio-import",
-  "version": "0.2.1",
+  "version": "0.3.1-dev",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,7 +13,8 @@
     "lint": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs",
     "test": "node --test *.test.mjs",
     "test:auth-emulator": "firebase emulators:exec --only auth --project demo-nsc-edu-006 \"node --test firebase-auth-emulator.integration.mjs\"",
-    "test:emulator": "firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \"node --test firebase-full-emulator.integration.mjs\""
+    "test:emulator": "firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \"node --test firebase-full-emulator.integration.mjs\"",
+    "test:load-emulator": "firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \"node --test --test-timeout=180000 firebase-load-emulator.integration.mjs\""
   },
   "dependencies": {
     "firebase-admin": "^14.7.0",
