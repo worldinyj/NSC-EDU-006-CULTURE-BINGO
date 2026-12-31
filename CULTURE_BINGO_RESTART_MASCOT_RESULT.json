@@ -1,0 +1,29 @@
+{
+  "mode": "local-synthetic-only",
+  "build": "pass",
+  "app_regression": {
+    "passed": 250,
+    "total": 250
+  },
+  "isolated_unit_http_ui": {
+    "passed": 45,
+    "total": 45
+  },
+  "actual_firestore_emulator": {
+    "passed": 7,
+    "total": 7
+  },
+  "actual_http_process_restart": {
+    "passed": 2,
+    "total": 2
+  },
+  "mascot_app_remote_commit": "644a1ddbce77e94731925625bcbeb6d84989435b",
+  "mascot_remote_tree": "4773728adc91f95f3cfa47887114f4256c036b57",
+  "mascot_asset_count": 6,
+  "realDeployed": false,
+  "productionApproved": false,
+  "P0_percent": 90.9,
+  "P1_percent": 66.7,
+  "zip_sha256": "114b2eea0258c36173d1fbc12cb48a9cbbae356757cb42b872d83d5564f16503",
+  "zip_members": 66
+}
