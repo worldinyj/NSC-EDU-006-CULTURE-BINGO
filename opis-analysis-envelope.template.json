@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "classification": "synthetic-behavioral-only",
+  "status": "unready",
+  "sources": [],
+  "analysis": {
+    "overview": [],
+    "claims": [],
+    "causes": [
+      {"category": "direct", "status": "pending", "claimRefs": [], "attributeRefs": [], "summary": null},
+      {"category": "root", "status": "pending", "claimRefs": [], "attributeRefs": [], "summary": null},
+      {"category": "contributing", "status": "pending", "claimRefs": [], "attributeRefs": [], "summary": null}
+    ]
+  },
+  "education": {
+    "discussion": [],
+    "teamScenarios": [],
+    "individualPractice": [],
+    "teamPractice": [],
+    "proposal": {"format": "three-choice", "questions": []}
+  },
+  "technicalDetails": "withheld",
+  "review": {
+    "sourceAccuracy": "pending",
+    "sourceRights": "pending",
+    "attributeMapping": "pending",
+    "educatorReview": "pending",
+    "nontechnicalSafety": "pending",
+    "releaseApproval": "pending"
+  }
+}
