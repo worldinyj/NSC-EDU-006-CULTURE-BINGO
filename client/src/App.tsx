@@ -1,3 +1,4 @@
+import { BingoMascot } from './components/BingoMascot';
 import { AppHeader } from './components/AppHeader';
 import { HostScreen } from './components/HostScreen';
 import { ContentWorkbench } from './components/ContentWorkbench';
@@ -62,7 +63,7 @@ export function App(props: AppProps = {}) {
 
       {controller.errorMessage && (
         <div id="connection" className="connection" role="alert" aria-live="assertive">
-          <span>{controller.errorMessage}</span>
+          <BingoMascot pose="encouraging" compact /><span>{controller.errorMessage}</span>
           <button
             type="button"
             className="retry-btn"
