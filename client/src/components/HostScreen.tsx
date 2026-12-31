@@ -199,6 +199,7 @@ export function HostScreen({
       e.preventDefault();
       const input: CreateSessionInput = {
         packId: packId || activePacks[0]?.id || '',
+        packVersion: activePacks.find(p => p.id === (packId || activePacks[0]?.id))?.version,
         roundCount,
         durationSec,
         manualClose,
@@ -237,7 +238,7 @@ export function HostScreen({
             >
               {activePacks.map(pack => (
                 <option key={pack.id} value={pack.id}>
-                  {pack.title}
+                  {pack.title} · v{pack.version}
                 </option>
               ))}
             </select>
