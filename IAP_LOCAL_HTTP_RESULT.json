@@ -1,0 +1,15 @@
+{
+  "app":"NSC-EDU-006",
+  "mode":"synthetic_loopback_only",
+  "releaseBase":"0.5.3-dev",
+  "baseCommit":"3fa65278a567aaef405801f05bd0a95e654e80a0",
+  "tests":{"previousSynthetic":19,"http":3,"independentHttpSecurity":6,"uiMockDom":4,"uiRealHttpDom":1,"totalPassed":33,"totalFailed":0,"existingAppRegressionPassed":247,"existingAppRegressionFailed":0,"existingAppBuild":"pass","existingAppLint":"pass"},
+  "rehearsal":{"host":1,"players":8,"projector":1,"rounds":5,"submissions":40,"preRevealChecks":50,"afterClose":"denied_and_stale_screen_cleared"},
+  "cloudActions":0,
+  "billingActions":0,
+  "actualApprovals":0,
+  "actualIapVerified":false,
+  "realBrowserOrDeviceVerified":false,
+  "deployAllowed":false,
+  "requirementProgress":{"P0":90.9,"P1":66.7}
+}
