@@ -1,6 +1,6 @@
 {
   "name": "culture-bingo-studio-import",
-  "version": "0.3.2-dev",
+  "version": "0.4.0-dev",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,12 +10,12 @@
     "start": "npm run build:client && node server.mjs",
     "dev": "npm run build:client && node preview-dev.mjs",
     "build": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && npm run build:client",
-    "lint": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs",
+    "lint": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && tsc -p client/tsconfig.json",
     "test": "node --test *.test.mjs",
     "test:auth-emulator": "firebase emulators:exec --only auth --project demo-nsc-edu-006 \"node --test firebase-auth-emulator.integration.mjs\"",
     "test:emulator": "firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \"node --test firebase-full-emulator.integration.mjs\"",
     "test:load-emulator": "firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \"node --test --test-timeout=180000 firebase-load-emulator.integration.mjs\"",
-    "build:client": "tsc -p client/tsconfig.json && esbuild client/firebase-auth.ts --bundle --platform=browser --format=esm --minify --outfile=dist/firebase-auth.js",
+    "build:client": "tsc -p client/tsconfig.json && esbuild client/firebase-auth.ts --bundle --platform=browser --format=esm --minify --outfile=dist/firebase-auth.js && esbuild client/src/main.tsx --bundle --platform=browser --format=esm --minify --external:/client/firebase-auth.js --outfile=dist/app.js",
     "test:client-emulator": "firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \"node --experimental-strip-types --test firebase-client-emulator.integration.mts\""
   },
   "dependencies": {
@@ -23,9 +23,14 @@
     "firebase": "13.5.1",
     "firebase-admin": "^14.7.0",
     "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "7.1.2"
   },
   "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "happy-dom": "21.0.4",
     "jsqr": "^1.4.0",
     "pngjs": "^7.0.0"
   }
