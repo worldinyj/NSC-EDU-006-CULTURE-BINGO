@@ -1,0 +1,24 @@
+
+> nsc-edu-006-culture-bingo-local-mvp@0.2.0 test
+> node --test tests/*.test.mjs
+
+✔ client render contract for player/host/projector; escaped data; reveal only after close (DOM stub, not browser) (20.365442ms)
+✔ 100 HTTP clients with atomic persistent snapshot, restart and exact aggregation (806.049347ms)
+ℹ Durable 100 guests: 100/100 submissions before and after restart, 100 accepted after reveal; P95=172ms (local loopback, simulated clock).
+✔ all eight bingo lines recognized; distinct board IDs (2.409368ms)
+✔ server time, immutable submissions, guarded reveal, stable board (10.069139ms)
+✔ draft pack data references all valid (2.70496ms)
+✔ HTTP real 100-client round, duplicate, privacy, eight rounds and practice (916.097261ms)
+ℹ 100 independent HTTP guests submitted 100/100; unique=100; elapsed=127ms; p95 submission=102ms (local loopback, simulated clock).
+ℹ QR server generated SVG via ReportLab (visual camera scan not verified).
+✔ durable snapshot restart, token hash, stable board, idempotency, host recovery and revoke (151.015747ms)
+✔ corrupted data fails closed instead of overwriting (2.613922ms)
+✔ rejects cross-origin command and untrusted authorization; no content static publication (50.540376ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1140.921049
