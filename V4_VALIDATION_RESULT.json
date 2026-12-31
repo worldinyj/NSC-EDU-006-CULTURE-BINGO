@@ -1,0 +1,127 @@
+{
+  "status": "UNSIGNED_DETACHED_V4_CANDIDATE_VALIDATED",
+  "approvedForProduction": false,
+  "releaseExecuted": false,
+  "previousRawSha256": "170f564e68d710e42dd28260e8349a5cf147a0348d85324e5c9981a63efd63b1",
+  "activeRawSha256": "b8637f6f200f1b3b6c5f91b0d2ae6cafb48ab6f49b06cf513dbc8236becee1c6",
+  "archiveRawSha256": "482d11a545294fa9aff7c41e1c23f8ccebf5132c9f32b65011b440fbbbcfff6b",
+  "archiveCanonicalSha256": "84e350e14266aba2481c5f367135b6607f01e45cc9ee74213cf41c6a0f2f46b9",
+  "counts": {
+    "packs": 5,
+    "versions": 18,
+    "latest": 5,
+    "awaitingEvidence": 18,
+    "awaitingReview": 0,
+    "reviewRecords": 0,
+    "currentReleaseRecords": 0
+  },
+  "hashes": [
+    {
+      "packId": "BINGO-DEMO-001",
+      "version": 4,
+      "priorVersions": [
+        {
+          "version": 1,
+          "hash": "4fd702a314a8f2e8005de5886b04f4034d77351953dd6f324ed84d46957d7273"
+        },
+        {
+          "version": 2,
+          "hash": "a1d386e0f9a8b8907d6a8c0db4f385f957594aa26af4fefa09f16e67a1083815"
+        },
+        {
+          "version": 3,
+          "hash": "80767d659b15cac484f1d4ea3fa87387ff5ca2187911384d38933b0734516ccd"
+        }
+      ],
+      "latestHash": "da375ce401e3e408b193bfe24e032476eaa0dc52f3e1a698d73e8d4aef0592bd",
+      "roundChanges": 5
+    },
+    {
+      "packId": "BINGO-EMPLOYEE-001",
+      "version": 3,
+      "priorVersions": [
+        {
+          "version": 1,
+          "hash": "d47346e3d3af512624519c7c7ec84cd3a0962645308c6bfe93f34299191b4134"
+        },
+        {
+          "version": 2,
+          "hash": "4cc5193fb6dbad7596ed4ea3a31a06e7f2ccbf97e498f42d81aa19c498e452f0"
+        },
+        {
+          "version": 3,
+          "hash": "9979f32116b06c8b7f1f70a60b78755d85010abe3cd0c0cc0d4e5864e992a10e"
+        }
+      ],
+      "latestHash": "9979f32116b06c8b7f1f70a60b78755d85010abe3cd0c0cc0d4e5864e992a10e",
+      "roundChanges": 0
+    },
+    {
+      "packId": "BINGO-JUNIOR-001",
+      "version": 4,
+      "priorVersions": [
+        {
+          "version": 1,
+          "hash": "cf4c800bda5753d242c5900d4d02a014b407f9d96fe9445e9657ebc5997ac5ac"
+        },
+        {
+          "version": 2,
+          "hash": "f38f1da9aa08f7e8f0834ce6ab5f768523ee65c48d28b72bd61dae310cd885cb"
+        },
+        {
+          "version": 3,
+          "hash": "7307e4d415f2e570e0d03c8042cf5c295ab8c26094950c399ca19d83036384d4"
+        }
+      ],
+      "latestHash": "e29d61dd521f02b1f6469e6d2e727774a543a9d330a3da0abffa7825d019881e",
+      "roundChanges": 1
+    },
+    {
+      "packId": "BINGO-MIDDLE-001",
+      "version": 4,
+      "priorVersions": [
+        {
+          "version": 1,
+          "hash": "442bb8d9ebd04a18e1e0c5bd9274cad5286445e76554b1975436aafd6063bb17"
+        },
+        {
+          "version": 2,
+          "hash": "5ee31d25f6d84172f18207c088a359e5cad62c20b7b5ab6d2e7d8d2d50ced96d"
+        },
+        {
+          "version": 3,
+          "hash": "7e4f284fe7a909f5e22e649bb6d3fe1ebe9245040ee59fb6e00c878f0904a9e8"
+        }
+      ],
+      "latestHash": "6dc4d00e49fc76a8b75d31e7bf933727186158644422ed01e21ba46a17e44524",
+      "roundChanges": 1
+    },
+    {
+      "packId": "BINGO-SENIOR-001",
+      "version": 3,
+      "priorVersions": [
+        {
+          "version": 1,
+          "hash": "e99a9de0f9634e5e5472167558481e5aa101b441f9d57be9c162045ff7b4edc7"
+        },
+        {
+          "version": 2,
+          "hash": "c2d8db704303d16bd21342ef88e3ceaa0381013d0d4dfe4b9e3b0452a108b063"
+        },
+        {
+          "version": 3,
+          "hash": "5ae6cd846ec0b188681defa0725c970cbd0c690196f6288b7d528cd251a1baf8"
+        }
+      ],
+      "latestHash": "5ae6cd846ec0b188681defa0725c970cbd0c690196f6288b7d528cd251a1baf8",
+      "roundChanges": 0
+    }
+  ],
+  "activeVersions": [
+    1,
+    1,
+    1,
+    1,
+    1
+  ]
+}

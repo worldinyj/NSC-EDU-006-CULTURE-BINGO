@@ -1,0 +1,5339 @@
+{
+  "bundle": {
+  "framework": {
+    "schemaVersion": "1.0",
+    "source": {
+      "title": "원자력안전문화 실천지침",
+      "type": "user_supplied",
+      "receivedAt": "2026-12-31",
+      "officialEdition": null,
+      "note": "사용자가 제공한 이름·코드·문장, 공식 판본 및 배포 권한 확인 필요"
+    },
+    "principles": [
+      {
+        "id": "PA",
+        "number": 1,
+        "title": "모든 종사자는 원자력안전에 책임이 있다.",
+        "english": "Personal Accountability",
+        "attributes": [
+          {
+            "id": "PA1",
+            "title": "규정",
+            "definition": "모든 종사자는 원자력안전 규정 및 절차의 중요성을 인식하고 준수한다."
+          },
+          {
+            "id": "PA2",
+            "title": "업무 책임의식",
+            "definition": "모든 종사자는 원자력안전을 위한 본인의 업무에 대해 책임을 이해하고 실천한다."
+          },
+          {
+            "id": "PA3",
+            "title": "팀워크",
+            "definition": "모든 종사자는 원자력안전이 유지될 수 있도록 본인의 업무에 대해 조직 안팎으로 소통하고 협력한다."
+          }
+        ]
+      },
+      {
+        "id": "QA",
+        "number": 2,
+        "title": "모든 종사자는 자만하지 않고 지속적으로 의문을 제기한다.",
+        "english": "Questioning Attitude",
+        "attributes": [
+          {
+            "id": "QA1",
+            "title": "원자력의 특수성",
+            "definition": "모든 종사자는 복잡한 원자력기술이 예상치 못한 사건을 발생시킬 수 있음을 인식한다."
+          },
+          {
+            "id": "QA2",
+            "title": "불확실성 확인",
+            "definition": "모든 종사자는 불확실할 경우 작업을 중단하고 작업 재개 전 리스크를 평가하고 관리한다."
+          },
+          {
+            "id": "QA3",
+            "title": "가정상황 확인",
+            "definition": "모든 종사자는 어떤 사안이 정확하지 않다고 판단될 경우 의문을 제기하고 반대의견을 제시한다."
+          },
+          {
+            "id": "QA4",
+            "title": "자만 방지",
+            "definition": "모든 종사자는 발생 가능한 실수, 잠재적인 문제 및 리스크를 인지하고 대비한다."
+          }
+        ]
+      },
+      {
+        "id": "CO",
+        "number": 3,
+        "title": "모든 종사자는 원자력안전에 중점을 두고 의사소통 한다.",
+        "english": "Safety Communication",
+        "attributes": [
+          {
+            "id": "CO1",
+            "title": "업무 소통",
+            "definition": "모든 종사자는 모든 업무 활동에서 원자력안전을 염두에 두고 소통한다."
+          },
+          {
+            "id": "CO2",
+            "title": "의사결정 근거",
+            "definition": "리더는 운영 및 조직의 의사결정 근거에 대해 시의 적절하게 소통한다."
+          },
+          {
+            "id": "CO3",
+            "title": "투명한 정보 공유",
+            "definition": "모든 종사자는 수직•수평 관계에 있는 직원 및 조직과 투명하고 솔직하게 정보를 공유하고 소통한다."
+          },
+          {
+            "id": "CO4",
+            "title": "방침",
+            "definition": "리더는 원자력안전 최우선 방침을 수시로 전파하고 강조한다."
+          }
+        ]
+      },
+      {
+        "id": "LA",
+        "number": 4,
+        "title": "리더는 원자력안전을 위한 의사결정과 행동으로 모범을 보인다.",
+        "english": "Leadership Accountability",
+        "attributes": [
+          {
+            "id": "LA1",
+            "title": "자원",
+            "definition": "리더는 인력, 설비 및 예산 등의 자원이 원자력안전을 위해 이용 가능하도록 지원한다."
+          },
+          {
+            "id": "LA2",
+            "title": "현장 순시",
+            "definition": "리더는 자주 현장을 방문하여 관찰, 코칭하고 규정과 방침을 준수하도록 강조한다."
+          },
+          {
+            "id": "LA3",
+            "title": "인센티브, 보상 및 징벌",
+            "definition": "리더는 보상과 징벌이 원자력안전 정책에 부합되도록 하며 원자력안전을 최우선시 하는 행위와 성과를 강조한다."
+          },
+          {
+            "id": "LA4",
+            "title": "전략적 안전방침",
+            "definition": "리더는 의사결정 시 원자력안전을 최우선으로 고려한다."
+          },
+          {
+            "id": "LA5",
+            "title": "변화 관리",
+            "definition": "리더는 원자력안전 최우선 방침이 유지되도록 변화를 체계적으로 평가하고 관리한다."
+          },
+          {
+            "id": "LA6",
+            "title": "역할, 책임 및 권한",
+            "definition": "리더는 원자력안전을 보장하기 위하여 역할, 책임 및 권한을 명확히 규정한다."
+          },
+          {
+            "id": "LA7",
+            "title": "지속적 진단",
+            "definition": "리더는 다양한 모니터링 기법을 활용하여 원자력 안전을 지속적으로 진단한다."
+          },
+          {
+            "id": "LA8",
+            "title": "리더의 솔선수범",
+            "definition": "리더는 원자력안전에 대한 본보기가 되도록 행동하고 실천한다."
+          }
+        ]
+      },
+      {
+        "id": "DM",
+        "number": 5,
+        "title": "원자력안전에 관한 의사결정은 체계적이고 엄격해야 한다.",
+        "english": "Decision Making",
+        "attributes": [
+          {
+            "id": "DM1",
+            "title": "일관적 프로세스",
+            "definition": "모든 종사자는 의사결정 시 일관적이고 체계적인 방법을 사용한다."
+          },
+          {
+            "id": "DM2",
+            "title": "보수적 성향",
+            "definition": "모든 종사자는 의사결정 시 원자력안전을 고려하여 보수적이고 신중함을 견지한다."
+          },
+          {
+            "id": "DM3",
+            "title": "의사결정 책임",
+            "definition": "원자력안전에 대한 의사결정 시 개개인의 책임을 명확히 한다."
+          }
+        ]
+      },
+      {
+        "id": "WE",
+        "number": 6,
+        "title": "신뢰와 존중의 업무환경을 조성한다.",
+        "english": "Respectful Work Environment",
+        "attributes": [
+          {
+            "id": "WE1",
+            "title": "분명한 존중",
+            "definition": "모든 종사자는 상호간 존엄과 존중으로 대한다."
+          },
+          {
+            "id": "WE2",
+            "title": "의견 존중",
+            "definition": "모든 종사자가 원자력안전에 대한 의문을 제기하고 다른 의견을 제안할 수 있도록 격려하고 존중한다."
+          },
+          {
+            "id": "WE3",
+            "title": "높은 신뢰",
+            "definition": "신뢰가 직원들 상호간 및 조직 전반에 형성되어 있다."
+          },
+          {
+            "id": "WE4",
+            "title": "갈등 해소",
+            "definition": "공정하고 객관적인 방법을 통해 갈등을 해결한다."
+          }
+        ]
+      },
+      {
+        "id": "CL",
+        "number": 7,
+        "title": "지속적으로 학습할 수 있는 분위기를 조성한다.",
+        "english": "Continuous Learning",
+        "attributes": [
+          {
+            "id": "CL1",
+            "title": "운전 경험",
+            "definition": "운전경험은 체계적이고 효과적으로 수집하고 분석하며 그 결과는 시의 적절하게 조치한다."
+          },
+          {
+            "id": "CL2",
+            "title": "자체 진단",
+            "definition": "프로그램, 관행 및 성과에 대해 비판적이고 객관적인 평가를 정기적으로 수행한다."
+          },
+          {
+            "id": "CL3",
+            "title": "벤치마킹",
+            "definition": "지식, 기술 및 안전성능을 지속적으로 향상시키기 위해 벤치마킹한다."
+          },
+          {
+            "id": "CL4",
+            "title": "교육 훈련",
+            "definition": "높은 수준의 교육훈련을 통해 전문 인력을 양성하고 엄격한 원자력안전 기준을 강조한다."
+          }
+        ]
+      },
+      {
+        "id": "PI",
+        "number": 8,
+        "title": "원자력안전에 영향을 줄 수 있는 문제를 즉시 확인하고 조치한다.",
+        "english": "Problem Identification and Resolution",
+        "attributes": [
+          {
+            "id": "PI1",
+            "title": "문제 파악",
+            "definition": "원자력안전에 대한 문제점 도출이 용이하도록 운영개선프로그램(CAP)을 운영한다."
+          },
+          {
+            "id": "PI2",
+            "title": "문제 평가",
+            "definition": "문제에 대한 원인분석 및 시정조치를 원자력안전의 중요도에 맞게 철저히 평가한다."
+          },
+          {
+            "id": "PI3",
+            "title": "문제 해결",
+            "definition": "원자력안전에 대한 문제를 중요도에 따라 시의 적절하고 효과적으로 조치한다."
+          },
+          {
+            "id": "PI4",
+            "title": "경향 분석",
+            "definition": "운영개선프로그램 등에서 수집한 정보를 종합하여 주기적으로 경향을 분석한다."
+          }
+        ]
+      },
+      {
+        "id": "RC",
+        "number": 9,
+        "title": "원자력안전에 관한 우려사항을 자유롭게 제기할 수 있는 안전중시 업무환경을 조성한다.",
+        "english": "Environment for Raising Concerns",
+        "attributes": [
+          {
+            "id": "RC1",
+            "title": "안전중시 업무환경 정책",
+            "definition": "원자력안전에 관한 우려사항을 제기 할 수 있도록 개인의 권리와 의무를 보장하는 정책을 시행한다."
+          },
+          {
+            "id": "RC2",
+            "title": "안전건의 프로세스",
+            "definition": "원자력안전에 관한 우려사항을 자유롭게 제기하고 처리할 수 있는 독립적인 프로세스를 운영한다."
+          }
+        ]
+      },
+      {
+        "id": "WP",
+        "number": 10,
+        "title": "원자력안전 유지를 위한 작업 활동을 계획하고 관리하는 프로세스를 운영한다.",
+        "english": "Work Processes",
+        "attributes": [
+          {
+            "id": "WP1",
+            "title": "작업 관리",
+            "definition": "원자력안전을 최우선적으로 고려하여 작업계획을 수립하고 시행하는 프로세스를 운영한다."
+          },
+          {
+            "id": "WP2",
+            "title": "설계 여유도",
+            "definition": "설계 여유도 내에서 설비를 운영하고 변경 시에는 체계적이고 엄격한 프로세스를 적용한다. 특히, 핵분열물질 방어, 심층 방어 및 안전설비 유지 등에 주의를 기울인다."
+          },
+          {
+            "id": "WP3",
+            "title": "문서화",
+            "definition": "문서 작성 및 관리는 완벽하고 정확하며 최신의 상태를 유지한다."
+          },
+          {
+            "id": "WP4",
+            "title": "절차 준수",
+            "definition": "모든 종사자는 프로세스, 절차 및 작업 지침을 준수한다."
+          }
+        ]
+      }
+    ]
+  },
+  "behaviors": {
+    "schemaVersion": "1.0",
+    "source": {
+      "type": "user_supplied",
+      "title": "원자력안전문화 실천지침",
+      "receivedAt": "2026-12-31",
+      "officialEdition": null,
+      "note": "제공된 자료 중 비기술적 행동 40개를 역할별로 교육용 요약했다. 전량 원문이 아니며 임의 속성 매핑은 하지 않았다."
+    },
+    "behaviors": [
+      {
+        "id": "EMPLOYEE-PA-01",
+        "role": "employee",
+        "principleId": "PA",
+        "label": "맡은 업무에 책임지기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / PA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "EMPLOYEE-QA-01",
+        "role": "employee",
+        "principleId": "QA",
+        "label": "명확하지 않은 내용 질문하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / QA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "EMPLOYEE-CO-01",
+        "role": "employee",
+        "principleId": "CO",
+        "label": "주요 업무 정보 공유하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / CO 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "EMPLOYEE-LA-01",
+        "role": "employee",
+        "principleId": "LA",
+        "label": "서로 코칭하고 멘토링하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / LA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "EMPLOYEE-DM-01",
+        "role": "employee",
+        "principleId": "DM",
+        "label": "중요한 판단은 관련 부서와 협의하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / DM 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "EMPLOYEE-WE-01",
+        "role": "employee",
+        "principleId": "WE",
+        "label": "동료의 다른 의견 경청하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / WE 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "EMPLOYEE-CL-01",
+        "role": "employee",
+        "principleId": "CL",
+        "label": "과거 경험의 교훈을 활용하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / CL 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "EMPLOYEE-PI-01",
+        "role": "employee",
+        "principleId": "PI",
+        "label": "발견한 문제를 보고하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / PI 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "EMPLOYEE-RC-01",
+        "role": "employee",
+        "principleId": "RC",
+        "label": "안전 우려를 자유롭게 제기하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / RC 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "EMPLOYEE-WP-01",
+        "role": "employee",
+        "principleId": "WP",
+        "label": "문서 최신 개정본 확인하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / WP 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-PA-01",
+        "role": "junior",
+        "principleId": "PA",
+        "label": "안전기준을 일관되게 적용하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / PA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-QA-01",
+        "role": "junior",
+        "principleId": "QA",
+        "label": "예상 밖의 결과에 의문 갖기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / QA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-CO-01",
+        "role": "junior",
+        "principleId": "CO",
+        "label": "인수인계의 정보 정확성 확인하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CO 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-LA-01",
+        "role": "junior",
+        "principleId": "LA",
+        "label": "현장 구성원 코칭하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / LA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-DM-01",
+        "role": "junior",
+        "principleId": "DM",
+        "label": "불충분한 정보일수록 신중하게 결정하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / DM 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-WE-01",
+        "role": "junior",
+        "principleId": "WE",
+        "label": "직급과 관계없이 모두 존중하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WE 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-CL-01",
+        "role": "junior",
+        "principleId": "CL",
+        "label": "유사 문제의 교훈 반영하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CL 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-PI-01",
+        "role": "junior",
+        "principleId": "PI",
+        "label": "시정조치 효과성을 확인하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / PI 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-RC-01",
+        "role": "junior",
+        "principleId": "RC",
+        "label": "우려 제기자의 권리 지지하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / RC 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "JUNIOR-WP-01",
+        "role": "junior",
+        "principleId": "WP",
+        "label": "작업 전 관련 문서 최신성 확인하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WP 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-PA-01",
+        "role": "middle",
+        "principleId": "PA",
+        "label": "전문가적 협업 환경 조성하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-QA-01",
+        "role": "middle",
+        "principleId": "QA",
+        "label": "잠재 문제의 가능성을 살피기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / QA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-CO-01",
+        "role": "middle",
+        "principleId": "CO",
+        "label": "의사결정의 배경 설명하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CO 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-LA-01",
+        "role": "middle",
+        "principleId": "LA",
+        "label": "안전 개선 활동을 인정하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / LA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-DM-01",
+        "role": "middle",
+        "principleId": "DM",
+        "label": "안전 영향이 큰 결정은 충분히 협의하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / DM 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-WE-01",
+        "role": "middle",
+        "principleId": "WE",
+        "label": "이견을 자연스럽게 받아들이기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / WE 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-CL-01",
+        "role": "middle",
+        "principleId": "CL",
+        "label": "운전경험 교훈을 교육에 반영하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CL 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-PI-01",
+        "role": "middle",
+        "principleId": "PI",
+        "label": "시정조치 효과를 검토하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PI 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-RC-01",
+        "role": "middle",
+        "principleId": "RC",
+        "label": "보복 없는 우려 제기 환경 만들기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / RC 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "MIDDLE-WP-01",
+        "role": "middle",
+        "principleId": "WP",
+        "label": "작업계획 변경의 영향 검토하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / WP 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-PA-01",
+        "role": "senior",
+        "principleId": "PA",
+        "label": "구성원의 책임의식과 협업 장려하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / PA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-QA-01",
+        "role": "senior",
+        "principleId": "QA",
+        "label": "불확실성을 고려하고 질문 장려하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / QA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-CO-01",
+        "role": "senior",
+        "principleId": "CO",
+        "label": "의사결정 근거를 투명하게 설명하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / CO 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-LA-01",
+        "role": "senior",
+        "principleId": "LA",
+        "label": "안전 최우선 방침을 말과 행동으로 보여주기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / LA 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-DM-01",
+        "role": "senior",
+        "principleId": "DM",
+        "label": "의사결정 과정의 일관성을 유지하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / DM 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-WE-01",
+        "role": "senior",
+        "principleId": "WE",
+        "label": "공정한 갈등 해결을 지원하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / WE 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-CL-01",
+        "role": "senior",
+        "principleId": "CL",
+        "label": "지속적 학습 환경을 조성하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / CL 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-PI-01",
+        "role": "senior",
+        "principleId": "PI",
+        "label": "근본원인 분석에 필요한 자원 지원하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / PI 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-RC-01",
+        "role": "senior",
+        "principleId": "RC",
+        "label": "우려 제기자의 기밀성과 권리를 보장하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / RC 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      },
+      {
+        "id": "SENIOR-WP-01",
+        "role": "senior",
+        "principleId": "WP",
+        "label": "정비·지원 업무 지연 예방을 관리하기",
+        "contentType": "educational_paraphrase",
+        "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / WP 원칙 수록 행동규범",
+        "attributeRefs": [],
+        "reviewStatus": "draft"
+      }
+    ]
+  },
+  "packs": [
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-DEMO-001",
+      "version": 1,
+      "status": "draft",
+      "title": "안전문화 첫걸음 · 공통 가상 시연팩",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "all"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "다른 의견을 경청하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [
+            "WE2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: WE2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "불확실한 가정에 질문하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [
+            "QA3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: QA3",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "업무 정보를 정확히 공유하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [
+            "CO3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: CO3",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전을 우선하는 결정하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [
+            "DM2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: DM2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "모범적인 행동 보여주기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [
+            "LA8"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: LA8",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "경험에서 배운 교훈 공유하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [
+            "CL1"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: CL1",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "문제의 근거 확인하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [
+            "PI2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: PI2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기를 권리로 존중하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [
+            "RC1"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: RC1",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "최신 문서를 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [
+            "WP3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: WP3",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "회의에서 동료가 다른 의견을 조심스럽게 말한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B08"
+          ],
+          "explanation": "다른 의견을 경청하고 우려 제기의 권리를 존중한다.",
+          "sourceRefs": [
+            "WE2",
+            "RC1"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "팀의 공통 가정에 추가 확인이 필요하다는 의견이 나온다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02",
+            "B07"
+          ],
+          "explanation": "가정과 확인된 사실을 구별하며 근거를 살핀다.",
+          "sourceRefs": [
+            "QA3",
+            "PI2"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "교대 팀 간 전달된 업무 정보가 서로 달라 혼란이 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "정보를 정확히 확인하고 투명하게 공유한다.",
+          "sourceRefs": [
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "일정 압박과 안전성 검토 필요성이 충돌하는 가상 회의 상황이다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B05"
+          ],
+          "explanation": "안전 우선 가치와 리더의 일관된 행동을 강조한다.",
+          "sourceRefs": [
+            "DM2",
+            "LA8"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "이전 경험에서 얻은 교훈을 새 구성원에게 공유할 기회가 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06",
+            "B03"
+          ],
+          "explanation": "경험에서 얻은 교훈을 팀과 공유하고 학습한다.",
+          "sourceRefs": [
+            "CL1",
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "팀 논의 중 비슷한 문제에 대한 여러 의견이 제시된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07",
+            "B02"
+          ],
+          "explanation": "문제의 근거를 확인하고 충분히 검토한다.",
+          "sourceRefs": [
+            "PI2",
+            "QA3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "구성원이 우려를 표현하고 다른 사람의 반응을 걱정한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08",
+            "B01",
+            "B05"
+          ],
+          "explanation": "경청과 존중을 실천하고 우려 제기 환경을 지지한다.",
+          "sourceRefs": [
+            "RC1",
+            "WE2",
+            "LA8"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "공유 문서의 개정 이력이 서로 다르게 표시되어 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B03"
+          ],
+          "explanation": "최신 문서를 확인하고 정확한 정보를 공유한다.",
+          "sourceRefs": [
+            "WP3",
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "PA 원칙은 9칸 제약으로 공통 시연팩에서 제외; 직급별 팩에 포함."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-EMPLOYEE-001",
+      "version": 1,
+      "status": "draft",
+      "title": "종사자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "employee"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "맡은 업무에 책임지기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "명확하지 않은 내용 질문하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "주요 업무 정보 공유하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "중요한 판단은 관련 부서와 협의하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "동료의 다른 의견 경청하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "과거 경험의 교훈을 활용하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "발견한 문제를 보고하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "안전 우려를 자유롭게 제기하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "문서 최신 개정본 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "팀에서 맡은 과업의 기준과 책임을 다시 확인할 기회가 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01"
+          ],
+          "explanation": "스스로 업무 책임의 범위를 이해하고 실천한다.",
+          "sourceRefs": [
+            "EMPLOYEE-PA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "공유된 설명 중 명확하지 않은 가정이 발견된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "불확실성을 그냥 넘기지 않고 질문한다.",
+          "sourceRefs": [
+            "EMPLOYEE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "교대 팀에서 이전에 공유되지 않은 정보를 전달받는다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "관련 구성원과 정확한 정보를 공유한다.",
+          "sourceRefs": [
+            "EMPLOYEE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "안전과 관련된 중요한 판단이 혼자서는 충분히 검토되지 않았다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B02"
+          ],
+          "explanation": "관련 부서와 협의하고 필요한 질문을 제기한다.",
+          "sourceRefs": [
+            "EMPLOYEE-DM-01",
+            "EMPLOYEE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "회의에서 직급이 낮은 동료가 다른 견해를 말한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B08"
+          ],
+          "explanation": "다른 견해를 경청하고 우려 제기를 존중한다.",
+          "sourceRefs": [
+            "EMPLOYEE-WE-01",
+            "EMPLOYEE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "비슷한 문제에 대한 이전 경험이 팀에 공유된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06",
+            "B03"
+          ],
+          "explanation": "경험에서 배운 교훈을 활용하고 공유한다.",
+          "sourceRefs": [
+            "EMPLOYEE-CL-01",
+            "EMPLOYEE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "업무 중 개선이 필요한 사실을 발견한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07",
+            "B08"
+          ],
+          "explanation": "문제를 보고하고 안전 우려를 제기한다.",
+          "sourceRefs": [
+            "EMPLOYEE-PI-01",
+            "EMPLOYEE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "공유된 문서의 개정 표시가 서로 다르다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B02"
+          ],
+          "explanation": "현재 유효한 문서를 확인하고 불명확한 부분을 질문한다.",
+          "sourceRefs": [
+            "EMPLOYEE-WP-01",
+            "EMPLOYEE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "employee의 LA 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-JUNIOR-001",
+      "version": 1,
+      "status": "draft",
+      "title": "초급관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "junior"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "예상 밖의 결과에 의문 갖기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "인수인계의 정보 정확성 확인하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "현장 구성원 코칭하기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "불충분한 정보일수록 신중하게 결정하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "직급과 관계없이 모두 존중하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "유사 문제의 교훈 반영하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "시정조치 효과성을 확인하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기자의 권리 지지하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "작업 전 관련 문서 최신성 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "팀의 예상과 다른 학습용 결과를 보고 구성원이 다음 단계로 넘어가자고 한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B04"
+          ],
+          "explanation": "결과를 합리화하지 않고 신중히 질문하고 판단하도록 돕는다.",
+          "sourceRefs": [
+            "JUNIOR-QA-01",
+            "JUNIOR-DM-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "인수인계 때 전달된 설명과 기록이 서로 다르다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "인수인계 정보가 정확하게 전달되고 공유되도록 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "신규 구성원이 맡은 일에 자신감이 부족하다고 이야기한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "현장에서 유용한 코칭을 제공하여 학습을 돕는다.",
+          "sourceRefs": [
+            "JUNIOR-LA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "업무 관련 정보가 충분하지 않은데 빠른 결론을 요구받는다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B01"
+          ],
+          "explanation": "불충분한 정보에서는 신중한 결정과 추가 질문이 중요하다.",
+          "sourceRefs": [
+            "JUNIOR-DM-01",
+            "JUNIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "직급이 낮은 구성원이 회의에서 다른 의견을 제시한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B08"
+          ],
+          "explanation": "모두를 존중하고 의견을 제기할 권리를 지지한다.",
+          "sourceRefs": [
+            "JUNIOR-WE-01",
+            "JUNIOR-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "다른 팀에서 공유한 유사 문제의 교훈을 검토한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "운전경험에서 얻은 교훈을 업무 학습으로 연결한다.",
+          "sourceRefs": [
+            "JUNIOR-CL-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "개선 조치가 완료됐지만 실제 개선 효과는 아직 확인하지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07"
+          ],
+          "explanation": "조치 결과가 문제를 해결했는지 효과를 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-PI-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "작업 전 검토 회의에서 여러 개정본이 제시된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B01"
+          ],
+          "explanation": "유효한 최신 개정본인지 확인하고 불확실성을 질문한다.",
+          "sourceRefs": [
+            "JUNIOR-WP-01",
+            "JUNIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "junior의 PA 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-MIDDLE-001",
+      "version": 1,
+      "status": "draft",
+      "title": "중간관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "middle"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "전문가적 협업 환경 조성하기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "잠재 문제의 가능성을 살피기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "의사결정의 배경 설명하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전 개선 활동을 인정하기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "안전 영향이 큰 결정은 충분히 협의하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "이견을 자연스럽게 받아들이기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "운전경험 교훈을 교육에 반영하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "시정조치 효과를 검토하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "보복 없는 우려 제기 환경 만들기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "여러 부서가 책임 경계에 대한 이해 차이로 협업에 어려움을 겪는다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B03"
+          ],
+          "explanation": "전문가적 협업을 장려하고 배경과 정보를 설명한다.",
+          "sourceRefs": [
+            "MIDDLE-PA-01",
+            "MIDDLE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "반복 업무라서 기존 가정이 항상 맞다는 이야기가 나온다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "새로운 불확실성과 잠재 문제 가능성을 살핀다.",
+          "sourceRefs": [
+            "MIDDLE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "중요한 결정의 사유를 구성원이 충분히 이해하지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "결정 배경과 근거를 명확하게 설명한다.",
+          "sourceRefs": [
+            "MIDDLE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "현장 구성원이 안전 향상을 위한 새로운 아이디어를 제안한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B09"
+          ],
+          "explanation": "긍정적 개선 행동을 인정하고 안전 우려 제안을 지지한다.",
+          "sourceRefs": [
+            "MIDDLE-LA-01",
+            "MIDDLE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "관련 부서의 검토 없이 안전상 중요한 의사결정을 서두르자는 제안이 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B02"
+          ],
+          "explanation": "충분한 협의와 신중한 검토를 촉진한다.",
+          "sourceRefs": [
+            "MIDDLE-DM-01",
+            "MIDDLE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "팀 사이에 경험의 차이로 인해 상반된 의견이 나타난다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "이견을 자연스럽게 받아들이고 객관적으로 토론한다.",
+          "sourceRefs": [
+            "MIDDLE-WE-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "국내외 경험에서 얻은 새로운 학습 사례가 공유된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07"
+          ],
+          "explanation": "교육과 업무 개선에 운전경험 교훈을 반영한다.",
+          "sourceRefs": [
+            "MIDDLE-CL-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "시정조치 종료 보고가 왔으나 효과를 보여 주는 자료는 적다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08"
+          ],
+          "explanation": "시정조치의 효과를 근거로 검토한다.",
+          "sourceRefs": [
+            "MIDDLE-PI-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "middle의 WP 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-SENIOR-001",
+      "version": 1,
+      "status": "draft",
+      "title": "고급관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "senior"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "구성원의 책임의식과 협업 장려하기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "불확실성을 고려하고 질문 장려하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "의사결정 근거를 투명하게 설명하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전 최우선 방침을 말과 행동으로 보여주기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "의사결정 과정의 일관성을 유지하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "공정한 갈등 해결을 지원하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "지속적 학습 환경을 조성하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기자의 기밀성과 권리를 보장하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "정비·지원 업무 지연 예방을 관리하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "부서 사이에 역할 이해가 달라 협력이 원활하지 않다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B03"
+          ],
+          "explanation": "책임과 협업 문화를 장려하고 관련 배경을 투명하게 공유한다.",
+          "sourceRefs": [
+            "SENIOR-PA-01",
+            "SENIOR-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "현안의 예상 영향에 아직 확인하지 못한 불확실성이 있다는 보고가 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "누락된 불확실성에 주의하고 질문을 장려한다.",
+          "sourceRefs": [
+            "SENIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "지원 업무 일정이 반복적으로 지연되고 구성원이 자원 배분의 이유를 이해하지 못한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03",
+            "B09"
+          ],
+          "explanation": "안전과 관련된 자원 배분 근거를 설명하고 업무 지연이 장기화되지 않도록 관리한다.",
+          "sourceRefs": [
+            "SENIOR-CO-01",
+            "SENIOR-WP-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "운영 목표의 압박 속에서도 안전 최우선의 일관된 메시지가 필요하다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04"
+          ],
+          "explanation": "리더의 말과 행동이 안전 최우선 가치와 일치하도록 한다.",
+          "sourceRefs": [
+            "SENIOR-LA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "이전과 유사한 결정에서 서로 다른 판단 절차가 사용된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05"
+          ],
+          "explanation": "명확하고 일관된 의사결정 과정을 유지하며 개선한다.",
+          "sourceRefs": [
+            "SENIOR-DM-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "조직 사이에 전문적인 이견이 생겨 갈등이 발생한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "공정하고 객관적인 갈등 해결과 열린 논의를 지원한다.",
+          "sourceRefs": [
+            "SENIOR-WE-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "조직의 전문성 향상을 위한 학습 기회가 제안된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07",
+            "B01"
+          ],
+          "explanation": "지속적인 학습과 협업이 가능한 업무환경을 조성한다.",
+          "sourceRefs": [
+            "SENIOR-CL-01",
+            "SENIOR-PA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "우려사항을 제기한 구성원이 기밀성 보장을 요청한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08"
+          ],
+          "explanation": "우려 제기자의 권리와 필요한 기밀성을 보장한다.",
+          "sourceRefs": [
+            "SENIOR-RC-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "senior의 PI 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-DEMO-001",
+      "version": 2,
+      "status": "draft",
+      "title": "안전문화 첫걸음 · 공통 가상 시연팩",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "all"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "다른 의견을 경청하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [
+            "WE2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: WE2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "불확실한 가정에 질문하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [
+            "QA3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: QA3",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "업무 정보를 정확히 공유하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [
+            "CO3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: CO3",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전을 우선하는 결정하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [
+            "DM2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: DM2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "모범적인 행동 보여주기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [
+            "LA8"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: LA8",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "경험에서 배운 교훈 공유하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [
+            "CL1"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: CL1",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "문제의 근거 확인하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [
+            "PI2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: PI2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기를 권리로 존중하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [
+            "RC1"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: RC1",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "최신 문서를 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [
+            "WP3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: WP3",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "회의에서 동료가 다른 의견을 조심스럽게 말한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B08"
+          ],
+          "explanation": "다른 의견을 경청하고 우려 제기의 권리를 존중한다.",
+          "sourceRefs": [
+            "WE2",
+            "RC1"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "팀의 공통 가정에 추가 확인이 필요하다는 의견이 나온다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02",
+            "B07"
+          ],
+          "explanation": "가정과 확인된 사실을 구별하며 근거를 살핀다.",
+          "sourceRefs": [
+            "QA3",
+            "PI2"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "교대 팀 간 전달된 업무 정보가 서로 달라 혼란이 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "정보를 정확히 확인하고 투명하게 공유한다.",
+          "sourceRefs": [
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "일정 압박과 안전성 검토 필요성이 충돌하는 가상 회의 상황이다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B05"
+          ],
+          "explanation": "안전 우선 가치와 리더의 일관된 행동을 강조한다.",
+          "sourceRefs": [
+            "DM2",
+            "LA8"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "이전 경험에서 얻은 교훈을 새 구성원에게 공유할 기회가 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06",
+            "B03"
+          ],
+          "explanation": "경험에서 얻은 교훈을 팀과 공유하고 학습한다.",
+          "sourceRefs": [
+            "CL1",
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "가상 회의에서 이미 확인된 문제의 원인과 안전 중요도를 판단할 근거가 부족하고, 서로 다른 가정이 제시된다. 판단 근거를 더 확인하려면 어떤 행동이 도움이 될까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07",
+            "B02"
+          ],
+          "explanation": "가정이 사실과 일치하는지 질문하고, 확인된 문제의 원인과 안전 중요도를 근거로 검토한다. 다른 의견 경청도 도움이 된다. 이 라운드는 특히 질문과 문제 평가에 초점을 둔다.",
+          "sourceRefs": [
+            "PI2",
+            "QA3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "구성원이 우려를 표현하고 다른 사람의 반응을 걱정한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08",
+            "B01",
+            "B05"
+          ],
+          "explanation": "경청과 존중을 실천하고 우려 제기 환경을 지지한다.",
+          "sourceRefs": [
+            "RC1",
+            "WE2",
+            "LA8"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "공유 문서의 개정 이력이 서로 다르게 표시되어 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B03"
+          ],
+          "explanation": "최신 문서를 확인하고 정확한 정보를 공유한다.",
+          "sourceRefs": [
+            "WP3",
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "PA 원칙은 9칸 제약으로 공통 시연팩에서 제외; 직급별 팩에 포함."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-EMPLOYEE-001",
+      "version": 2,
+      "status": "draft",
+      "title": "종사자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "employee"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "맡은 업무에 책임지기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "명확하지 않은 내용 질문하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "주요 업무 정보 공유하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "중요한 판단은 관련 부서와 협의하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "동료의 다른 의견 경청하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "과거 경험의 교훈을 활용하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "발견한 문제를 보고하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "안전 우려를 자유롭게 제기하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "문서 최신 개정본 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "팀에서 맡은 과업의 기준과 책임을 다시 확인할 기회가 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01"
+          ],
+          "explanation": "스스로 업무 책임의 범위를 이해하고 실천한다.",
+          "sourceRefs": [
+            "EMPLOYEE-PA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "공유된 설명 중 명확하지 않은 가정이 발견된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "불확실성을 그냥 넘기지 않고 질문한다.",
+          "sourceRefs": [
+            "EMPLOYEE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "교대 팀에서 이전에 공유되지 않은 정보를 전달받는다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "관련 구성원과 정확한 정보를 공유한다.",
+          "sourceRefs": [
+            "EMPLOYEE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "안전과 관련된 중요한 판단이 혼자서는 충분히 검토되지 않았다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B02"
+          ],
+          "explanation": "관련 부서와 협의하고 필요한 질문을 제기한다.",
+          "sourceRefs": [
+            "EMPLOYEE-DM-01",
+            "EMPLOYEE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "회의에서 직급이 다른 동료가 안전에 관한 다른 의견을 말한다. 이를 들은 종사자도 자신이 발견한 안전 우려를 어떻게 제기할지 고민한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B08"
+          ],
+          "explanation": "동료의 다른 견해를 존중하며 경청하고, 자신이 발견한 안전 우려도 자유롭게 제기한다. 이견을 경청하는 행동과 스스로 우려를 제기하는 행동은 서로 보완된다.",
+          "sourceRefs": [
+            "EMPLOYEE-WE-01",
+            "EMPLOYEE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "비슷한 문제에 대한 이전 경험이 팀에 공유된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06",
+            "B03"
+          ],
+          "explanation": "경험에서 배운 교훈을 활용하고 공유한다.",
+          "sourceRefs": [
+            "EMPLOYEE-CL-01",
+            "EMPLOYEE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "업무 중 개선이 필요한 사실을 발견한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07",
+            "B08"
+          ],
+          "explanation": "문제를 보고하고 안전 우려를 제기한다.",
+          "sourceRefs": [
+            "EMPLOYEE-PI-01",
+            "EMPLOYEE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "공유된 문서의 개정 표시가 서로 다르다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B02"
+          ],
+          "explanation": "현재 유효한 문서를 확인하고 불명확한 부분을 질문한다.",
+          "sourceRefs": [
+            "EMPLOYEE-WP-01",
+            "EMPLOYEE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "employee의 LA 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-JUNIOR-001",
+      "version": 2,
+      "status": "draft",
+      "title": "초급관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "junior"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "예상 밖의 결과에 의문 갖기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "인수인계의 정보 정확성 확인하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "현장 구성원 코칭하기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "불충분한 정보일수록 신중하게 결정하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "직급과 관계없이 모두 존중하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "유사 문제의 교훈 반영하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "시정조치 효과성을 확인하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기자의 권리 지지하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "작업 전 관련 문서 최신성 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "팀의 예상과 다른 학습용 결과를 보고 구성원이 다음 단계로 넘어가자고 한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B04"
+          ],
+          "explanation": "결과를 합리화하지 않고 신중히 질문하고 판단하도록 돕는다.",
+          "sourceRefs": [
+            "JUNIOR-QA-01",
+            "JUNIOR-DM-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "인수인계 때 전달된 설명과 기록이 서로 다르다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "인수인계 정보가 정확하게 전달되고 공유되도록 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "신규 구성원이 맡은 일에 자신감이 부족하다고 이야기한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "현장에서 유용한 코칭을 제공하여 학습을 돕는다.",
+          "sourceRefs": [
+            "JUNIOR-LA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "업무 관련 정보가 충분하지 않은데 빠른 결론을 요구받는다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B01"
+          ],
+          "explanation": "불충분한 정보에서는 신중한 결정과 추가 질문이 중요하다.",
+          "sourceRefs": [
+            "JUNIOR-DM-01",
+            "JUNIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "구성원이 안전에 관한 다른 의견과 우려를 함께 말하며, 발언 후 불이익을 걱정한다. 초급관리자는 어떤 태도로 이를 받아들일까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B08"
+          ],
+          "explanation": "직급과 관계없이 의견을 존중하고 안전 우려를 제기할 권리를 지지한다. 발언을 이유로 비난하거나 불이익을 주지 않고 필요한 지원을 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-WE-01",
+            "JUNIOR-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "다른 팀에서 공유한 유사 문제의 교훈을 검토한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "운전경험에서 얻은 교훈을 업무 학습으로 연결한다.",
+          "sourceRefs": [
+            "JUNIOR-CL-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "개선 조치가 완료됐지만 실제 개선 효과는 아직 확인하지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07"
+          ],
+          "explanation": "조치 결과가 문제를 해결했는지 효과를 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-PI-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "작업 전 검토 회의에서 여러 개정본이 제시된다. 최신이라고 알려진 문서의 검토 결과가 팀에서 예상했던 내용과도 다르다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B01"
+          ],
+          "explanation": "관련 문서의 유효한 최신 개정본을 확인하고 예상과 다른 검토 결과에 의문을 갖는다. 문서 최신성 확인과 뜻밖의 결과에 질문하는 행동을 구분해 토론한다.",
+          "sourceRefs": [
+            "JUNIOR-WP-01",
+            "JUNIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "junior의 PA 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-MIDDLE-001",
+      "version": 2,
+      "status": "draft",
+      "title": "중간관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "middle"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "전문가적 협업 환경 조성하기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "잠재 문제의 가능성을 살피기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "의사결정의 배경 설명하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전 개선 활동을 인정하기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "안전 영향이 큰 결정은 충분히 협의하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "이견을 자연스럽게 받아들이기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "운전경험 교훈을 교육에 반영하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "시정조치 효과를 검토하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "보복 없는 우려 제기 환경 만들기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "여러 부서가 책임 경계에 대한 이해 차이로 협업에 어려움을 겪는다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B03"
+          ],
+          "explanation": "전문가적 협업을 장려하고 배경과 정보를 설명한다.",
+          "sourceRefs": [
+            "MIDDLE-PA-01",
+            "MIDDLE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "반복 업무라서 기존 가정이 항상 맞다는 이야기가 나온다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "새로운 불확실성과 잠재 문제 가능성을 살핀다.",
+          "sourceRefs": [
+            "MIDDLE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "중요한 결정의 사유를 구성원이 충분히 이해하지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "결정 배경과 근거를 명확하게 설명한다.",
+          "sourceRefs": [
+            "MIDDLE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "현장 구성원이 안전 개선 아이디어와 관련된 우려를 함께 제시하면서, 우려를 말한 뒤 불이익이 생길까 걱정한다고 이야기한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B09"
+          ],
+          "explanation": "안전 개선을 위한 행동과 아이디어를 인정하고, 우려를 제기했다는 이유로 불이익을 받지 않는 환경을 만드는 데 힘쓴다. 개선 기여의 인정과 우려 제기 보호는 서로 다른 리더 행동이다.",
+          "sourceRefs": [
+            "MIDDLE-LA-01",
+            "MIDDLE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "관련 부서의 검토 없이 안전상 중요한 의사결정을 서두르자는 제안이 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B02"
+          ],
+          "explanation": "충분한 협의와 신중한 검토를 촉진한다.",
+          "sourceRefs": [
+            "MIDDLE-DM-01",
+            "MIDDLE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "팀 사이에 경험의 차이로 인해 상반된 의견이 나타난다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "이견을 자연스럽게 받아들이고 객관적으로 토론한다.",
+          "sourceRefs": [
+            "MIDDLE-WE-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "국내외 경험에서 얻은 새로운 학습 사례가 공유된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07"
+          ],
+          "explanation": "교육과 업무 개선에 운전경험 교훈을 반영한다.",
+          "sourceRefs": [
+            "MIDDLE-CL-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "시정조치 종료 보고가 왔으나 효과를 보여 주는 자료는 적다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08"
+          ],
+          "explanation": "시정조치의 효과를 근거로 검토한다.",
+          "sourceRefs": [
+            "MIDDLE-PI-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "middle의 WP 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-SENIOR-001",
+      "version": 2,
+      "status": "draft",
+      "title": "고급관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "senior"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "구성원의 책임의식과 협업 장려하기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "불확실성을 고려하고 질문 장려하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "의사결정 근거를 투명하게 설명하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전 최우선 방침을 말과 행동으로 보여주기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "의사결정 과정의 일관성을 유지하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "공정한 갈등 해결을 지원하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "지속적 학습 환경을 조성하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기자의 기밀성과 권리를 보장하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "정비·지원 업무 지연 예방을 관리하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "부서 사이에 역할 이해가 달라 협력이 원활하지 않다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B03"
+          ],
+          "explanation": "책임과 협업 문화를 장려하고 관련 배경을 투명하게 공유한다.",
+          "sourceRefs": [
+            "SENIOR-PA-01",
+            "SENIOR-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "현안의 예상 영향에 아직 확인하지 못한 불확실성이 있다는 보고가 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "누락된 불확실성에 주의하고 질문을 장려한다.",
+          "sourceRefs": [
+            "SENIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "안전 관련 지원 업무 일정이 반복적으로 지연되고 구성원은 자원 배분 이유를 이해하지 못한다. 안전 우선의 계획을 유지하면서 지원과 지연 요인을 어떻게 관리할까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03",
+            "B09"
+          ],
+          "explanation": "안전을 최우선으로 하여 지원 계획과 지연의 조직적 원인을 검토하고, 자원 배분의 근거를 승인된 정보 공유 범위 안에서 투명하게 설명한다. 지연 예방은 안전 검토의 생략이나 일정 우선 결정을 뜻하지 않는다.",
+          "sourceRefs": [
+            "SENIOR-CO-01",
+            "SENIOR-WP-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "운영 목표의 압박 속에서도 안전 최우선의 일관된 메시지가 필요하다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04"
+          ],
+          "explanation": "리더의 말과 행동이 안전 최우선 가치와 일치하도록 한다.",
+          "sourceRefs": [
+            "SENIOR-LA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "이전과 유사한 결정에서 서로 다른 판단 절차가 사용된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05"
+          ],
+          "explanation": "명확하고 일관된 의사결정 과정을 유지하며 개선한다.",
+          "sourceRefs": [
+            "SENIOR-DM-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "조직 사이에 전문적인 이견이 생겨 갈등이 발생한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "공정하고 객관적인 갈등 해결과 열린 논의를 지원한다.",
+          "sourceRefs": [
+            "SENIOR-WE-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "조직의 전문성 향상을 위한 학습 기회가 제안된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07",
+            "B01"
+          ],
+          "explanation": "지속적인 학습과 협업이 가능한 업무환경을 조성한다.",
+          "sourceRefs": [
+            "SENIOR-CL-01",
+            "SENIOR-PA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "우려사항을 제기한 구성원이 기밀성 보장을 요청한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08"
+          ],
+          "explanation": "우려 제기자의 권리와 필요한 기밀성을 보장한다.",
+          "sourceRefs": [
+            "SENIOR-RC-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "senior의 PI 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-DEMO-001",
+      "version": 3,
+      "status": "draft",
+      "title": "안전문화 첫걸음 · 공통 가상 시연팩",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "all"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "다른 의견을 경청하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [
+            "WE2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: WE2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "불확실한 가정에 질문하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [
+            "QA3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: QA3",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "업무 정보를 정확히 공유하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [
+            "CO3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: CO3",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전을 우선하는 결정하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [
+            "DM2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: DM2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "모범적인 행동 보여주기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [
+            "LA8"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: LA8",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "경험에서 배운 교훈 공유하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [
+            "CL1"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: CL1",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "문제의 근거 확인하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [
+            "PI2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: PI2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기를 권리로 존중하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [
+            "RC1"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: RC1",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "최신 문서를 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [
+            "WP3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: WP3",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "회의에서 동료가 안전에 관한 다른 의견과 우려를 조심스럽게 함께 말한다. 동료의 말에 어떻게 반응하는 것이 도움이 될까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B08"
+          ],
+          "explanation": "다른 의견은 경청하고 안전 우려를 제기할 권리도 존중한다. 의견 존중과 안전 우려 제기의 권리 보장은 서로 관련되지만 별개의 행동이다.",
+          "sourceRefs": [
+            "WE2",
+            "RC1"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "팀이 이미 확인된 문제를 검토하고 있다. 문제의 원인과 안전 중요도를 판단할 근거가 부족하고, 공통으로 사용하는 가정에도 추가 확인이 필요하다는 의견이 나온다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02",
+            "B07"
+          ],
+          "explanation": "가정이 사실과 일치하는지 질문하고, 확인된 문제의 원인과 안전 중요도를 뒷받침하는 근거를 검토한다. 가정에 의문을 제기하는 행동과 문제 평가를 구분해 토론한다.",
+          "sourceRefs": [
+            "QA3",
+            "PI2"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "교대 팀 간 전달된 업무 정보가 서로 달라 혼란이 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "정보를 정확히 확인하고 투명하게 공유한다.",
+          "sourceRefs": [
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "가상 회의에서 일정 압박과 안전성 검토 필요성이 충돌한다. 회의를 이끄는 사람은 안전을 우선하는 신중한 판단을 내리고, 말뿐 아니라 자신의 행동으로 그 원칙을 보여줄 필요가 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B05"
+          ],
+          "explanation": "안전 우선의 신중한 결정과 리더의 일관된 모범 행동을 함께 확인한다. 구성원의 의견도 존중하며, 일정 목표만으로 안전 검토의 필요성을 낮추지 않는다.",
+          "sourceRefs": [
+            "DM2",
+            "LA8"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "이전 경험에서 얻은 교훈을 새 구성원에게 공유할 기회가 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06",
+            "B03"
+          ],
+          "explanation": "경험에서 얻은 교훈을 팀과 공유하고 학습한다.",
+          "sourceRefs": [
+            "CL1",
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "가상 회의에서 이미 확인된 문제의 원인과 안전 중요도를 판단할 근거가 부족하고, 서로 다른 가정이 제시된다. 판단 근거를 더 확인하려면 어떤 행동이 도움이 될까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07",
+            "B02"
+          ],
+          "explanation": "가정이 사실과 일치하는지 질문하고, 확인된 문제의 원인과 안전 중요도를 근거로 검토한다. 다른 의견 경청도 도움이 된다. 이 라운드는 특히 질문과 문제 평가에 초점을 둔다.",
+          "sourceRefs": [
+            "PI2",
+            "QA3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "팀 회의에서 구성원이 안전 우려를 말하고 다른 사람의 반응을 걱정한다. 동료는 경청하고 회의를 이끄는 사람은 우려 제기를 존중하는 모습을 행동으로 보여줄 수 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08",
+            "B01",
+            "B05"
+          ],
+          "explanation": "우려 제기 권리를 존중하고 동료 의견을 경청한다. 회의를 이끄는 사람은 비난 없이 질문을 받아들이는 행동으로 본보기가 될 수 있다.",
+          "sourceRefs": [
+            "RC1",
+            "WE2",
+            "LA8"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "공유 문서의 개정 이력이 서로 다르게 표시되어 있다. 현재 유효한 문서를 확인하고, 확인된 내용을 관련 팀에 정확히 알릴 필요가 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B03"
+          ],
+          "explanation": "유효한 최신 문서를 확인하고 확인 결과를 관련 구성원과 정확히 공유한다. 문서 최신성 확인과 투명한 정보 공유의 역할을 모두 이해한다.",
+          "sourceRefs": [
+            "WP3",
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "PA 원칙은 9칸 제약으로 공통 시연팩에서 제외; 직급별 팩에 포함."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-EMPLOYEE-001",
+      "version": 3,
+      "status": "draft",
+      "title": "종사자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "employee"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "맡은 업무에 책임지기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "명확하지 않은 내용 질문하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "주요 업무 정보 공유하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "중요한 판단은 관련 부서와 협의하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "동료의 다른 의견 경청하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "과거 경험의 교훈을 활용하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "발견한 문제를 보고하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "안전 우려를 자유롭게 제기하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "문서 최신 개정본 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "EMPLOYEE-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 종사자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "팀에서 맡은 과업의 기준과 책임을 다시 확인할 기회가 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01"
+          ],
+          "explanation": "스스로 업무 책임의 범위를 이해하고 실천한다.",
+          "sourceRefs": [
+            "EMPLOYEE-PA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "공유된 설명 중 명확하지 않은 가정이 발견된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "불확실성을 그냥 넘기지 않고 질문한다.",
+          "sourceRefs": [
+            "EMPLOYEE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "교대 팀에서 이전에 공유되지 않은 정보를 전달받는다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "관련 구성원과 정확한 정보를 공유한다.",
+          "sourceRefs": [
+            "EMPLOYEE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "안전 관련 중요한 판단에 필요한 정보와 가정 중 명확하지 않은 부분이 있다. 혼자 충분히 검토하기 어려우며 관련 부서의 의견도 필요하다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B02"
+          ],
+          "explanation": "불명확한 정보와 가정은 질문하고 안전 관련 판단을 충분히 검토하도록 관련 부서와 협의한다. 협의는 책임을 넘기는 것이 아니라 판단의 질을 높이는 행동이다.",
+          "sourceRefs": [
+            "EMPLOYEE-DM-01",
+            "EMPLOYEE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "회의에서 직급이 다른 동료가 안전에 관한 다른 의견을 말한다. 이를 들은 종사자도 자신이 발견한 안전 우려를 어떻게 제기할지 고민한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B08"
+          ],
+          "explanation": "동료의 다른 견해를 존중하며 경청하고, 자신이 발견한 안전 우려도 자유롭게 제기한다. 이견을 경청하는 행동과 스스로 우려를 제기하는 행동은 서로 보완된다.",
+          "sourceRefs": [
+            "EMPLOYEE-WE-01",
+            "EMPLOYEE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "비슷한 문제에 대한 이전 경험이 팀에 공유된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06",
+            "B03"
+          ],
+          "explanation": "경험에서 배운 교훈을 활용하고 공유한다.",
+          "sourceRefs": [
+            "EMPLOYEE-CL-01",
+            "EMPLOYEE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "종사자가 업무 중 개선이 필요한 사실을 발견한다. 그 사실이 안전에 영향을 줄 가능성에 대한 우려도 있어, 어떻게 보고하고 우려를 말할지 고민한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07",
+            "B08"
+          ],
+          "explanation": "확인한 문제를 사실 중심으로 보고하고 안전 우려도 자유롭게 제기한다. 사실 보고와 우려 제기는 서로 보완되며, 누구의 잘못인지 추측하거나 비난하지 않는다.",
+          "sourceRefs": [
+            "EMPLOYEE-PI-01",
+            "EMPLOYEE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "공유된 문서의 개정 표시가 서로 다르다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B02"
+          ],
+          "explanation": "현재 유효한 문서를 확인하고 불명확한 부분을 질문한다.",
+          "sourceRefs": [
+            "EMPLOYEE-WP-01",
+            "EMPLOYEE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "employee의 LA 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-JUNIOR-001",
+      "version": 3,
+      "status": "draft",
+      "title": "초급관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "junior"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "예상 밖의 결과에 의문 갖기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "인수인계의 정보 정확성 확인하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "현장 구성원 코칭하기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "불충분한 정보일수록 신중하게 결정하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "직급과 관계없이 모두 존중하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "유사 문제의 교훈 반영하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "시정조치 효과성을 확인하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기자의 권리 지지하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "작업 전 관련 문서 최신성 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "팀의 예상과 다른 학습용 결과를 보고 구성원이 다음 단계로 넘어가자고 한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B04"
+          ],
+          "explanation": "결과를 합리화하지 않고 신중히 질문하고 판단하도록 돕는다.",
+          "sourceRefs": [
+            "JUNIOR-QA-01",
+            "JUNIOR-DM-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "인수인계 때 전달된 설명과 기록이 서로 다르다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "인수인계 정보가 정확하게 전달되고 공유되도록 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "신규 구성원이 맡은 일에 자신감이 부족하다고 이야기한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "현장에서 유용한 코칭을 제공하여 학습을 돕는다.",
+          "sourceRefs": [
+            "JUNIOR-LA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "업무 관련 정보가 충분하지 않은데, 일부 확인 결과도 팀의 예상과 다르다. 초급관리자가 빠른 결론을 요구받는 상황이다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B01"
+          ],
+          "explanation": "정보가 불충분할 때 신중한 판단을 유지하고 예상과 다른 확인 결과에 질문한다. 빠른 결론보다 충분한 이해와 확인을 지원한다.",
+          "sourceRefs": [
+            "JUNIOR-DM-01",
+            "JUNIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "구성원이 안전에 관한 다른 의견과 우려를 함께 말하며, 발언 후 불이익을 걱정한다. 초급관리자는 어떤 태도로 이를 받아들일까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B08"
+          ],
+          "explanation": "직급과 관계없이 의견을 존중하고 안전 우려를 제기할 권리를 지지한다. 발언을 이유로 비난하거나 불이익을 주지 않고 필요한 지원을 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-WE-01",
+            "JUNIOR-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "다른 팀에서 공유한 유사 문제의 교훈을 검토한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "운전경험에서 얻은 교훈을 업무 학습으로 연결한다.",
+          "sourceRefs": [
+            "JUNIOR-CL-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "개선 조치가 완료됐지만 실제 개선 효과는 아직 확인하지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07"
+          ],
+          "explanation": "조치 결과가 문제를 해결했는지 효과를 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-PI-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "작업 전 검토 회의에서 여러 개정본이 제시된다. 최신이라고 알려진 문서의 검토 결과가 팀에서 예상했던 내용과도 다르다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B01"
+          ],
+          "explanation": "관련 문서의 유효한 최신 개정본을 확인하고 예상과 다른 검토 결과에 의문을 갖는다. 문서 최신성 확인과 뜻밖의 결과에 질문하는 행동을 구분해 토론한다.",
+          "sourceRefs": [
+            "JUNIOR-WP-01",
+            "JUNIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "junior의 PA 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-MIDDLE-001",
+      "version": 3,
+      "status": "draft",
+      "title": "중간관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "middle"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "전문가적 협업 환경 조성하기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "잠재 문제의 가능성을 살피기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "의사결정의 배경 설명하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전 개선 활동을 인정하기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "안전 영향이 큰 결정은 충분히 협의하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "이견을 자연스럽게 받아들이기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "운전경험 교훈을 교육에 반영하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "시정조치 효과를 검토하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "보복 없는 우려 제기 환경 만들기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "여러 부서의 역할과 책임 경계를 정한 결정의 배경을 구성원들이 서로 다르게 이해하여 협업에 어려움을 겪는다. 중간관리자는 협업과 결정 근거의 이해를 돕고자 한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B03"
+          ],
+          "explanation": "전문가적 협업 환경을 조성하고 역할 분담을 정한 결정의 배경을 명확하게 설명한다. 상호 역할을 이해하도록 돕되 특정 부서를 탓하지 않는다.",
+          "sourceRefs": [
+            "MIDDLE-PA-01",
+            "MIDDLE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "반복 업무라서 기존 가정이 항상 맞다는 이야기가 나온다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "새로운 불확실성과 잠재 문제 가능성을 살핀다.",
+          "sourceRefs": [
+            "MIDDLE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "중요한 결정의 사유를 구성원이 충분히 이해하지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "결정 배경과 근거를 명확하게 설명한다.",
+          "sourceRefs": [
+            "MIDDLE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "현장 구성원이 안전 개선 아이디어와 관련된 우려를 함께 제시하면서, 우려를 말한 뒤 불이익이 생길까 걱정한다고 이야기한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B09"
+          ],
+          "explanation": "안전 개선을 위한 행동과 아이디어를 인정하고, 우려를 제기했다는 이유로 불이익을 받지 않는 환경을 만드는 데 힘쓴다. 개선 기여의 인정과 우려 제기 보호는 서로 다른 리더 행동이다.",
+          "sourceRefs": [
+            "MIDDLE-LA-01",
+            "MIDDLE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "안전상 중요한 의사결정을 관련 부서의 검토 없이 서두르자는 제안이 있다. 기존 가정이 놓칠 수 있는 잠재 문제의 가능성도 아직 함께 살피지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B02"
+          ],
+          "explanation": "안전 영향이 큰 결정은 관련 부서와 충분히 협의하고 잠재 문제의 가능성을 살핀다. 협의 자체와 잠재 문제 검토를 구분하며 결정 책임은 명확히 한다.",
+          "sourceRefs": [
+            "MIDDLE-DM-01",
+            "MIDDLE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "팀 사이에 경험의 차이로 인해 상반된 의견이 나타난다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "이견을 자연스럽게 받아들이고 객관적으로 토론한다.",
+          "sourceRefs": [
+            "MIDDLE-WE-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "국내외 경험에서 얻은 가상 학습 사례가 공유된다. 중간관리자는 이번 교훈을 앞으로의 구성원 교육과 토론에 어떻게 반영할지 검토한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07"
+          ],
+          "explanation": "운전경험에서 얻는 교훈을 교육에 반영하고 업무 학습에 연결한다. 단순 사례 전달을 넘어 이해와 적용을 지원하는 관리자 행동에 초점을 둔다.",
+          "sourceRefs": [
+            "MIDDLE-CL-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "시정조치 종료 보고가 왔으나 효과를 보여 주는 자료는 적다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08"
+          ],
+          "explanation": "시정조치의 효과를 근거로 검토한다.",
+          "sourceRefs": [
+            "MIDDLE-PI-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "middle의 WP 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-SENIOR-001",
+      "version": 3,
+      "status": "draft",
+      "title": "고급관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "senior"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "구성원의 책임의식과 협업 장려하기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "불확실성을 고려하고 질문 장려하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "의사결정 근거를 투명하게 설명하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전 최우선 방침을 말과 행동으로 보여주기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "의사결정 과정의 일관성을 유지하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "공정한 갈등 해결을 지원하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "지속적 학습 환경을 조성하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기자의 기밀성과 권리를 보장하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "정비·지원 업무 지연 예방을 관리하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "SENIOR-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 고급관리자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "부서 사이 역할 분담을 결정한 배경을 구성원들이 서로 다르게 이해해 협력이 원활하지 않다. 고급관리자가 책임의식과 협업을 장려하며 결정 근거를 설명할 기회가 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B03"
+          ],
+          "explanation": "구성원의 책임의식과 부서 간 협업을 장려하고 역할 분담의 결정 근거를 승인된 공유 범위 안에서 투명하게 설명한다. 특정 부서를 비난하지 않고 협력 조건을 개선한다.",
+          "sourceRefs": [
+            "SENIOR-PA-01",
+            "SENIOR-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "현안의 예상 영향에 아직 확인하지 못한 불확실성이 있다는 보고가 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "누락된 불확실성에 주의하고 질문을 장려한다.",
+          "sourceRefs": [
+            "SENIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "안전 관련 지원 업무 일정이 반복적으로 지연되고 구성원은 자원 배분 이유를 이해하지 못한다. 안전 우선의 계획을 유지하면서 지원과 지연 요인을 어떻게 관리할까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03",
+            "B09"
+          ],
+          "explanation": "안전을 최우선으로 하여 지원 계획과 지연의 조직적 원인을 검토하고, 자원 배분의 근거를 승인된 정보 공유 범위 안에서 투명하게 설명한다. 지연 예방은 안전 검토의 생략이나 일정 우선 결정을 뜻하지 않는다.",
+          "sourceRefs": [
+            "SENIOR-CO-01",
+            "SENIOR-WP-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "운영 목표의 압박 속에서도 안전 최우선의 일관된 메시지가 필요하다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04"
+          ],
+          "explanation": "리더의 말과 행동이 안전 최우선 가치와 일치하도록 한다.",
+          "sourceRefs": [
+            "SENIOR-LA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "이전과 유사한 결정에서 서로 다른 판단 절차가 사용된다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05"
+          ],
+          "explanation": "명확하고 일관된 의사결정 과정을 유지하며 개선한다.",
+          "sourceRefs": [
+            "SENIOR-DM-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "조직 사이에 전문적인 이견이 생겨 갈등이 발생한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "공정하고 객관적인 갈등 해결과 열린 논의를 지원한다.",
+          "sourceRefs": [
+            "SENIOR-WE-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "조직의 전문성을 높이기 위한 공동 학습 기회가 제안된다. 고급관리자는 여러 부서가 각자의 책임을 이해하고 협력하며 지속적으로 학습할 수 있는 환경을 마련하려 한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07",
+            "B01"
+          ],
+          "explanation": "지속적 학습 환경을 조성하고 각 부서의 책임의식과 협업도 장려한다. 학습 기회를 지원하는 행동과 책임·협력 문화를 만드는 행동을 함께 이해한다.",
+          "sourceRefs": [
+            "SENIOR-CL-01",
+            "SENIOR-PA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "우려사항을 제기한 구성원이 기밀성 보장을 요청한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08"
+          ],
+          "explanation": "우려 제기자의 권리와 필요한 기밀성을 보장한다.",
+          "sourceRefs": [
+            "SENIOR-RC-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "senior의 PI 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-DEMO-001",
+      "version": 4,
+      "status": "draft",
+      "title": "안전문화 첫걸음 · 공통 가상 시연팩",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "all"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "다른 의견을 경청하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [
+            "WE2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: WE2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "불확실한 가정에 질문하기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [
+            "QA3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: QA3",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "업무 정보를 정확히 공유하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [
+            "CO3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: CO3",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전을 우선하는 결정하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [
+            "DM2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: DM2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "모범적인 행동 보여주기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [
+            "LA8"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: LA8",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "경험에서 배운 교훈 공유하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [
+            "CL1"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: CL1",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "문제의 근거 확인하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [
+            "PI2"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: PI2",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기를 권리로 존중하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [
+            "RC1"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: RC1",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "최신 문서를 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [
+            "WP3"
+          ],
+          "behaviorRefs": [],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 10원칙·40속성: WP3",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "동료가 안전에 관한 다른 의견과 우려를 말한다. 회의를 진행하는 사람은 우려를 제기할 권리가 존중되어야 함을 안내하고, 다른 구성원은 발언을 경청한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B08"
+          ],
+          "explanation": "다른 의견을 경청하는 행동과 안전 우려를 제기할 권리를 존중하는 행동을 구분한다. 이는 교육용 권리 존중의 예시이며, 실제 기관 정책의 시행 여부를 확인하는 문항은 아니다.",
+          "sourceRefs": [
+            "WE2",
+            "RC1"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "가상 토론에서 팀은 아직 확인하지 않은 가정을 사실처럼 사용하고 있다. 판단 전에 이 가정에 대해 어떤 행동을 하면 좋을까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "가정이 확인된 사실과 일치하는지 질문한다. 문제 원인 평가가 아니라 가정 확인에 초점을 둔다.",
+          "sourceRefs": [
+            "QA3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "교대 팀 간 전달된 업무 정보가 서로 달라 혼란이 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "정보를 정확히 확인하고 투명하게 공유한다.",
+          "sourceRefs": [
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "가상 회의에서 안전성에 관한 불확실성이 남아 있지만 일정 압박도 있다. 회의를 이끄는 사람이 안전을 우선해 신중한 결정을 내리고 행동으로 그 원칙을 보여준다. 관찰되는 안전문화 행동은 무엇인가?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B05"
+          ],
+          "explanation": "불확실성을 고려한 신중한 안전 우선 결정과 리더의 솔선수범을 구분해 관찰한다. 공통 교육에서 리더의 행동을 판별하는 문항이며 구성원 각자의 역할과 권한이 리더와 같다는 뜻은 아니다.",
+          "sourceRefs": [
+            "DM2",
+            "LA8"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "이전 경험에서 얻은 교훈을 새 구성원에게 공유할 기회가 생긴다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06",
+            "B03"
+          ],
+          "explanation": "경험에서 얻은 교훈을 팀과 공유하고 학습한다.",
+          "sourceRefs": [
+            "CL1",
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "가상 학습 회의에서 이미 보고된 문제의 안전 중요도와 원인을 판단할 근거가 아직 충분하지 않다. 문제 평가를 돕는 행동은 무엇일까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07"
+          ],
+          "explanation": "확인된 문제의 원인과 안전 중요도를 뒷받침하는 근거를 검토한다.",
+          "sourceRefs": [
+            "PI2"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "구성원이 안전 우려를 제기한 뒤 반응을 걱정한다. 동료는 발언을 경청하고, 회의 리더는 우려 제기 권리를 존중함을 밝히며 비난 없이 질문을 받아들인다. 각 행동 중 해당하는 사례를 찾아보자.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08",
+            "B01",
+            "B05"
+          ],
+          "explanation": "동료의 경청, 우려 제기 권리의 존중, 리더의 솔선수범을 각각 관찰한다. 세 행동 중 한 가지를 선택하는 가상 학습 상황이며 실제 기관의 보호 정책이나 심사·처리 절차를 확인한 것은 아니다.",
+          "sourceRefs": [
+            "RC1",
+            "WE2",
+            "LA8"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "공유 문서의 개정 이력이 서로 다르게 표시되어 있다. 현재 유효한 문서를 확인하고, 확인된 내용을 관련 팀에 정확히 알릴 필요가 있다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09",
+            "B03"
+          ],
+          "explanation": "유효한 최신 문서를 확인하고 확인 결과를 관련 구성원과 정확히 공유한다. 문서 최신성 확인과 투명한 정보 공유의 역할을 모두 이해한다.",
+          "sourceRefs": [
+            "WP3",
+            "CO3"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "PA 원칙은 9칸 제약으로 공통 시연팩에서 제외; 직급별 팩에 포함."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-JUNIOR-001",
+      "version": 4,
+      "status": "draft",
+      "title": "초급관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "junior"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "예상 밖의 결과에 의문 갖기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "인수인계의 정보 정확성 확인하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "현장 구성원 코칭하기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "불충분한 정보일수록 신중하게 결정하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "직급과 관계없이 모두 존중하기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "유사 문제의 교훈 반영하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "시정조치 효과성을 확인하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "우려 제기자의 권리 지지하기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "작업 전 관련 문서 최신성 확인하기",
+          "principleRefs": [
+            "WP"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "JUNIOR-WP-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 초급관리자 / WP 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "팀의 예상과 다른 학습용 결과를 보고 구성원이 다음 단계로 넘어가자고 한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B04"
+          ],
+          "explanation": "결과를 합리화하지 않고 신중히 질문하고 판단하도록 돕는다.",
+          "sourceRefs": [
+            "JUNIOR-QA-01",
+            "JUNIOR-DM-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "인수인계 때 전달된 설명과 기록이 서로 다르다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "인수인계 정보가 정확하게 전달되고 공유되도록 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "신규 구성원이 맡은 일에 자신감이 부족하다고 이야기한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "현장에서 유용한 코칭을 제공하여 학습을 돕는다.",
+          "sourceRefs": [
+            "JUNIOR-LA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "업무 관련 정보가 충분하지 않은데, 일부 확인 결과도 팀의 예상과 다르다. 초급관리자가 빠른 결론을 요구받는 상황이다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B01"
+          ],
+          "explanation": "정보가 불충분할 때 신중한 판단을 유지하고 예상과 다른 확인 결과에 질문한다. 빠른 결론보다 충분한 이해와 확인을 지원한다.",
+          "sourceRefs": [
+            "JUNIOR-DM-01",
+            "JUNIOR-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "구성원이 안전에 관한 다른 의견과 우려를 함께 말하며, 발언 후 불이익을 걱정한다. 초급관리자는 어떤 태도로 이를 받아들일까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B08"
+          ],
+          "explanation": "직급과 관계없이 의견을 존중하고 안전 우려를 제기할 권리를 지지한다. 발언을 이유로 비난하거나 불이익을 주지 않고 필요한 지원을 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-WE-01",
+            "JUNIOR-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "다른 팀에서 공유한 유사 문제의 교훈을 검토한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "운전경험에서 얻은 교훈을 업무 학습으로 연결한다.",
+          "sourceRefs": [
+            "JUNIOR-CL-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "개선 조치가 완료됐지만 실제 개선 효과는 아직 확인하지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07"
+          ],
+          "explanation": "조치 결과가 문제를 해결했는지 효과를 확인한다.",
+          "sourceRefs": [
+            "JUNIOR-PI-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "가상 교육 준비 회의에서 서로 다른 개정본의 문서가 제시된다. 초급관리자는 어떤 문서 확인 행동을 장려할까?",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B09"
+          ],
+          "explanation": "관련 문서가 유효한 최신 개정본인지 확인한다. 서로 다른 파일이 제시되었음을 개인 과실로 단정하지 않는다.",
+          "sourceRefs": [
+            "JUNIOR-WP-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "junior의 PA 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    },
+    {
+      "schemaVersion": "1.0",
+      "packId": "BINGO-MIDDLE-001",
+      "version": 4,
+      "status": "draft",
+      "title": "중간관리자 실천 빙고",
+      "sourceType": "user_guidelines_fictional_example",
+      "audience": [
+        "middle"
+      ],
+      "frameworkVersion": "user-provided-2026-12-31",
+      "review": null,
+      "tiles": [
+        {
+          "id": "B01",
+          "label": "전문가적 협업 환경 조성하기",
+          "principleRefs": [
+            "PA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-PA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B02",
+          "label": "잠재 문제의 가능성을 살피기",
+          "principleRefs": [
+            "QA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-QA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / QA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B03",
+          "label": "의사결정의 배경 설명하기",
+          "principleRefs": [
+            "CO"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-CO-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CO 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B04",
+          "label": "안전 개선 활동을 인정하기",
+          "principleRefs": [
+            "LA"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-LA-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / LA 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B05",
+          "label": "안전 영향이 큰 결정은 충분히 협의하기",
+          "principleRefs": [
+            "DM"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-DM-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / DM 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B06",
+          "label": "이견을 자연스럽게 받아들이기",
+          "principleRefs": [
+            "WE"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-WE-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / WE 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B07",
+          "label": "운전경험 교훈을 교육에 반영하기",
+          "principleRefs": [
+            "CL"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-CL-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / CL 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B08",
+          "label": "시정조치 효과를 검토하기",
+          "principleRefs": [
+            "PI"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-PI-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / PI 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "B09",
+          "label": "보복 없는 우려 제기 환경 만들기",
+          "principleRefs": [
+            "RC"
+          ],
+          "attributeRefs": [],
+          "behaviorRefs": [
+            "MIDDLE-RC-01"
+          ],
+          "contentType": "educational_paraphrase",
+          "sourceRef": "사용자 제공 원자력안전문화 실천지침 / 중간관리자 / RC 원칙 수록 행동규범",
+          "reviewStatus": "draft"
+        }
+      ],
+      "rounds": [
+        {
+          "id": "R01",
+          "scenario": "여러 부서의 역할과 책임 경계를 정한 결정의 배경을 구성원들이 서로 다르게 이해하여 협업에 어려움을 겪는다. 중간관리자는 협업과 결정 근거의 이해를 돕고자 한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B01",
+            "B03"
+          ],
+          "explanation": "전문가적 협업 환경을 조성하고 역할 분담을 정한 결정의 배경을 명확하게 설명한다. 상호 역할을 이해하도록 돕되 특정 부서를 탓하지 않는다.",
+          "sourceRefs": [
+            "MIDDLE-PA-01",
+            "MIDDLE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R02",
+          "scenario": "반복 업무라서 기존 가정이 항상 맞다는 이야기가 나온다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B02"
+          ],
+          "explanation": "새로운 불확실성과 잠재 문제 가능성을 살핀다.",
+          "sourceRefs": [
+            "MIDDLE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R03",
+          "scenario": "중요한 결정의 사유를 구성원이 충분히 이해하지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B03"
+          ],
+          "explanation": "결정 배경과 근거를 명확하게 설명한다.",
+          "sourceRefs": [
+            "MIDDLE-CO-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R04",
+          "scenario": "현장 구성원이 안전 개선 아이디어와 관련된 우려를 함께 제시하면서, 우려를 말한 뒤 불이익이 생길까 걱정한다고 이야기한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B04",
+            "B09"
+          ],
+          "explanation": "안전 개선을 위한 행동과 아이디어를 인정하고, 우려를 제기했다는 이유로 불이익을 받지 않는 환경을 만드는 데 힘쓴다. 개선 기여의 인정과 우려 제기 보호는 서로 다른 리더 행동이다.",
+          "sourceRefs": [
+            "MIDDLE-LA-01",
+            "MIDDLE-RC-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R05",
+          "scenario": "안전상 중요한 의사결정을 관련 부서의 검토 없이 서두르자는 제안이 있다. 기존 가정이 놓칠 수 있는 잠재 문제의 가능성도 아직 함께 살피지 못했다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B05",
+            "B02"
+          ],
+          "explanation": "안전 영향이 큰 결정은 관련 부서와 충분히 협의하고 잠재 문제의 가능성을 살핀다. 협의 자체와 잠재 문제 검토를 구분하며 결정 책임은 명확히 한다.",
+          "sourceRefs": [
+            "MIDDLE-DM-01",
+            "MIDDLE-QA-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R06",
+          "scenario": "팀 사이에 경험의 차이로 인해 상반된 의견이 나타난다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B06"
+          ],
+          "explanation": "이견을 자연스럽게 받아들이고 객관적으로 토론한다.",
+          "sourceRefs": [
+            "MIDDLE-WE-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R07",
+          "scenario": "가상 토론용 경험 학습 사례가 팀에 제시됐다. 중간관리자는 이 사례의 교훈을 앞으로 구성원 교육과 토론에 어떻게 반영할지 검토한다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B07"
+          ],
+          "explanation": "경험에서 교훈을 배워 교육에 반영하는 관리자 행동을 연습한다. 이는 실제 사건 분석이 아닌 가상 사례이다.",
+          "sourceRefs": [
+            "MIDDLE-CL-01"
+          ],
+          "reviewStatus": "draft"
+        },
+        {
+          "id": "R08",
+          "scenario": "시정조치 종료 보고가 왔으나 효과를 보여 주는 자료는 적다.",
+          "scenarioType": "fictional",
+          "acceptedTileIds": [
+            "B08"
+          ],
+          "explanation": "시정조치의 효과를 근거로 검토한다.",
+          "sourceRefs": [
+            "MIDDLE-PI-01"
+          ],
+          "reviewStatus": "draft"
+        }
+      ],
+      "coverageNote": "middle의 WP 원칙은 9칸 제약으로 이번 팩에서 제외; 전체 규범은 behaviors.json을 참조."
+    }
+  ]
+},
+  "evidence": [],
+  "events": [],
+  "trust": []
+}

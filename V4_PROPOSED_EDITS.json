@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "classification": "unsigned-editorial-choice-A-candidate",
+  "baseArchiveRawSha256": "170f564e68d710e42dd28260e8349a5cf147a0348d85324e5c9981a63efd63b1",
+  "baseArchiveCanonicalSha256": "15f44e2e6a61609df42669b2c38702db3f592631400094630e436ecfd4236812",
+  "activeRawSha256": "b8637f6f200f1b3b6c5f91b0d2ae6cafb48ab6f49b06cf513dbc8236becee1c6",
+  "decision": "A",
+  "scope": "editorial-draft-only",
+  "edits": [
+    {
+      "packId": "BINGO-DEMO-001",
+      "roundId": "R01",
+      "scenario": "동료가 안전에 관한 다른 의견과 우려를 말한다. 회의를 진행하는 사람은 우려를 제기할 권리가 존중되어야 함을 안내하고, 다른 구성원은 발언을 경청한다.",
+      "explanation": "다른 의견을 경청하는 행동과 안전 우려를 제기할 권리를 존중하는 행동을 구분한다. 이는 교육용 권리 존중의 예시이며, 실제 기관 정책의 시행 여부를 확인하는 문항은 아니다.",
+      "acceptedTileIds": [
+        "B01",
+        "B08"
+      ],
+      "sourceRefs": [
+        "WE2",
+        "RC1"
+      ]
+    },
+    {
+      "packId": "BINGO-DEMO-001",
+      "roundId": "R02",
+      "scenario": "가상 토론에서 팀은 아직 확인하지 않은 가정을 사실처럼 사용하고 있다. 판단 전에 이 가정에 대해 어떤 행동을 하면 좋을까?",
+      "explanation": "가정이 확인된 사실과 일치하는지 질문한다. 문제 원인 평가가 아니라 가정 확인에 초점을 둔다.",
+      "acceptedTileIds": [
+        "B02"
+      ],
+      "sourceRefs": [
+        "QA3"
+      ]
+    },
+    {
+      "packId": "BINGO-DEMO-001",
+      "roundId": "R04",
+      "scenario": "가상 회의에서 안전성에 관한 불확실성이 남아 있지만 일정 압박도 있다. 회의를 이끄는 사람이 안전을 우선해 신중한 결정을 내리고 행동으로 그 원칙을 보여준다. 관찰되는 안전문화 행동은 무엇인가?",
+      "explanation": "불확실성을 고려한 신중한 안전 우선 결정과 리더의 솔선수범을 구분해 관찰한다. 공통 교육에서 리더의 행동을 판별하는 문항이며 구성원 각자의 역할과 권한이 리더와 같다는 뜻은 아니다.",
+      "acceptedTileIds": [
+        "B04",
+        "B05"
+      ],
+      "sourceRefs": [
+        "DM2",
+        "LA8"
+      ]
+    },
+    {
+      "packId": "BINGO-DEMO-001",
+      "roundId": "R06",
+      "scenario": "가상 학습 회의에서 이미 보고된 문제의 안전 중요도와 원인을 판단할 근거가 아직 충분하지 않다. 문제 평가를 돕는 행동은 무엇일까?",
+      "explanation": "확인된 문제의 원인과 안전 중요도를 뒷받침하는 근거를 검토한다.",
+      "acceptedTileIds": [
+        "B07"
+      ],
+      "sourceRefs": [
+        "PI2"
+      ]
+    },
+    {
+      "packId": "BINGO-DEMO-001",
+      "roundId": "R07",
+      "scenario": "구성원이 안전 우려를 제기한 뒤 반응을 걱정한다. 동료는 발언을 경청하고, 회의 리더는 우려 제기 권리를 존중함을 밝히며 비난 없이 질문을 받아들인다. 각 행동 중 해당하는 사례를 찾아보자.",
+      "explanation": "동료의 경청, 우려 제기 권리의 존중, 리더의 솔선수범을 각각 관찰한다. 세 행동 중 한 가지를 선택하는 가상 학습 상황이며 실제 기관의 보호 정책이나 심사·처리 절차를 확인한 것은 아니다.",
+      "acceptedTileIds": [
+        "B08",
+        "B01",
+        "B05"
+      ],
+      "sourceRefs": [
+        "RC1",
+        "WE2",
+        "LA8"
+      ]
+    },
+    {
+      "packId": "BINGO-JUNIOR-001",
+      "roundId": "R08",
+      "scenario": "가상 교육 준비 회의에서 서로 다른 개정본의 문서가 제시된다. 초급관리자는 어떤 문서 확인 행동을 장려할까?",
+      "explanation": "관련 문서가 유효한 최신 개정본인지 확인한다. 서로 다른 파일이 제시되었음을 개인 과실로 단정하지 않는다.",
+      "acceptedTileIds": [
+        "B09"
+      ],
+      "sourceRefs": [
+        "JUNIOR-WP-01"
+      ]
+    },
+    {
+      "packId": "BINGO-MIDDLE-001",
+      "roundId": "R07",
+      "scenario": "가상 토론용 경험 학습 사례가 팀에 제시됐다. 중간관리자는 이 사례의 교훈을 앞으로 구성원 교육과 토론에 어떻게 반영할지 검토한다.",
+      "explanation": "경험에서 교훈을 배워 교육에 반영하는 관리자 행동을 연습한다. 이는 실제 사건 분석이 아닌 가상 사례이다.",
+      "acceptedTileIds": [
+        "B07"
+      ],
+      "sourceRefs": [
+        "MIDDLE-CL-01"
+      ]
+    }
+  ],
+  "unchangedLatestPacks": [
+    "BINGO-EMPLOYEE-001",
+    "BINGO-SENIOR-001"
+  ]
+}
