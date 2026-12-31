@@ -258,7 +258,7 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
 
   // Version & preview entry rendered
   await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
-  assert.match(env.container.textContent, /v0\.4\.6-dev/);
+  assert.match(env.container.textContent, /v0\.4\.7-dev/);
   assert.match(env.container.textContent, /비운영 개발용/);
 
   // 1. Start isolated 6-participant preview session
@@ -1219,4 +1219,32 @@ test('private preview host panel shows a fictional reference only, never a file 
  assert.equal(env.container.querySelector('.content-workbench input[type="file"]'),null);
  assert.match(env.container.querySelector('.content-workbench').textContent,/실제 검토 결과가 아닙니다/);
  assert.equal(requests.some(x=>x.includes('content-admin')),false);
+});
+
+test('independent learner review appears only before joining a class and sends no game/admin data', async t=>{
+ const {server}=createServer({previewDemoMode:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
+ const base='http://127.0.0.1:'+server.address().port,requests=[],env=setupDomEnvironment(base+'/');
+ t.after(()=>env.cleanup());await env.mount(React.createElement(App,{initialRole:'player',pollIntervalMs:0,transport:makeServerTransport(base,{onRequest:path=>requests.push(path)}),storage:env.storage}));
+ await waitFor(()=>Boolean(env.container.querySelector('.learner-review')));
+ assert.match(env.container.querySelector('.learner-review').textContent,/응답은 저장·전송하지 않습니다/);
+ const before=requests.length;await clickEl(env.container.querySelector('.learner-review-option'));
+ assert.equal(requests.length,before);
+ await clickEl(env.container.querySelector('[data-role="host"]'));assert.equal(env.container.querySelector('.learner-review'),null);assert.equal(env.container.querySelector('.candidate-revision'),null);
+ await clickEl(env.container.querySelector('[data-role="player"]'));await waitFor(()=>Boolean(env.container.querySelector('.learner-review')));
+ assert.equal(env.container.querySelector('.learner-review-selected'),null);
+ await clickEl(env.container.querySelector('[data-action="preview-start"]'));await waitFor(()=>env.container.querySelector('[data-metric="participants"]')?.textContent==='6');
+ assert.equal(env.container.querySelector('.learner-review'),null);assert.equal(requests.some(x=>x.includes('content-admin')),false);
+});
+test('revision controls require localhost development capability and host login; disappear on active session',async t=>{
+ const {createContentWorkbench}=await import('./content-workbench.mjs'),{reviseCandidateArchive}=await import('./content-candidate-revision.mjs');
+ const bundle=JSON.parse(fs.readFileSync(new URL('./content-bundle.json',import.meta.url),'utf8'));
+ const {server}=createServer({hostKey:'local-revision-ui-only',contentWorkbench:createContentWorkbench({bundle,sourceHosts:new Set()}),contentRevision:reviseCandidateArchive});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
+ const base='http://127.0.0.1:'+server.address().port,requests=[],env=setupDomEnvironment(base+'/host');t.after(()=>env.cleanup());
+ await env.mount(React.createElement(App,{initialRole:'host',pollIntervalMs:0,transport:makeServerTransport(base,{onRequest:path=>requests.push(path)}),storage:env.storage}));
+ await waitFor(()=>Boolean(env.container.querySelector('#login')));assert.equal(env.container.querySelector('.candidate-revision'),null);
+ await setInputValue(env.win,env.container.querySelector('input[name="key"]'),'local-revision-ui-only');await act(async()=>{env.container.querySelector('#login').dispatchEvent(new env.win.Event('submit',{bubbles:true,cancelable:true}));});
+ await waitFor(()=>Boolean(env.container.querySelector('.candidate-revision')));
+ assert.match(env.container.querySelector('.candidate-revision').textContent,/미서명/);assert.equal(requests.some(x=>x.includes('content-admin/revise')),false);
+ await act(async()=>{env.container.querySelector('#create').dispatchEvent(new env.win.Event('submit',{bubbles:true,cancelable:true}));});await waitFor(()=>!env.container.querySelector('.candidate-revision'));
 });

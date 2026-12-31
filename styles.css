@@ -1372,3 +1372,33 @@ label {
 .content-workbench-hash { font-size:.82rem; color:var(--sub); overflow-wrap:anywhere; }
 .content-workbench-hash code { white-space:normal; }
 @media(max-width:520px) { .content-workbench-actions button { flex:1 1 100%; } }
+
+/* Personal learning review, not part of active classroom or tracked scores. */
+.learner-review {
+  margin-top: 1.3rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+.learner-review-header h2 { margin: .2rem 0 .5rem; font-size: clamp(1.25rem, 3vw, 1.6rem); }
+.learner-review-progress { display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; font-weight:700; font-size:.9rem; margin:1rem 0; }
+.learner-review-progress-track { flex:1 1 100px; height:9px; overflow:hidden; background:var(--surface-subtle); border-radius:99px; border:1px solid var(--border); }
+.learner-review-progress-track span { display:block; height:100%; border-radius:99px; background:var(--focus); transition:width .2s ease; }
+.learner-review-card, .learner-review-complete { background:var(--surface-subtle); border-radius:14px; padding:.9rem; }
+.learner-review-card h3 { line-height:1.5; font-size:1.05rem; margin-top:.2rem; }
+.learner-review-options { display:grid; gap:.55rem; }
+.learner-review-option { display:flex; gap:.55rem; align-items:center; justify-content:space-between; text-align:left; min-height:52px; font-weight:500; }
+.learner-review-option-label { flex:1; overflow-wrap:anywhere; }
+.learner-review-selected,.learner-review-selected:disabled { border:2px solid var(--focus); background:var(--receipt-bg); opacity:1; }
+.learner-review-option-status { font-size:.8rem; font-weight:800; flex-shrink:0; }
+.learner-review-feedback { margin:.9rem 0; padding:.8rem; background:var(--white); border-radius:10px; border-left:4px solid var(--focus); }
+.learner-review-feedback p { margin:.35rem 0; }
+.learner-review-actions button { width:100%; }
+.candidate-revision-fields { display:grid; gap:.65rem; margin:.9rem 0; }
+.candidate-revision-fields label { display:grid; gap:.3rem; font-weight:700; }
+.candidate-revision-fields input,.candidate-revision-fields textarea { width:100%; min-width:0; background:var(--white); border:1px solid var(--border-strong); border-radius:10px; padding:10px 12px; font:inherit; }
+.candidate-revision-fields textarea { min-height:85px; resize:vertical; }
+.candidate-revision-fields :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+@media(prefers-reduced-motion:reduce) { .learner-review-progress-track span { transition:none; } }

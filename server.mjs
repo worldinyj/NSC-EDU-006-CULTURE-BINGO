@@ -11,6 +11,7 @@ import {createFirebaseAuthVerifier} from './firebase-auth-adapter.mjs';
 import {FirestoreGameRepository} from './firestore-repository.mjs';
 import {allowedHosts, newestDraftPacks, readJsonFile} from './content-review.mjs';
 import {createContentWorkbench, CONTENT_WORKBENCH_MAX_BYTES} from './content-workbench.mjs';
+import {reviseCandidateArchive} from './content-candidate-revision.mjs';
 const here=dirname(fileURLToPath(import.meta.url)),root=here;
 // Optional staged archive is a local-only development input. Approval ledger
 // verification is offline; there is intentionally still no production mode.
@@ -28,7 +29,7 @@ function buildCsp(frameAncestors,authEmulatorUrl){
  const fa=typeof frameAncestors==='string'&&/^frame-ancestors [A-Za-z0-9' .:\/\-*]+;?$/.test(frameAncestors.trim())?frameAncestors.trim().replace(/;$/,''):"frame-ancestors 'none'";
  return "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' "+(authEmulatorUrl||"")+"; object-src 'none'; base-uri 'none'; "+fa;
 }
-export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',clock=Date.now,packs=loadPacks(),maxPlayers=100,dataFile=null,previewDemoMode=false,frameAncestors=process.env.CSP_HEADER_VALUE,qrEncoder=encodeJoinQr,emulatorAdapter=null,contentWorkbench=null}={}){
+export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',clock=Date.now,packs=loadPacks(),maxPlayers=100,dataFile=null,previewDemoMode=false,frameAncestors=process.env.CSP_HEADER_VALUE,qrEncoder=encodeJoinQr,emulatorAdapter=null,contentWorkbench=null,contentRevision=null}={}){
  const base=new URL(baseUrl);if(!['http:','https:'].includes(base.protocol)||base.username||base.password||base.pathname!=='/'||base.search||base.hash)throw Error('PUBLIC_BASE_URL must be a base http(s) URL');
  const authEmulatorUrl=emulatorAdapter?.authEmulatorHost?'http://'+assertLoopbackHostPort(emulatorAdapter.authEmulatorHost,'FIREBASE_AUTH_EMULATOR_HOST'):null;
  const csp=buildCsp(frameAncestors,authEmulatorUrl);
@@ -82,7 +83,7 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
   if(storageFailed)err('STORAGE_UNAVAILABLE','서버 저장장치 오류. 재시작 필요.',503);clean();const reqUrl=new URL(req.url,'http://local'),path=reqUrl.pathname,method=req.method,ip=req.socket.remoteAddress??'local';
   if(method==='GET'&&staticFiles.has(path)){let f=staticFiles.get(path),ext=f.split('.').at(-1);res.writeHead(200,{'Content-Type':({html:'text/html',js:'text/javascript',css:'text/css'})[ext]+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':csp});res.end(readFileSync(resolve(root,f)));return;}
   if(method!=='GET'&&req.headers.origin){let origin;try{origin=new URL(req.headers.origin);}catch{err('ORIGIN','다른 출처 요청 차단',403);}if(origin.origin!==base.origin&&origin.host!==req.headers.host)err('ORIGIN','다른 출처 요청 차단',403);}
-  if(path==='/api/v1/runtime'&&method==='GET'){send(res,200,emulatorAdapter?{previewDemoAvailable:Boolean(previewDemoMode),authMode:'firebase_emulator',projectId:emulatorAdapter.projectId,...(authEmulatorUrl?{authEmulatorUrl}:{})}:{previewDemoAvailable:Boolean(previewDemoMode),...(workbenchLocal(req)?{contentWorkbenchAvailable:true}:{})});return;}
+  if(path==='/api/v1/runtime'&&method==='GET'){send(res,200,emulatorAdapter?{previewDemoAvailable:Boolean(previewDemoMode),authMode:'firebase_emulator',projectId:emulatorAdapter.projectId,...(authEmulatorUrl?{authEmulatorUrl}:{})}:{previewDemoAvailable:Boolean(previewDemoMode),...(workbenchLocal(req)?{contentWorkbenchAvailable:true,...(typeof contentRevision==='function'?{contentRevisionAvailable:true}:{})}:{})});return;}
   // Dev-only workbench: no preview/emulator/LAN access, game mutations, write or content activation.
   if(path.startsWith('/api/v1/content-admin/')){
    if(!workbenchLocal(req))err('NOT_FOUND','페이지 없음',404);
@@ -90,6 +91,7 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
    limit('content-workbench:'+a.tokenHash,12,60000);
    if(path==='/api/v1/content-admin/catalog'&&method==='GET'){send(res,200,contentWorkbench.catalog());return;}
    if(path==='/api/v1/content-admin/validate'&&method==='POST'){send(res,200,contentWorkbench.validateCandidate(await body(req,CONTENT_WORKBENCH_MAX_BYTES)));return;}
+   if(path==='/api/v1/content-admin/revise'&&method==='POST'&&typeof contentRevision==='function'){send(res,200,contentRevision(await body(req,CONTENT_WORKBENCH_MAX_BYTES)));return;}
    err('NOT_FOUND','경로 없음',404);
   }
   if(path.startsWith('/api/v1/preview/')){
@@ -170,7 +172,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
   const workbenchBase=new URL(process.env.PUBLIC_BASE_URL||('http://127.0.0.1:'+port));
   const workbench=workbenchRequested&&!previewDemoMode&&['127.0.0.1','localhost','::1'].includes(host)&&workbenchBase.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(workbenchBase.hostname)
    ?createContentWorkbench({bundle:readJsonFile(process.env.CONTENT_BUNDLE_PATH||resolve(root,'content-bundle.json')),sourceHosts:allowedHosts(process.env.CONTENT_PUBLIC_SOURCE_HOSTS||'')}):null;
-  const {server,hostKey}=createServer({hostKey:process.env.HOST_KEY||token(),baseUrl:process.env.PUBLIC_BASE_URL||('http://127.0.0.1:'+port),dataFile:process.env.DATA_FILE||resolve(root,'data/local.state.json'),previewDemoMode,contentWorkbench:workbench});
+  const {server,hostKey}=createServer({hostKey:process.env.HOST_KEY||token(),baseUrl:process.env.PUBLIC_BASE_URL||('http://127.0.0.1:'+port),dataFile:process.env.DATA_FILE||resolve(root,'data/local.state.json'),previewDemoMode,contentWorkbench:workbench,contentRevision:workbench?(input=>reviseCandidateArchive(input,{sourceHosts:allowedHosts(process.env.CONTENT_PUBLIC_SOURCE_HOSTS||'')})):null});
   for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close(()=>process.exit(0)));
   server.listen(port,host,()=>{
    if(previewDemoMode)console.log('LOCAL DEMO '+host+':'+port+' (PREVIEW_DEMO_MODE=1 · 모의 데이터 미리보기 전용 활성 · 실제 강사 로그인은 HOST_KEY 환경변수 사용)');
