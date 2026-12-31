@@ -23,6 +23,7 @@ export type HostCommandAction =
 export interface RuntimeConfig {
   previewDemoAvailable: boolean;
   contentWorkbenchAvailable?: boolean;
+  contentRevisionAvailable?: boolean;
   authMode?: 'firebase_emulator';
   projectId?: string;
   authEmulatorUrl?: string;
@@ -202,7 +203,7 @@ export const BINGO_LINES: readonly (readonly [number, number, number])[] = [
   [2, 4, 6],
 ];
 
-export const APP_UI_VERSION = 'v0.4.6-dev';
+export const APP_UI_VERSION = 'v0.4.7-dev';
 
 export function formatCountdown(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
