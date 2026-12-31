@@ -1459,3 +1459,30 @@ label {
 .learning-guide { min-width: 0; overflow-wrap: anywhere; }
 .learning-guide p + p { margin-top: 4px; }
 .projector .learning-guide .muted { font-size: clamp(14px, 1.7vw, 20px); line-height: 1.4; }
+
+/* BINGO buddy: noninteractive decorative artwork, consistent with existing mint palette.
+   Kept outside all answer controls and never tied to an individual score. */
+.mascot-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+.mascot-heading>h1,.mascot-heading>h2{flex:1 1 0;min-width:0}
+.bingo-mascot{display:inline-grid;place-items:center;isolation:isolate;flex:none;width:clamp(80px,16vw,136px);aspect-ratio:1;pointer-events:none;background:radial-gradient(ellipse at 50% 73%,#d5eddf 0 32%,#edf7ef 53%,transparent 72%);border-radius:50%}
+.bingo-mascot img{width:100%;height:100%;object-fit:contain;display:block}
+.bingo-mascot--explain{background:radial-gradient(ellipse at 50% 73%,#d5e9f1 0 32%,#eef6fa 55%,transparent 72%)}
+.bingo-mascot--celebrate{background:radial-gradient(ellipse at 50% 73%,#e5efb6 0 32%,#cbe6a420 70%,transparent 72%)}
+.bingo-mascot--reflection,.bingo-mascot--encouraging{background:radial-gradient(ellipse at 50% 73%,#f0e5d0 0 32%,#f9f5eb 53%,transparent 72%)}
+.bingo-mascot--compact{width:clamp(40px,6vw,64px)}
+.mascot-scenario{display:flex;align-items:center;gap:10px;min-width:0}
+.mascot-scenario>.bingo-mascot{flex-shrink:0}
+.mascot-scenario>:first-child{flex:1;min-width:0}
+.projector-mascot-heading{gap:24px}
+.projector-mascot-heading .bingo-mascot{width:clamp(110px,14vw,190px);background:radial-gradient(ellipse at 50% 70%,#4c7b5570 0 32%,transparent 72%)}
+.connection .bingo-mascot{width:40px}
+@media(max-width:680px){
+ .mascot-heading{gap:10px}
+ .bingo-mascot{width:76px}
+ .bingo-mascot--compact{width:44px}
+ .projector-mascot-heading .bingo-mascot{width:86px}
+ /* All timed actions retain existing viewport footprint on mobile. */
+ .player-round-open .mascot-scenario>.bingo-mascot{display:none}
+ .player-round-open .mascot-scenario{display:block}
+ .shell-player-open .connection .bingo-mascot{display:none}
+}
