@@ -23,6 +23,8 @@ export function App(props: AppProps = {}) {
     controller.role !== 'player' &&
       controller.state?.sid &&
       controller.state.joinUrl &&
+      controller.state.phase !== 'FINISHED' &&
+      controller.state.phase !== 'CANCELLED' &&
       !controller.state.previewOnly,
   );
 
