@@ -1,0 +1,14 @@
+PASS demo-v1.json: 9 tiles · 8 rounds · maximum distinct marks 8 · draft
+PASS employee-v1.json: 9 tiles · 8 rounds · maximum distinct marks 8 · draft
+PASS junior-v1.json: 9 tiles · 8 rounds · maximum distinct marks 8 · draft
+PASS middle-v1.json: 9 tiles · 8 rounds · maximum distinct marks 8 · draft
+PASS senior-v1.json: 9 tiles · 8 rounds · maximum distinct marks 8 · draft
+PASS rejected duplicate tile: ValueError
+PASS rejected unknown attribute: ValidationError
+PASS rejected wrong principle mapping: ValueError
+PASS rejected unknown accepted tile: ValueError
+PASS rejected empty accepted list: ValidationError
+PASS rejected uncited answer: ValueError
+PASS rejected premature publication: ValidationError
+PASS rejected role source mismatch: ValueError
+PASS framework 10/40, DM2/DM3, 40 role behaviors; all 5 packs and 8 rejection cases
