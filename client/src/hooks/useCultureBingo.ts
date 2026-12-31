@@ -39,6 +39,7 @@ export interface CultureBingoController {
   previewAvailable: boolean;
   contentWorkbenchAvailable: boolean;
   contentRevisionAvailable: boolean;
+  contentReviewQueueAvailable: boolean;
   previewMode: boolean;
   state: PublicGameState | null;
   packList: PackSummary[];
@@ -122,6 +123,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const [previewAvailable, setPreviewAvailable] = useState<boolean>(false);
   const [contentWorkbenchAvailable,setContentWorkbenchAvailable] = useState<boolean>(false);
   const [contentRevisionAvailable,setContentRevisionAvailable] = useState<boolean>(false);
+  const [contentReviewQueueAvailable,setContentReviewQueueAvailable] = useState<boolean>(false);
   const [previewMode, setPreviewMode] = useState<boolean>(false);
   const [previewPacks, setPreviewPacks] = useState<PackSummary[]>([]);
   const [state, setState] = useState<PublicGameState | null>(null);
@@ -378,6 +380,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
         setPreviewAvailable(Boolean(rt.previewDemoAvailable));
         setContentWorkbenchAvailable(resolvedMode==='local' && rt.contentWorkbenchAvailable===true);
         setContentRevisionAvailable(resolvedMode==='local' && rt.contentWorkbenchAvailable===true && rt.contentRevisionAvailable===true);
+        setContentReviewQueueAvailable(resolvedMode==='local' && rt.contentWorkbenchAvailable===true && rt.contentReviewQueueAvailable===true);
         bumpAuthTick();
         // Hydrate active role once runtime auth is ready
         const authRole = mapUiRoleToAuthRole(roleRef.current);
@@ -870,6 +873,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
     previewAvailable,
     contentWorkbenchAvailable,
     contentRevisionAvailable,
+    contentReviewQueueAvailable,
     previewMode,
     state,
     packList,
