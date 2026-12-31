@@ -240,7 +240,7 @@ export function PlayerScreen({
                   data-practice={tile.id}
                   aria-pressed={isChosen}
                   className={isChosen ? 'practice-btn chosen' : 'practice-btn'}
-                  disabled={busy}
+                  disabled={busy || state.practiceCollection === 'closed'}
                   onClick={() => void onChoosePractice(tile.id)}
                 >
                   <span>{tile.label}</span>
@@ -250,7 +250,8 @@ export function PlayerScreen({
             })}
           </div>
           <p className="muted sp" role="status">
-            {me.practice ? '선택이 저장됐어요.' : '행동을 하나 선택해 주세요.'}
+            {state.practiceCollection === 'closed' ? (me.practice ? '실천 선택이 마감됐어요. 나의 선택은 그대로 기억해요.' : '실천 선택이 마감됐어요. 마음속으로 기억해도 좋아요.') : (me.practice ? '선택이 저장됐어요. 마감 전까지 바꿀 수 있어요.' : '원하면 행동을 하나 선택해 주세요.')}
+            <br />내 선택은 나에게만 보이고 개인 평가에 사용하지 않습니다.
           </p>
           <button
             type="button"

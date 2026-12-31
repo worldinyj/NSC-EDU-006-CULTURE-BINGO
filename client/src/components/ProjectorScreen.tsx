@@ -1,3 +1,4 @@
+import { PracticeDebrief } from './PracticeDebrief';
 import { PreviewEntryCard } from './PreviewEntryCard';
 import { QrJoinCard } from './QrJoinCard';
 import {
@@ -93,7 +94,7 @@ export function ProjectorScreen({
         <div className="projector-summary">
           <p className="kicker sp">COMPLETE</p>
           <h1>함께 완성한 안전문화 실천</h1>
-          <h2>다음 업무에서 기억할 행동은 무엇인가요?</h2>
+          <PracticeDebrief state={state} />
         </div>
       )}
 

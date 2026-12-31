@@ -1,3 +1,4 @@
+import { PracticeDebrief } from './PracticeDebrief';
 import { useEffect, useState, type FormEvent } from 'react';
 import { PreviewEntryCard } from './PreviewEntryCard';
 import { QrJoinCard } from './QrJoinCard';
@@ -360,7 +361,7 @@ export function HostScreen({
           </div>
         )}
 
-        <div className="stat" aria-label="실시간 진행 현황">
+        {state.phase !== 'FINISHED' && <div className="stat" aria-label="실시간 진행 현황">
           <div className="metric">
             <b data-metric="participants">{state.participants}</b>
             <span>참가 인원</span>
@@ -373,7 +374,7 @@ export function HostScreen({
             <b data-metric="phase">{getPhaseShortLabel(state.phase)}</b>
             <span>진행 상태</span>
           </div>
-        </div>
+        </div>}
 
         {state.round && state.phase !== 'FINISHED' && state.phase !== 'CANCELLED' && (
           <div className="host-response-meter" aria-label={`응답률 ${responseRatio}%`}>
@@ -473,7 +474,7 @@ export function HostScreen({
             </>
           )}
 
-          {(state.phase === 'FINISHED' || state.phase === 'CANCELLED') && (
+          {((state.phase === 'FINISHED' && state.practiceCollection === 'closed') || state.phase === 'CANCELLED') && (
             <button
               type="button"
               className="primary"
@@ -486,7 +487,9 @@ export function HostScreen({
           )}
         </div>
 
-        {reveal && (
+        {state.phase === 'FINISHED' && <PracticeDebrief state={state} busy={busy} onClose={() => void onSendCommand('closePractice')} />}
+
+        {reveal && state.phase !== 'FINISHED' && (
           <div className="explain" aria-live="polite">
             <h3>공개 결과</h3>
             <p className="explain-body">{reveal.explanation}</p>
@@ -526,14 +529,19 @@ export function HostScreen({
       </section>
 
       <aside className="card">
-        <p className="kicker">JOIN THE GAME</p>
-        <h2 className="sp">참여 화면</h2>
-        <QrJoinCard
-          state={state}
-          qrUrl={qrUrl}
-          qrError={qrError}
-          qrLoading={qrLoading}
-        />
+        {state.phase === 'FINISHED' ? (
+          <>
+            <p className="kicker">FACILITATOR GUIDE</p>
+            <h2 className="sp">함께 이야기하기</h2>
+            <p className="muted sp">개인에게 선택을 강요하거나 이유를 확인하지 마세요. 다음 업무에서 시도할 행동을 각자 생각하고, 원하는 경우에만 공유하도록 안내해 주세요.</p>
+          </>
+        ) : (
+          <>
+            <p className="kicker">JOIN THE GAME</p>
+            <h2 className="sp">참여 화면</h2>
+            <QrJoinCard state={state} qrUrl={qrUrl} qrError={qrError} qrLoading={qrLoading} />
+          </>
+        )}
         {previewMode && (
           <button
             type="button"
