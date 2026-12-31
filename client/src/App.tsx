@@ -5,6 +5,7 @@ import { CandidateRevision } from './components/CandidateRevision';
 import { LearnerReview } from './components/LearnerReview';
 import { TeamBingo } from './components/TeamBingo';
 import { AggregateExport } from './components/AggregateExport';
+import { ReviewQueue } from './components/ReviewQueue';
 import { PlayerScreen } from './components/PlayerScreen';
 import { PreviewBanner } from './components/PreviewBanner';
 import { ProjectorScreen } from './components/ProjectorScreen';
@@ -156,6 +157,12 @@ export function App(props: AppProps = {}) {
 
         {controller.role === 'host' && !controller.state && controller.contentWorkbenchAvailable && controller.contentRevisionAvailable && controller.authMode === 'local' && controller.authSignedIn && !controller.previewMode && (
           <CandidateRevision transport={controller.transport} getToken={controller.getHostBearerToken} />
+        )}
+
+        {controller.role === 'host' && !controller.state && (
+          controller.contentWorkbenchAvailable && controller.contentReviewQueueAvailable && controller.authMode==='local' && controller.authSignedIn && !controller.previewMode
+            ? <ReviewQueue key="local-queue" transport={controller.transport} getToken={controller.getHostBearerToken} demoOnly={false} />
+            : controller.previewAvailable ? <ReviewQueue key="demo-queue" transport={controller.transport} getToken={controller.getHostBearerToken} demoOnly={true} /> : null
         )}
 
         {controller.role === 'projector' && (
