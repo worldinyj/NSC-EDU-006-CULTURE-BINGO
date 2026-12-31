@@ -1,0 +1,975 @@
+{
+  "schemaVersion": 1,
+  "app": "NSC-EDU-006",
+  "version": "0.5.0-dev",
+  "status": "FROZEN_DEVELOPMENT_CANDIDATE_NOT_RELEASED",
+  "commit": "a6aa2ef42edffc429889f2f4f897b016ff0bba50",
+  "tree": "26a8df6c34ef70c4c470a4f1c808cc08a00282d6",
+  "localCommit": "633b7afd2b2cc3b7dfd8b681f241cec5ea9cd112",
+  "fileCount": 192,
+  "files": [
+    {
+      "path": ".env.example",
+      "size": 441,
+      "sha256": "9005e1ea896c3557bc474e707edc803f19f9b5b6331be330ccd5749be1d49238"
+    },
+    {
+      "path": ".gitignore",
+      "size": 128,
+      "sha256": "22922c2c77ba89b8cf118ce565308d77f68a0345c1410bff869979027d515fbb"
+    },
+    {
+      "path": "ACCESSIBILITY_AUDIT_v0.4.3-dev.md",
+      "size": 5547,
+      "sha256": "67956ba2f08ce186a5debba28755c32848d6d25351ea6382ff393c0c1d160a2a"
+    },
+    {
+      "path": "AGGREGATE_EXPORT_v0.4.8-dev.md",
+      "size": 2222,
+      "sha256": "be05a88e629f37022a96be54593da56a6c8f67d3f8c6937612a7d79fef4251be"
+    },
+    {
+      "path": "AI_STUDIO_PREVIEW_STATUS.md",
+      "size": 2062,
+      "sha256": "a932983cd2510089b1bab278fe56c7d41444382331792d7c552fdc2be0893484"
+    },
+    {
+      "path": "CANDIDATE_REVISION_v0.4.7-dev.md",
+      "size": 2333,
+      "sha256": "695658f533c62e43fa0b8be458de75dcf57d82dd98537736f8c0d7404b68a878"
+    },
+    {
+      "path": "CLASSROOM_REHEARSAL_v0.4.5-dev.md",
+      "size": 8065,
+      "sha256": "2f06d615dc7345011a1e83506e1b16045520a804c2d55f182b5223afca5150cf"
+    },
+    {
+      "path": "CLIENT_AUTH_VALIDATION_v0.3.2.md",
+      "size": 4409,
+      "sha256": "507a997ec842e6130f92c87f38a75d4b3a0c98c60da78337e6f1866da1f48337"
+    },
+    {
+      "path": "CONTENT_APPROVAL_WORKFLOW_v0.4.5-dev.md",
+      "size": 9226,
+      "sha256": "bcea3fea1a457db6c092c9b6011830a794237d88912699543ab777b3585dd7fc"
+    },
+    {
+      "path": "CONTENT_EXPERT_REVIEW_PACKET_v0.4.4-dev.md",
+      "size": 40016,
+      "sha256": "0dd09c2bff6932e6edacbbda49fdada16d662432300145656a34c1b64230349c"
+    },
+    {
+      "path": "CONTENT_INTAKE_v0.4.3-dev.md",
+      "size": 8292,
+      "sha256": "5d7962ebde1647eb3136ad7db35e08f0097aad2d880d4e0d0c6fa9e987d4f4bc"
+    },
+    {
+      "path": "CONTENT_REVIEW_QUEUE_v0.5.0-dev.md",
+      "size": 3527,
+      "sha256": "fa56ec085f2c6f13447af89fc2dc35c891bff722e198ad0d8767b43efbc402ee"
+    },
+    {
+      "path": "CONTENT_WORKBENCH_v0.4.6-dev.md",
+      "size": 3155,
+      "sha256": "92437031016226fc7838c03bc29af626efd215b4f5914550d1a58c67825ed453"
+    },
+    {
+      "path": "DEADLINE_COORDINATION_VALIDATION_v0.4.1-dev.md",
+      "size": 4713,
+      "sha256": "017f9874b767bf9eafde1c3381ae4dbf09712804bdbb4a1d33940a79027eb3b6"
+    },
+    {
+      "path": "DEVELOPMENT_PROGRESS_v0.4.0-dev.md",
+      "size": 3872,
+      "sha256": "0c5aea188f9c06fecee1774f4c0c264715d9d3dc18e719d4a6b5394abaea2836"
+    },
+    {
+      "path": "DEVELOPMENT_PROGRESS_v0.4.3-dev.md",
+      "size": 3432,
+      "sha256": "eed73b9c68a77a5bfe7cd1187f8272ef6a00e68bd4535a3e0a83044599482b61"
+    },
+    {
+      "path": "DEVELOPMENT_PROGRESS_v0.4.4-dev.md",
+      "size": 3770,
+      "sha256": "49a5abb12394263101a6b57ed959b2afeb0f13354dd7974598fddae16cee6952"
+    },
+    {
+      "path": "DEVELOPMENT_PROGRESS_v0.4.5-dev.md",
+      "size": 3605,
+      "sha256": "cf72edd99d8d4a1d5c0ab06971fe8db4f9974d3124a7043d2ae2baa76e0d2e8f"
+    },
+    {
+      "path": "DEVELOPMENT_PROGRESS_v0.4.6-dev.md",
+      "size": 2222,
+      "sha256": "0db03a6b65b4193780eb95092db43c6f8041a963e2fa5b5924a40f0cb813a51f"
+    },
+    {
+      "path": "DEVELOPMENT_PROGRESS_v0.4.7-dev.md",
+      "size": 2113,
+      "sha256": "50487547034a072cc5354fb8c81d4b130e4ba52f2dbd3fe0f7fb29426040d206"
+    },
+    {
+      "path": "DEVELOPMENT_PROGRESS_v0.4.8-dev.md",
+      "size": 2308,
+      "sha256": "d5611e447d9bf22bf41fe5312fb60f7af139c30a65ad3fc92d99fc6f7b3ae1e7"
+    },
+    {
+      "path": "DEVELOPMENT_PROGRESS_v0.4.9-dev.md",
+      "size": 2982,
+      "sha256": "675556b57e9679064fdf4b76ad6bfd1d2fdecf86a057a6c3a37284123452e758"
+    },
+    {
+      "path": "DEVELOPMENT_PROGRESS_v0.5.0-dev.md",
+      "size": 2406,
+      "sha256": "06ef4fbc680be8b9ed6a909a2a1e897162357a87171c2935b7ab252d658b3553"
+    },
+    {
+      "path": "FIREBASE_INTEGRATION.md",
+      "size": 2856,
+      "sha256": "d848c7f184b5c5d2f8a5dd5866a873fabb9d24049de2712dd39e3642c8327419"
+    },
+    {
+      "path": "FIREBASE_LOAD_VALIDATION_v0.3.1.md",
+      "size": 4006,
+      "sha256": "56d58989659b58b6e4d33c85b70e8f5d460cb64ab55a167cc244da86b536fac0"
+    },
+    {
+      "path": "FIREBASE_MULTI_INSTANCE_VALIDATION_v0.3.2.md",
+      "size": 3651,
+      "sha256": "42fa4ce7b7e40a8b2256e6816080153f30d9b6629b281aab5bf2f337e4ade2af"
+    },
+    {
+      "path": "FIRESTORE_COUNT_OPTIMIZATION_v0.4.0-dev.md",
+      "size": 6523,
+      "sha256": "0376213a228cbbf95cb11fd78ba76558311d75b2fa74ea4a9bf6d2e87719eaed"
+    },
+    {
+      "path": "LEARNER_REVIEW_v0.4.7-dev.md",
+      "size": 1470,
+      "sha256": "233b1051e1d09f0d5d3fabe0a34154d2e25cf1a148b9019c17b17102cca4cb47"
+    },
+    {
+      "path": "MOBILE_BROWSER_VALIDATION_v0.4.1-dev.md",
+      "size": 4129,
+      "sha256": "07a55582db2adf67801c6d34f4b6b599ca6e25632f432863c51abfa7bf03b5ae"
+    },
+    {
+      "path": "MOBILE_CLASSROOM_REHEARSAL_v0.4.0-dev.md",
+      "size": 7187,
+      "sha256": "5c4ddccb794dd3326697321b6218ae7f4734483f707331f4cd7713c61362ba5a"
+    },
+    {
+      "path": "MVP_README.md",
+      "size": 4018,
+      "sha256": "bf8c628d9fd531943ad2286a0bf206504caf7c32f50f6621228c405cbf9bbf09"
+    },
+    {
+      "path": "MVP_README_v0.2.md",
+      "size": 5329,
+      "sha256": "56d8b82c3b476d784be00f0ac207c276e3aaced0dade29a54ac6e36b0a432cdc"
+    },
+    {
+      "path": "MVP_TEST_RESULTS.txt",
+      "size": 706,
+      "sha256": "cc7a161c70f2e600306b4ee77ad436ea5fcfcf8a20312c6a77fe1a14e8d9cb58"
+    },
+    {
+      "path": "MVP_TEST_RESULTS_v0.2.txt",
+      "size": 1362,
+      "sha256": "68b2e0c157dbf0ed808f4f3614766e4477e750eb454c59ce694bd684c8dc19fa"
+    },
+    {
+      "path": "NSC-EDU-006_content_v0.1.zip",
+      "size": 25391,
+      "sha256": "f4dbb44d16f51903614f78878729e6e7587577ea959d4fb62d38e20ace01b34f"
+    },
+    {
+      "path": "NSC-EDU-006_design_v0.1.zip",
+      "size": 35694,
+      "sha256": "5090ec8a5e55200ed77d0a87ad49cc2f7afe8180fdd7f0b79e5457163b499857"
+    },
+    {
+      "path": "NSC-EDU-006_local_MVP_v0.1.zip",
+      "size": 46542,
+      "sha256": "135d08b750de24f60547a038a6786240adab3343cd999b4596db9289dc57aafa"
+    },
+    {
+      "path": "NSC-EDU-006_local_MVP_v0.2.zip",
+      "size": 60629,
+      "sha256": "88f95148de9ef0a6c4b2b5c0199be14d525f76deb4b4eeb4854f58b1b48dadaa"
+    },
+    {
+      "path": "NSC-EDU-006_planning.zip",
+      "size": 22117,
+      "sha256": "a1caa58b5a1469081c5f13d85124d3d01f1fdf8392eb656c366e2e80a4b1abfd"
+    },
+    {
+      "path": "NSC-EDU-006_planning_v0.2.zip",
+      "size": 67742,
+      "sha256": "0e64e08d3597cefdc1243c4578d8e70fe4a96251edba29021ef5f4c2860b3e7b"
+    },
+    {
+      "path": "OPERATIONS_READINESS_v0.4.1-dev.md",
+      "size": 3354,
+      "sha256": "3b8930b5a325a8bd0fb56df56de40dbee93a3dd2b8d6509a57478413fe164704"
+    },
+    {
+      "path": "OPIS_AI_INTAKE_PROMPT_v0.4.9-dev.md",
+      "size": 13783,
+      "sha256": "062f894a7a73d8056cdab774d39cc6b5ffc763fd884cdcf4a0503c51e9c896d4"
+    },
+    {
+      "path": "OPIS_CONTENT_PIPELINE_v0.4.9-dev.md",
+      "size": 4989,
+      "sha256": "82a2ce15a0f7e0becdf873411ddde574a516ed8a8f441d6465deb165b6223935"
+    },
+    {
+      "path": "PILOT_ACCEPTANCE_v0.4.4-dev.md",
+      "size": 10431,
+      "sha256": "8ae5253a44c1861265500701f20c290d7e838b3ff4e0484a8642301adcca82fa"
+    },
+    {
+      "path": "POLL_LOAD_VALIDATION_v0.4.0-dev.md",
+      "size": 2981,
+      "sha256": "d1be2dd0a88e3a5bc809d1404a82181413e29d2f3d5bd294359e83df255c5500"
+    },
+    {
+      "path": "PRACTICE_DEBRIEF_v0.4.2-dev.md",
+      "size": 5203,
+      "sha256": "c93d6840a369f1fdca1f30c49ebef8c6859374507f3efaac3a76c81311218258"
+    },
+    {
+      "path": "PROJECT_README.md",
+      "size": 961,
+      "sha256": "c7021fe23e10aff5c84eafc789754a17c70e07ef1b431392a18b15c69a6cc501"
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "size": 5942,
+      "sha256": "e6a835e1d73305c10f72c7d6fe924f03680df14f26c9a7223581862014481631"
+    },
+    {
+      "path": "README.md",
+      "size": 27,
+      "sha256": "5aeed79de331484e20f167778f81bbe3ace081ca8ebea23019f207a24d9f2d8c"
+    },
+    {
+      "path": "RETENTION_POLICY_v0.4.3-dev.md",
+      "size": 8806,
+      "sha256": "fa08dc1b1e443dae4018334579d798a014b179c56180364d4a1f5e6b11a13b6f"
+    },
+    {
+      "path": "STAGING_ADAPTER_v0.4.5-dev.md",
+      "size": 4298,
+      "sha256": "a9816bf603d339c6d9af6e2bbbbc1672b45f9167ff228766f3910f8007e87a28"
+    },
+    {
+      "path": "STAGING_EVIDENCE_BRIDGE_v0.4.6-dev.md",
+      "size": 3973,
+      "sha256": "8f761f66968484112358ca1cacf214279179087ffbeec970b8d6858fc9ad31c6"
+    },
+    {
+      "path": "STAGING_READINESS_v0.4.4-dev.md",
+      "size": 7736,
+      "sha256": "2baa97aaac81355e38b036b79684147a10030f9a4f4f354c305fa0dbea381ef8"
+    },
+    {
+      "path": "STUDIO_IMPORT_GUIDE.md",
+      "size": 3647,
+      "sha256": "4eea8983b17e71cae59c16bc965c075884569ff886658bd78a378a592a2bec0e"
+    },
+    {
+      "path": "STUDIO_IMPORT_TESTS.txt",
+      "size": 1346,
+      "sha256": "6e5bc31e6ac95a9c55939a81e23ebcb83c9e9c70c1e53dc66940793ffd7c2644"
+    },
+    {
+      "path": "TEAM_BINGO_v0.4.8-dev.md",
+      "size": 1683,
+      "sha256": "8c10dd68c4767289eabb782dc1422f5027cbef18d5d19c5f2fd127b9c79b6cd3"
+    },
+    {
+      "path": "accessibility-audit.test.mjs",
+      "size": 22162,
+      "sha256": "7e2a352d5891448a3d9380a059119a135fdd2fba154a9d8ec16f1213e530efe4"
+    },
+    {
+      "path": "aggregate-export-ui.test.mjs",
+      "size": 6802,
+      "sha256": "fa93036f22d9d19714bd63d2f1c98960d2ffdc002629d73e596473f9be15319f"
+    },
+    {
+      "path": "aggregate-export.test.mjs",
+      "size": 6735,
+      "sha256": "191609d88d55f243adf28a7488edef9c1e3a283bb8858ccd9063be811faa666c"
+    },
+    {
+      "path": "app.js",
+      "size": 28166,
+      "sha256": "df24d6bc10b53ab2ce97052d73bd30dfb0a410bb8a1c23847619fbd9e558a562"
+    },
+    {
+      "path": "approval-workflow.mjs",
+      "size": 6466,
+      "sha256": "f9ac58b8563237f2239447c2dd329642588e90de3c82c8a9067cb6b5411775aa"
+    },
+    {
+      "path": "approval-workflow.test.mjs",
+      "size": 8551,
+      "sha256": "a28a54101247da881ee79090c2f55e0e478cfa23d0719074ce356d7ee8c9db95"
+    },
+    {
+      "path": "bun.lock",
+      "size": 69028,
+      "sha256": "b75242d5661706595de92f4a76276f729f952d6948f4b9a492f19e9f18e9daee"
+    },
+    {
+      "path": "candidate-revision-http.test.mjs",
+      "size": 4257,
+      "sha256": "3df48a1b0ff8adcd31af34e624c9634403d4bd387f71560b970815adc09ee10c"
+    },
+    {
+      "path": "candidate-revision-ui.test.mjs",
+      "size": 9488,
+      "sha256": "d4832e3108621d639a60aa8d32438ef2e492d5ec6f59caf11fba89735c311407"
+    },
+    {
+      "path": "client-render.test.mjs",
+      "size": 2547,
+      "sha256": "ac3b9bf568cae507a670a91fa4547e173bc7d36b1246d49e28bec628e051349c"
+    },
+    {
+      "path": "client/firebase-auth.ts",
+      "size": 3461,
+      "sha256": "7474584accb6c586a393c1caddb42c2cd3ad2f4053df2da9219ed1ce2f0d0906"
+    },
+    {
+      "path": "client/src/App.tsx",
+      "size": 8404,
+      "sha256": "ce2e50f01a06a96d585905a3e823dc231e4672644f60dc5a127ad221aee8096e"
+    },
+    {
+      "path": "client/src/api/aggregateExport.ts",
+      "size": 6906,
+      "sha256": "84f8b3e6b4b8c5d18c8733da21bfe0b546d659094ca9567e6af4d1df343f3147"
+    },
+    {
+      "path": "client/src/api/auth.ts",
+      "size": 5546,
+      "sha256": "9d33cce6c7e0f9401e316070dcb4b2803885ce7d0776f46090339438ece956ca"
+    },
+    {
+      "path": "client/src/api/transport.ts",
+      "size": 3362,
+      "sha256": "76db82fcffc2932cff8f2ee639575985e13def2cb09dcec22a3ca6a43ba72aa9"
+    },
+    {
+      "path": "client/src/components/AggregateExport.tsx",
+      "size": 3570,
+      "sha256": "11ba138c39e566702bf769d6b8d8f798ac106f6d19c1434da90268bca32ed0f4"
+    },
+    {
+      "path": "client/src/components/AppHeader.tsx",
+      "size": 3374,
+      "sha256": "0078683512b36f9a7b7af66d9d2f4f7f5076184d300ef63300f4a30f6b578c34"
+    },
+    {
+      "path": "client/src/components/BingoBoard.tsx",
+      "size": 2929,
+      "sha256": "09d64fbd8a9e7867aee9c6eecc1204dc45936b762831e70f1d0b9db255f83405"
+    },
+    {
+      "path": "client/src/components/CandidateRevision.tsx",
+      "size": 14874,
+      "sha256": "bd00f97208ccb884c38ce3aed543547a8e43cb9b146e8a6a4f50a1d7c3006580"
+    },
+    {
+      "path": "client/src/components/ContentWorkbench.tsx",
+      "size": 15888,
+      "sha256": "d9f0ee931a9d84fb3b713a843ee747240bc1a53cb29a78a6d81ef0d499dc19c1"
+    },
+    {
+      "path": "client/src/components/HostScreen.tsx",
+      "size": 19547,
+      "sha256": "9c52bfee7c2cccbff0854fdd25ed5e8e2adcad281e37f0bde8658478ca20a51f"
+    },
+    {
+      "path": "client/src/components/LearnerReview.tsx",
+      "size": 9082,
+      "sha256": "e248dfe61562f2716be7a7a92a6e4786910c1118e008222fea27c90ca227262c"
+    },
+    {
+      "path": "client/src/components/PlayerScreen.tsx",
+      "size": 14113,
+      "sha256": "417e5d18690aebde0cf4128b851c87a1d760f88f09f6312a25c1a49d9f70ce37"
+    },
+    {
+      "path": "client/src/components/PracticeDebrief.tsx",
+      "size": 3547,
+      "sha256": "0d54fcc910a396311636172f5f428e81c51de10d6540da35451d0a54de945957"
+    },
+    {
+      "path": "client/src/components/PreviewBanner.tsx",
+      "size": 1112,
+      "sha256": "12282ff15808e9bc1312bfb5cf3db9c65219b555c13cfcdb8d7b797646b2f644"
+    },
+    {
+      "path": "client/src/components/PreviewEntryCard.tsx",
+      "size": 1023,
+      "sha256": "5d2c6803b8d7f1e3d4cd907303fe5410ad2582e2e42c27a8a6ac2ef4a5fb08c0"
+    },
+    {
+      "path": "client/src/components/ProjectorScreen.tsx",
+      "size": 4845,
+      "sha256": "1e24e7ba8de615bcc1888b2dbaacfaf9d9d2c909eca959903f7cddbe2f50fd8a"
+    },
+    {
+      "path": "client/src/components/QrJoinCard.tsx",
+      "size": 1717,
+      "sha256": "fc2df6a60d0ad39c12f567608fec70593eb37e27b1752443a1345264be0eafae"
+    },
+    {
+      "path": "client/src/components/RevealFeedback.tsx",
+      "size": 1174,
+      "sha256": "208c5bf8b251a434f8bfd78927b364c4a81ad8d79e7264f02ce79f1cb9172dc5"
+    },
+    {
+      "path": "client/src/components/ReviewQueue.tsx",
+      "size": 20390,
+      "sha256": "ea6568b844fc59cd0c2451d89417f9412fe0d50bda3918d574496ddcabd256b4"
+    },
+    {
+      "path": "client/src/components/RoundProgress.tsx",
+      "size": 1389,
+      "sha256": "d8f3311b6d53ce2e84210efefd6139f32b309691d8b6b6d0f1f461935bb91bbe"
+    },
+    {
+      "path": "client/src/components/ScenarioCard.tsx",
+      "size": 326,
+      "sha256": "bae18791d42705af0190397249475adcbab3106fec19542cee58f6f19fadfbfc"
+    },
+    {
+      "path": "client/src/components/TeamBingo.tsx",
+      "size": 11690,
+      "sha256": "552578ecd5f4730b6be36cf0ef57eda804996291a3bd1d362935d99d1492e735"
+    },
+    {
+      "path": "client/src/hooks/useCultureBingo.ts",
+      "size": 31179,
+      "sha256": "b1ef538d4e31893ca9b38aa9083babc3394575bbedeacd833f4a448f2f433499"
+    },
+    {
+      "path": "client/src/hooks/useQrObjectUrl.ts",
+      "size": 1881,
+      "sha256": "c37112741b2933edc3bbadb03aaaeb34ac1b1b7b9dfa8f4177b70ac0587d0c07"
+    },
+    {
+      "path": "client/src/hooks/useServerClock.ts",
+      "size": 971,
+      "sha256": "0ae6143b0b7608e5edff8a59a9624fa1460c7f439167ffa2221914302b783735"
+    },
+    {
+      "path": "client/src/main.tsx",
+      "size": 261,
+      "sha256": "5ea6ba3e61c3219aa5ba374d51cf49443f25262ac94af97c993f18094101be51"
+    },
+    {
+      "path": "client/src/types/api.ts",
+      "size": 5712,
+      "sha256": "cc8b209ef32a353ec5654b52896c7b3ad70dd99cce1b310cc0695320ce949cc7"
+    },
+    {
+      "path": "client/tsconfig.json",
+      "size": 315,
+      "sha256": "18d98400d1e97aefbd8096c37bac21be3134813366b0d9991dc672f57bc8dd27"
+    },
+    {
+      "path": "content-bundle.json",
+      "size": 70593,
+      "sha256": "b8637f6f200f1b3b6c5f91b0d2ae6cafb48ab6f49b06cf513dbc8236becee1c6"
+    },
+    {
+      "path": "content-candidate-revision.mjs",
+      "size": 6523,
+      "sha256": "75fd64ca46758480b251057d0592fb1e633f32ff97beba5eb9f16ca9ba42f055"
+    },
+    {
+      "path": "content-candidate-revision.test.mjs",
+      "size": 5431,
+      "sha256": "0e8509adaf539260fd3aa996ff3ec379ac4bcdf7c103e55d462e99cf6df58cef"
+    },
+    {
+      "path": "content-review-packet.mjs",
+      "size": 8941,
+      "sha256": "5d59799cc4287607106e83ccb360baaf88281ff0adda41bd052fa8864c5b1fcf"
+    },
+    {
+      "path": "content-review-packet.test.mjs",
+      "size": 5180,
+      "sha256": "d61e5fc018c9b24cf5b3ce2c5b723a420bb5d8e378726d86f18a62ebf92ced8d"
+    },
+    {
+      "path": "content-review-queue-http.test.mjs",
+      "size": 4723,
+      "sha256": "608e7e436a34aa689997bda884504b0a1f12314140452325245aca94a0baf44e"
+    },
+    {
+      "path": "content-review-queue.mjs",
+      "size": 8471,
+      "sha256": "94fe9c961dbd8af8ee21455ec0a4b1398b1541b87b1a832e0d65faad695728ca"
+    },
+    {
+      "path": "content-review-queue.test.mjs",
+      "size": 9034,
+      "sha256": "060af3d4f57996826963e4903df3d00cd317a1134267b02044ad06b9e1fd69ce"
+    },
+    {
+      "path": "content-review.mjs",
+      "size": 16093,
+      "sha256": "4b616d27a9ebd5b94a69c0d23a606bb7b0d69f83c2bc41dd70f7f9297a5c19e5"
+    },
+    {
+      "path": "content-review.test.mjs",
+      "size": 13363,
+      "sha256": "6c4987b8d3d86d9a4b5e9a43ed4c3980a3c738013e71f310d54b5b4a28fefc53"
+    },
+    {
+      "path": "content-version-history.mjs",
+      "size": 5711,
+      "sha256": "87296a76419d8cf7020858b143a188581918aadcef2a20fb1d2b3dd5c92f6397"
+    },
+    {
+      "path": "content-version-history.test.mjs",
+      "size": 6500,
+      "sha256": "add2c13cdb7dccd77fef2e92a99340e4e98f56a31c2aac760748141fa9abadd0"
+    },
+    {
+      "path": "content-workbench-http.test.mjs",
+      "size": 4957,
+      "sha256": "cb3dadf434228f7442a894a3c0b504f391d4a07f7c92e7a0679585269f29ecfc"
+    },
+    {
+      "path": "content-workbench-ui.test.mjs",
+      "size": 11208,
+      "sha256": "4d66dbeeb41333897130668a1e761901b56b7f60ce038818fba904e1c8649306"
+    },
+    {
+      "path": "content-workbench.mjs",
+      "size": 5670,
+      "sha256": "feeb1c1e5af65f96e71b2d05bdf989d86d24310be8032d8b610ae512c8be5ae5"
+    },
+    {
+      "path": "content-workbench.test.mjs",
+      "size": 7459,
+      "sha256": "6c8a062ed890d388aabdeabd8af0107cd9ea6a0ccd6e80b10f721a89e63ed7d2"
+    },
+    {
+      "path": "docs/AI_STUDIO_BUILD_PROMPT.md",
+      "size": 2432,
+      "sha256": "3fe71108bde87c1f3cdde494f79d4cd5bce71f3f974d8abe917d2bd4d5bb9b49"
+    },
+    {
+      "path": "docs/CONTENT_VALIDATION.txt",
+      "size": 854,
+      "sha256": "e940bfacd8d097223c6b291d579beba4ea30ec9683cc67eff5e8d9eeafc9e9e4"
+    },
+    {
+      "path": "docs/CULTURE_BINGO_ux_demo.html",
+      "size": 21862,
+      "sha256": "0a458426437f22f8d61686132342678aeea904ff56d88d56e980a7c91bb11310"
+    },
+    {
+      "path": "docs/EMULATOR_INTEGRATION_REPORT_v0.3.0-dev.md",
+      "size": 6999,
+      "sha256": "6aec2f913bedea4335183b9ee6c2a7166b0872912ff268e4742e7c42c5689883"
+    },
+    {
+      "path": "docs/FIREBASE_EMULATOR_CHECKLIST.md",
+      "size": 6546,
+      "sha256": "b301df0c563e1a4946f8b63a052b9eecd492a35dd5d0e0e3d76b6fe42925eeae"
+    },
+    {
+      "path": "docs/MOBILE_UI_v0.4.1-dev.md",
+      "size": 7570,
+      "sha256": "247739a1714628fa4c490cf9c59645ca6a3ee2b1d7b1e52232f966bb13ccec87"
+    },
+    {
+      "path": "docs/PRD.md",
+      "size": 18540,
+      "sha256": "c461c8cf8a596dc10b02f97e1e073e282aa26fca0f893cf3049682e9f6b57402"
+    },
+    {
+      "path": "docs/REACT_MIGRATION_v0.4.0-dev.md",
+      "size": 12921,
+      "sha256": "49e5a93f8800327de859ad7aa286624a0dd1b412834b6dacaf8f1e5fbe19f07a"
+    },
+    {
+      "path": "docs/README.md",
+      "size": 223,
+      "sha256": "4b01906462ecbcebf1997e8dda62936ed3c073c4b453d8ef9fa29fd8cab0d4d3"
+    },
+    {
+      "path": "docs/RECONNECT_VALIDATION_v0.4.0-dev.md",
+      "size": 3225,
+      "sha256": "50170e9439e50b6f9f38cf32381481a350cd76a32f0c276406ae8a702b2b7285"
+    },
+    {
+      "path": "docs/TASK_LIST.md",
+      "size": 9531,
+      "sha256": "76d33fbbc20cbc8fa4d280d0c12caa722b5a1fa14e4b2554f6d55ff1f15f4bdc"
+    },
+    {
+      "path": "docs/TRD.md",
+      "size": 27414,
+      "sha256": "399565aa21fcc618e8987bfc9f989a9ac454ec06c29ed43d19ca179226ec31a8"
+    },
+    {
+      "path": "docs/UX_UI_SPEC.md",
+      "size": 11861,
+      "sha256": "8ecf869c9d1dcf2310f2ac96cd8f46f85b25de60cf9a07489c223f18618897f3"
+    },
+    {
+      "path": "durable-load.test.mjs",
+      "size": 2652,
+      "sha256": "4c72b886e467faf44f0ff10af6f67a8e42bec6a02d14dfe20a06ffca66dc4537"
+    },
+    {
+      "path": "firebase-auth-adapter.mjs",
+      "size": 1877,
+      "sha256": "854daf2755018c18b4588a5069682875571c6eb62c2bd3473465cdaeff8e39cd"
+    },
+    {
+      "path": "firebase-auth-emulator.integration.mjs",
+      "size": 6281,
+      "sha256": "bea47b16bc6d9b8c7e168aeb77ce822b7e7cc40efcb62c4837c2a4ccd96074a3"
+    },
+    {
+      "path": "firebase-classroom-rehearsal.integration.mjs",
+      "size": 15396,
+      "sha256": "84081eebd82c0dc188147d2339f329f0f937f1bead685e1e43902ae1518fe16c"
+    },
+    {
+      "path": "firebase-client-emulator.integration.mts",
+      "size": 4274,
+      "sha256": "20c9be6f98b0e21de92a71628dab82a79fa7ee51765619bf3b5180ba6f962b3e"
+    },
+    {
+      "path": "firebase-client-guard.test.mjs",
+      "size": 834,
+      "sha256": "108fb3823f6c4880b34a96dc43ada6b7320b6480b712cb8577919f0e46423c57"
+    },
+    {
+      "path": "firebase-count-path.test.mjs",
+      "size": 8217,
+      "sha256": "952ef9ddc1ad07677818d4265598a0257e7c5e47016217fe2bcff2b8f3be62f6"
+    },
+    {
+      "path": "firebase-emulator-adapter.test.mjs",
+      "size": 13256,
+      "sha256": "5e556d3b14e6fc57339316bde6139ea530cc734b6b4861b2d04c7374628c5add"
+    },
+    {
+      "path": "firebase-emulator-guard.mjs",
+      "size": 5354,
+      "sha256": "2f39f2596eb53b9de08d6b3a80d20c153f04f35fcc82420fa3e2df8d1f79c087"
+    },
+    {
+      "path": "firebase-full-emulator.integration.mjs",
+      "size": 5283,
+      "sha256": "4c89cd21ea39203a10d484621fbaf4d6bbfe1c5ed004866464aa3ddf7374717b"
+    },
+    {
+      "path": "firebase-join-queue.test.mjs",
+      "size": 1745,
+      "sha256": "872d7affd5e8a9ba1840683d4d5460fe42e46d88538cc76a71c8c63c7d1d4a6e"
+    },
+    {
+      "path": "firebase-load-emulator.integration.mjs",
+      "size": 6621,
+      "sha256": "5ff71517f34880d4e7503e99cdc83f277232645fc97ed1d8946117707decd73f"
+    },
+    {
+      "path": "firebase-multi-instance.integration.mjs",
+      "size": 8048,
+      "sha256": "a7867cd1a274781822399d5383253f0cab2111d1aef1e95beb9f7240a81d9c90"
+    },
+    {
+      "path": "firebase-poll-load.integration.mjs",
+      "size": 10863,
+      "sha256": "94debed12443a90513a7ca1dd8001484485a41d108529b27c69a92cfa666580e"
+    },
+    {
+      "path": "firebase-timed-deadline.integration.mjs",
+      "size": 12383,
+      "sha256": "d78ad9ce1f69e351687eb481bf0c2c8b4563b6c5d8c32a594ec8b69a68b85c2a"
+    },
+    {
+      "path": "firebase.json",
+      "size": 185,
+      "sha256": "611e3e90a0d1002403b58bbcfb5e8dbda865da2e1c5cf49d25e10e27a18c7495"
+    },
+    {
+      "path": "firestore-repository.mjs",
+      "size": 31979,
+      "sha256": "f1693a2399af366cb0054afe1e8ccbeaf06ba6cea9d0dcd22c63f5dbfbf22642"
+    },
+    {
+      "path": "firestore.indexes.json",
+      "size": 35,
+      "sha256": "4c0b2a463a52aa28ec77497bf89e227f296dabe757bc4c0f2c8da5b23749b1aa"
+    },
+    {
+      "path": "firestore.rules",
+      "size": 163,
+      "sha256": "7bff2de50c73415a3b12a6783f42ff621b1b04803ffc4e2634e6ba68e5d655f9"
+    },
+    {
+      "path": "game.mjs",
+      "size": 12850,
+      "sha256": "7069cae37cf1be45a29829b940299e2ec2446baf482f0d614e9eba62dde4b851"
+    },
+    {
+      "path": "game.test.mjs",
+      "size": 2176,
+      "sha256": "4df74b22ce06cc2848026accd0342a536658ccd424667bacb115e6fc9ab03058"
+    },
+    {
+      "path": "http.test.mjs",
+      "size": 5311,
+      "sha256": "b827399738d05e1fc2bc013e8e08667b9348e5887173a27db9629d9c3a81a1e6"
+    },
+    {
+      "path": "index.html",
+      "size": 1458,
+      "sha256": "8a670fa71f1cd0aa01d3a30737950797561529ec7fce957c76be37757fd30acd"
+    },
+    {
+      "path": "learner-review.test.mjs",
+      "size": 7628,
+      "sha256": "f3b0ae5cfa78fdf0e0531737a64311621285fd8084fb08f2f889c42c2abec749"
+    },
+    {
+      "path": "legacy.html",
+      "size": 1148,
+      "sha256": "036aa31e8638a75936684e821e46669a464def4f7e3ab78f71ede7fd5219b055"
+    },
+    {
+      "path": "opis-analysis-envelope.mjs",
+      "size": 11007,
+      "sha256": "b8aa68595d90a32185cf5d64e970a324c37b7c536d39d63a01c044247506cc37"
+    },
+    {
+      "path": "opis-analysis-envelope.template.json",
+      "size": 954,
+      "sha256": "e81ecfb48caa07c1865064f9cb6e39564ffef93107cf797ca9edcdab4bd6c5c4"
+    },
+    {
+      "path": "opis-analysis-envelope.test.mjs",
+      "size": 8446,
+      "sha256": "697fae97def94e21a83dfa78f23aa936cc8c925d333bbbe54bfb47dec56739c5"
+    },
+    {
+      "path": "opis-draft-intake.mjs",
+      "size": 9132,
+      "sha256": "df4145f5303222adcce5e52fe420d3be625567d6ccc9b15084113678a3c46df8"
+    },
+    {
+      "path": "opis-draft-intake.test.mjs",
+      "size": 7658,
+      "sha256": "49040139aafa112807baa9270ea044d3d0ed45cec776f7b074766e395f04f167"
+    },
+    {
+      "path": "opis-pipeline-audit.mjs",
+      "size": 5663,
+      "sha256": "ca63db3b93c49b3feaed8f14e9e9aa0c92deb2b61821e5bb1b43dfa2513179c3"
+    },
+    {
+      "path": "opis-pipeline-audit.test.mjs",
+      "size": 6127,
+      "sha256": "4f6e9aed165edd96b0a6bcfa8e46cb1a73b4d9b0840f5493cae6f36c6e281be2"
+    },
+    {
+      "path": "opis-provenance.mjs",
+      "size": 8417,
+      "sha256": "e27cfe0a58b7f6c75f5c9432c4a3dbd3254bb2ec28c6fee09e36341393ba5f18"
+    },
+    {
+      "path": "opis-provenance.template.json",
+      "size": 101,
+      "sha256": "0b8b58f695aebe3b4843dd31a67ada59f78452c0216b38585d09004f4e364998"
+    },
+    {
+      "path": "opis-provenance.test.mjs",
+      "size": 6908,
+      "sha256": "509eb291227ed7557fcbde605d83c527c402ca53f55fa6f0d71b21a442f410b3"
+    },
+    {
+      "path": "opis-source-revision-diff.mjs",
+      "size": 4836,
+      "sha256": "89db2dd7b7d160f2e1ee9d8d1e80248999e245d20a316211e3f944bcc90b763a"
+    },
+    {
+      "path": "opis-source-revision-diff.test.mjs",
+      "size": 4847,
+      "sha256": "e8cc6601e83380062bf84888bd9a8ff95a9cdca3b7fefc0676747b1d54d70fb9"
+    },
+    {
+      "path": "package-lock.json",
+      "size": 142441,
+      "sha256": "0b77529de00fa34836a5c609c32d35cfbc4253deef9ae3c9a805bb043aa3684c"
+    },
+    {
+      "path": "package.json",
+      "size": 4602,
+      "sha256": "bcac8e0fb92ca01a82fb2d2bc1295b44daa2d97dd0d24f8b53f105d289998d90"
+    },
+    {
+      "path": "persistence.test.mjs",
+      "size": 4110,
+      "sha256": "a4f865386b3615f27e5ae7ac4f7bccac4a46ca7e906d6323a1db0c142aa0a0cf"
+    },
+    {
+      "path": "pilot-evidence.mjs",
+      "size": 9720,
+      "sha256": "8d113788e99a69fafc7551be19f0048fe1caec8b02f7c772eedcc5393795a45d"
+    },
+    {
+      "path": "pilot-evidence.template.json",
+      "size": 5020,
+      "sha256": "ce095bc1702799781053a923ce3005dd3d0d51a52f2c40a38b0ed304ada0fbe2"
+    },
+    {
+      "path": "pilot-evidence.test.mjs",
+      "size": 6523,
+      "sha256": "c6b571e527ac61751ef28945b328629d5b91dbc575884b60663365c20366e32a"
+    },
+    {
+      "path": "pilot-rehearsal.mjs",
+      "size": 13876,
+      "sha256": "995cfdd8d2aefe284fb2234462dfa5cc945a9e2f8c2043433c2662dbd529ef9e"
+    },
+    {
+      "path": "pilot-rehearsal.test.mjs",
+      "size": 2819,
+      "sha256": "c100dbc33eea82c5f9e7118a2c4d422026872a6a21a893a85d8cb2fbc286de69"
+    },
+    {
+      "path": "practice-debrief.test.mjs",
+      "size": 4626,
+      "sha256": "222175c18e4bb4ba1170617cee85c1b7520c799bf3bef8ff005890565c971afa"
+    },
+    {
+      "path": "preview-compat.test.mjs",
+      "size": 8049,
+      "sha256": "1b72026a17f1d07916391907c761ffdb0d39ca9ff295514c07b9072cfc41323d"
+    },
+    {
+      "path": "preview-dev.mjs",
+      "size": 1502,
+      "sha256": "9cd48f52409349b73311aaec0fc93f77daf7aca7263306d4d340c4a3ed10a51f"
+    },
+    {
+      "path": "qr-encoder.mjs",
+      "size": 2644,
+      "sha256": "6597c6247ec6eaa9541f777738d4d7e59c75c56aa29842f1b5972bd4a509ad1e"
+    },
+    {
+      "path": "qr.py",
+      "size": 367,
+      "sha256": "80ab30f54de9dabd87486bd70f030c3afba28644b973349f08df9856832dea75"
+    },
+    {
+      "path": "qr.test.mjs",
+      "size": 9958,
+      "sha256": "b21625054d998a6ff2ffe8498f624b25efe54b41f57e0a8ebccb2022bd5994bd"
+    },
+    {
+      "path": "react-ui.test.mjs",
+      "size": 62346,
+      "sha256": "e4d7f587ecb3298a946b165680ba4f6d8723bdc58ada18d50c20e8cf90b8c62b"
+    },
+    {
+      "path": "retention-preview.mjs",
+      "size": 10096,
+      "sha256": "9ca7c0cc12beedbfa2e19779278127d57ae1f47d87a0a1882ba606d00ed41752"
+    },
+    {
+      "path": "retention-preview.test.mjs",
+      "size": 10851,
+      "sha256": "6379ed7a22050e64512ac4d2176c3d8da02d7f1cc7bce7fa2361a5f1ddcfa55a"
+    },
+    {
+      "path": "review-queue-ui.test.mjs",
+      "size": 12112,
+      "sha256": "d9fb78866d26c470a2d376fe6f07f0a44f11c842a77af72c9bed01cd785139fd"
+    },
+    {
+      "path": "security-local.test.mjs",
+      "size": 928,
+      "sha256": "106351d3de39a300411b44a9dcf7e0022011dd5a650e02afa42382750b579a14"
+    },
+    {
+      "path": "server.mjs",
+      "size": 25730,
+      "sha256": "335697ac83c404825d59a2bfc76c77953959876e4f19dfb5d9c6817947aa2aa8"
+    },
+    {
+      "path": "snapshot-store.mjs",
+      "size": 2693,
+      "sha256": "1949f28364a5da5dcdf86294c3a0cb6b5f66c5480a4bf1be46a77865afa79728"
+    },
+    {
+      "path": "staging-adapter.mjs",
+      "size": 7204,
+      "sha256": "e2d71c3e7820f50169008f03d3269490fe272c4a7cedf081f7ebd54c6e640d4f"
+    },
+    {
+      "path": "staging-adapter.test.mjs",
+      "size": 9423,
+      "sha256": "d6a37cdcf6b4925edf4bbe93b3b116e733baa6ce093a4865ef6a37c2e67120f4"
+    },
+    {
+      "path": "staging-evidence-bridge.mjs",
+      "size": 5752,
+      "sha256": "43199c17d42f7afb7333e2a9cb50e57a8616c7fd72034d31d970420cc0df39e9"
+    },
+    {
+      "path": "staging-evidence-bridge.test.mjs",
+      "size": 10084,
+      "sha256": "f8590ed27861f978ed19112a77618fe9f4a38a99a2aa2cde17998c5532e59213"
+    },
+    {
+      "path": "staging-plan.template.json",
+      "size": 2778,
+      "sha256": "3351f25be4e4c9ce9d398547704ccc286bf6c86b2cb3e9b323e6dc372220e7bc"
+    },
+    {
+      "path": "staging-preflight.mjs",
+      "size": 10656,
+      "sha256": "6e789b993471c3bd4bd4ebdd1b54f8bd415829c98f5121c3809c8e2f7e342295"
+    },
+    {
+      "path": "staging-preflight.test.mjs",
+      "size": 8840,
+      "sha256": "e1143536e45e79dccb4a1bc4ccca3ee8cfff4403ff9ad4606d4a4cf27d9abd2c"
+    },
+    {
+      "path": "styles.css",
+      "size": 31507,
+      "sha256": "b07d0f31c999c29a5d996ba9edadbc19b79802d993c39ab3e77826d8a71b26c2"
+    },
+    {
+      "path": "team-bingo.test.mjs",
+      "size": 9843,
+      "sha256": "a5210b37d7241137278a056152886b822a76abbb47f966c95c4b1d963a914faa"
+    },
+    {
+      "path": "test-firestore-double.mjs",
+      "size": 4509,
+      "sha256": "069acd5ec4b91eaddc68752fa2cce37982b9f2b503b9678e0f9d62462927c522"
+    }
+  ],
+  "deploymentAuthorized": false,
+  "physicalPilotExecuted": false,
+  "contentExpertApprovalCount": 0
+}
