@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "app": "NSC-EDU-006",
+  "mode": "planning",
+  "planStatus": "NOT_READY",
+  "deploymentStatus": "BLOCKED",
+  "deployAllowed": false,
+  "networkCalls": 0,
+  "writes": 0,
+  "deletes": 0,
+  "billingActions": 0,
+  "evidenceCounts": {
+    "total": 12,
+    "passed": 0,
+    "pending": 12,
+    "failed": 0
+  },
+  "pendingConfig": [
+    "resources.projectId",
+    "resources.region",
+    "resources.baseOrigin",
+    "resources.networkScope",
+    "resources.credentialMode",
+    "resources.hostAuth",
+    "resources.guestAuth",
+    "resources.monthlyBudgetKrw",
+    "resources.budgetAlerts",
+    "resources.stopProcedure",
+    "resources.projectIsolationConfirmed",
+    "retention.accessHours",
+    "retention.rawDays",
+    "retention.anonymousAggregateDays",
+    "retention.ttlTimestamp",
+    "retention.recursiveCleanup"
+  ],
+  "blockers": [
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.projectId"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.region"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.baseOrigin"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.networkScope"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.credentialMode"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.hostAuth"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.guestAuth"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.monthlyBudgetKrw"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.budgetAlerts"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.stopProcedure"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_resources.projectIsolationConfirmed"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_retention.accessHours"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_retention.rawDays"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_retention.anonymousAggregateDays"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_retention.ttlTimestamp"
+    },
+    {
+      "scope": "configuration",
+      "code": "MISSING_retention.recursiveCleanup"
+    },
+    {
+      "scope": "release",
+      "code": "MATCHED_INDEPENDENT_RELEASE_PROOF_MISSING"
+    },
+    {
+      "scope": "content",
+      "code": "NO_VERIFIED_PUBLISHED_PACK"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_sourceRights"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_consentAndPrivacy"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_projectIsolation"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_budgetAndStopProcedure"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_iamAndSecretStorage"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_cloudAdapterAndApprovedOnly"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_authenticatedStagingSmoke"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_ttlAndRecursiveDeletion"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_redactedLoggingAndAlerts"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_canaryAndRollback"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_physicalPilot"
+    },
+    {
+      "scope": "evidence",
+      "code": "PENDING_releaseSignoff"
+    },
+    {
+      "scope": "runtime",
+      "code": "REAL_CLOUD_ADAPTER_NOT_IMPLEMENTED"
+    },
+    {
+      "scope": "authorization",
+      "code": "ACTUAL_DEPLOYMENT_NOT_AUTHORIZED_BY_TOOL"
+    }
+  ],
+  "verifiedPublishedPackCount": 0,
+  "estimate": {
+    "viewers": 12,
+    "waves": 600,
+    "statePollsPerClass": 7200,
+    "statePollsPerMonth": 7200,
+    "averagePollsPerSecond": 6,
+    "scope": "state-poll HTTP estimate only; excludes auth, QR, retries, answers, Firestore reads/writes, cloud cost"
+  },
+  "caution": "Offline shape/evidence-reference and detached signature checks only; references are not authenticated human signoff, prices/quotas/read counts not verified, real deployment prohibited."
+}
