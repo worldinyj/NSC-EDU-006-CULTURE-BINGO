@@ -1,8 +1,8 @@
 # CULTURE BINGO | 개발 진행 현황
-2026-12-31 · NSC-EDU-006 · v0.5.0-dev · version history / expert review queue
+2026-12-31 · NSC-EDU-006 · v0.5.1-dev · synthetic evidence-bound staging session
 
-**필수 P0 계획 진척: 최신 동기화 검증 후 90.9%** (36 완료, 8 부분, 0 미착수 / 44), 동기화 전 89.8%. **P1 확장: 66.7%** (1 완료, 2 부분, 0 미착수 / 3). 판본 비교 및 미승인 검토 대기열 개발 완료, 실제 자료 권리/전문가 승인·게시/운영 미완료로 동일 점수.
-상세 Task ID별 현황은 [DEVELOPMENT_PROGRESS_v0.5.0-dev.md](DEVELOPMENT_PROGRESS_v0.5.0-dev.md) 참조.
+**필수 P0 계획 진척: 최신 동기화 검증 후 90.9%** (36 완료, 8 부분, 0 미착수 / 44), 동기화 전 89.8%. **P1 확장: 66.7%** (1 완료, 2 부분, 0 미착수 / 3). 증빙 연결 합성 세션 개발 검증, 실제 자료 권리/전문가 승인·게시/관리형 운영 미완료로 동일 점수.
+상세 Task ID별 현황은 [DEVELOPMENT_PROGRESS_v0.5.1-dev.md](DEVELOPMENT_PROGRESS_v0.5.1-dev.md) 참조.
 
 - React/TypeScript 실행 소스, 공개 GitHub 개발 브랜치, AI Studio 비공개 시연 및 로컬 Firebase Auth/Firestore 구현.
 - 100명·5라운드 연속 리허설: 조회 12,240/12,240, 제출 490/490, 실천 100/100 및 서버 재시작 복구, v0.4.2 최종 서버 p95 365ms.
@@ -18,6 +18,7 @@
 - v0.4.8 확장: [강사 조작 협동 빙고](TEAM_BINGO_v0.4.8-dev.md), [익명 학급 집계 내려받기](AGGREGATE_EXPORT_v0.4.8-dev.md). 9개 독립 가상 단서와 마감된 소수보호 집계 JSON만, 추가 네트워크/개인정보/점수·팀순위 없음. 운영·현장 검사 미실행.
 - v0.4.9 확장: [OPIS 콘텐츠 반입 체계](OPIS_CONTENT_PIPELINE_v0.4.9-dev.md), [행동 중심 AI 분석 교환 프롬프트](OPIS_AI_INTAKE_PROMPT_v0.4.9-dev.md). 합성 출처·가상 후보만 링크 검증, 기존 게임 불변, 실제 OPIS 자료/권리·현장 검증 미실행.
 - v0.5.0 개발: [판본 변경 이력·읽기 전용 전문가 검토 대기열](CONTENT_REVIEW_QUEUE_v0.5.0-dev.md). 실제 승인/발행 없음. 안전한 변경 요약만 제공. 별도 출처 재발행 점검은 문서 해시와 인쇄 라벨/PDF 실제 페이지 변경 시 재대조 필요를 표시한다(합성 검증).
+- v0.5.1 개발: [증빙에 연결된 합성 스테이징 세션 런타임](STAGING_RUNTIME_v0.5.1-dev.md). 정확한 팩·판본·콘텐츠·증빙 해시 선택, 별도 메모리 세션, 명시적 합성만 실행. 실제 운영·스테이징 금지 유지.
 - [운영 준비 체크리스트](OPERATIONS_READINESS_v0.4.1-dev.md)는 이전 버전 기록. 남은 콘텐츠 검토, 실물 단말·교실망, 인증·TTL, 비용/배포 승인과 새 집계 정책의 운영 검토 필요.
 - 실제 콘텐츠 전문가 승인, 운영 스테이징 및 외부 배포·비용, 실천 집계의 운영 정책 및 접근성 상세 기준은 추가 작업.
 
