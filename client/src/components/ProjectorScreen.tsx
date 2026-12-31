@@ -1,3 +1,4 @@
+import { BingoMascot } from './BingoMascot';
 import { LearningGuide } from './LearningGuide';
 import { PracticeDebrief } from './PracticeDebrief';
 import { PreviewEntryCard } from './PreviewEntryCard';
@@ -41,7 +42,7 @@ export function ProjectorScreen({
       <div className="projector-waiting">
         <section className="card">
           <p className="kicker">PROJECTOR STANDBY</p>
-          <h1 className="sp">프로젝터 대기</h1>
+          <div className="mascot-heading"><h1 className="sp">프로젝터 대기</h1><BingoMascot pose="welcome" /></div>
           <p className="muted sp">강사 화면에서 세션을 먼저 열어 주세요.</p>
           <button
             type="button"
@@ -78,7 +79,7 @@ export function ProjectorScreen({
 
       {state.phase === 'LOBBY' && (
         <div className="projector-lobby">
-          <h1 className="centered">함께 참여해 주세요</h1>
+          <div className="mascot-heading projector-mascot-heading"><h1 className="centered">함께 참여해 주세요</h1><BingoMascot pose="welcome" /></div>
           <QrJoinCard
             state={state}
             qrUrl={qrUrl}
@@ -95,14 +96,14 @@ export function ProjectorScreen({
       {state.phase === 'FINISHED' && (
         <div className="projector-summary">
           <p className="kicker sp">COMPLETE</p>
-          <h1>함께 완성한 안전문화 실천</h1>
+          <div className="mascot-heading projector-mascot-heading"><h1>함께 완성한 안전문화 실천</h1><BingoMascot pose="celebrate" /></div>
           <PracticeDebrief state={state} />
         </div>
       )}
 
       {state.phase === 'CANCELLED' && (
         <div className="projector-summary">
-          <h1>세션 종료</h1>
+          <div className="mascot-heading projector-mascot-heading"><h1>세션 종료</h1><BingoMascot pose="encouraging" /></div>
           <p className="muted sp">진행 중인 세션이 종료되었습니다.</p>
         </div>
       )}
@@ -114,7 +115,7 @@ export function ProjectorScreen({
             <p className="kicker sp">
               ROUND {state.round?.index ?? 0} / {state.settings.roundCount}
             </p>
-            <h1>{state.round?.scenario}</h1>
+            <div className="mascot-heading projector-mascot-heading"><h1>{state.round?.scenario}</h1><BingoMascot pose={state.phase==='ROUND_REVEALED'?'explain':'thinking'} /></div>
 
             <div className="projector-telemetry">
               <span

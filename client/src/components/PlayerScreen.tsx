@@ -1,3 +1,4 @@
+import { BingoMascot } from './BingoMascot';
 import { LearningGuide } from './LearningGuide';
 import { useState, type FormEvent } from 'react';
 import { BingoBoard } from './BingoBoard';
@@ -65,7 +66,7 @@ export function PlayerScreen({
       return (
         <div className="phone">
           <section className="card">
-            <h2>모의 세션을 불러오는 중입니다.</h2>
+            <div className="mascot-heading"><h2>모의 세션을 불러오는 중입니다.</h2><BingoMascot pose="thinking" compact /></div>
             <p className="muted sp">
               강사 화면에서 새 모의 세션을 열거나 세션을 시작해 주세요.
             </p>
@@ -86,11 +87,11 @@ export function PlayerScreen({
       <div className="phone">
         <section className="card">
           <p className="kicker">CLASS BINGO · 교육생 참여</p>
-          <h1 className="sp">
+          <div className="mascot-heading"><h1 className="sp">
             함께 채우는
             <br />
             안전문화 9칸.
-          </h1>
+          </h1><BingoMascot pose="welcome" /></div>
           <p className="muted sp">
             별도 이름 입력 없이 자동 부여된 가명으로 참여하고, 상황과 가장 관련 있는 실천 행동을
             찾아보세요.
@@ -132,7 +133,7 @@ export function PlayerScreen({
     return (
       <div className="phone">
         <section className="card">
-          <h2>참여자 보드를 확인하는 중입니다.</h2>
+          <div className="mascot-heading"><h2>참여자 보드를 확인하는 중입니다.</h2><BingoMascot pose="encouraging" compact /></div>
           <p className="muted sp">교육생 권한으로 입장한 세션만 보드가 표시됩니다.</p>
           <button
             type="button"
@@ -151,7 +152,7 @@ export function PlayerScreen({
       <div className="phone">
         <section className="card">
           <p className="kicker">SESSION ENDED</p>
-          <h2 className="sp">세션이 종료되었어요.</h2>
+          <div className="mascot-heading"><h2 className="sp">세션이 종료되었어요.</h2><BingoMascot pose="encouraging" /></div>
           <p className="muted sp">강사가 세션을 종료했습니다.</p>
           <button
             type="button"
@@ -175,7 +176,7 @@ export function PlayerScreen({
             <span aria-hidden="true">·</span>
             <span className="muted">{state.pack.title} · 가상 팩</span>
           </div>
-          <h1 className="sp">시작을 기다리고 있어요.</h1>
+          <div className="mascot-heading"><h1 className="sp">시작을 기다리고 있어요.</h1><BingoMascot pose="thinking" /></div>
           <div className="banner">강사가 게임을 시작하면 첫 번째 상황이 열립니다.</div>
           <LearningGuide state={state} role="player" />
           {previewMode && (
@@ -212,11 +213,11 @@ export function PlayerScreen({
             <span aria-hidden="true">·</span>
             <span className="participant-name">{me.name}</span>
           </div>
-          <h1 className="sp">
+          <div className="mascot-heading"><h1 className="sp">
             오늘의 실천을
             <br />
             하나 더 기억해요.
-          </h1>
+          </h1><BingoMascot pose="reflection" /></div>
           <div className="sp">
             <BingoBoard
               state={state}
@@ -363,7 +364,7 @@ export function PlayerScreen({
           />
         </div>
 
-        {state.round && <ScenarioCard scenarioText={state.round.scenario} />}
+        {state.round && <div className="mascot-scenario"><ScenarioCard scenarioText={state.round.scenario} /><BingoMascot pose={state.phase==='ROUND_REVEALED'?'explain':'thinking'} compact /></div>}
 
         <BingoBoard
           state={state}

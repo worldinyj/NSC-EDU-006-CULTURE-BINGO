@@ -1,3 +1,4 @@
+import { BingoMascot } from './BingoMascot';
 import { LearningGuide } from './LearningGuide';
 import { PracticeDebrief } from './PracticeDebrief';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -117,7 +118,7 @@ export function HostScreen({
         <div className="phone">
           <section className="card">
             <p className="kicker">FIREBASE EMULATOR · LOCAL ONLY</p>
-            <h1 className="sp">강사 로그인</h1>
+            <div className="mascot-heading"><h1 className="sp">강사 로그인</h1><BingoMascot pose="welcome" /></div>
             <p className="muted sp">
               로컬 Firebase 에뮬레이터용 승인된 테스트 계정으로 로그인하세요. 실제 계정 정보를
               입력하지 마세요.
@@ -165,7 +166,7 @@ export function HostScreen({
       <div className="phone">
         <section className="card">
           <p className="kicker">INSTRUCTOR · LOCAL DEV</p>
-          <h1 className="sp">강사 시작</h1>
+          <div className="mascot-heading"><h1 className="sp">강사 시작</h1><BingoMascot pose="welcome" /></div>
           <p className="muted sp">
             로컬 서버의 터미널에 표시된 시연 전용 강사 키(또는 설정된 HOST_KEY)를 입력하세요.
           </p>
@@ -217,7 +218,7 @@ export function HostScreen({
         <p className="kicker">
           {previewMode ? 'PREVIEW DEMO · 모의 전용' : 'SESSION SETUP · 가상 초안'}
         </p>
-        <h1 className="sp">{previewMode ? '모의 교실 열기' : '교실 열기'}</h1>
+        <div className="mascot-heading"><h1 className="sp">{previewMode ? '모의 교실 열기' : '교실 열기'}</h1><BingoMascot pose="welcome" /></div>
         <p className="muted sp">
           {previewMode
             ? '가상 참여자 6명(체험자 1 + 모의 5)으로 동작하며 실제 참여자 수집과 저장은 비활성화됩니다.'
@@ -343,11 +344,11 @@ export function HostScreen({
               ? 'INSTRUCTOR · FIREBASE EMULATOR'
               : 'INSTRUCTOR · LOCAL DEV'}
         </p>
-        <h1 className="sp">
+        <div className="mascot-heading"><h1 className="sp">
           교실의 리듬을
           <br />
           편안하게 이끌어요.
-        </h1>
+        </h1><BingoMascot pose={state.phase==='FINISHED'?'reflection':state.phase==='CANCELLED'?'encouraging':state.phase==='ROUND_REVEALED'?'explain':state.phase==='LOBBY'?'welcome':'thinking'} /></div>
         <p className="muted sp">{state.pack.title} · 가상 팩</p>
 
         {state.round && state.phase !== 'FINISHED' && state.phase !== 'CANCELLED' && (
