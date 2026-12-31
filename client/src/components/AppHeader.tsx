@@ -5,6 +5,7 @@ interface AppHeaderProps {
   role: Role;
   authMode: AuthMode;
   previewMode: boolean;
+  compact?: boolean;
   onSelectRole: (role: Role) => void;
 }
 
@@ -14,7 +15,13 @@ const ROLE_TABS: readonly { id: Role; label: string }[] = [
   { id: 'projector', label: '프로젝터' },
 ];
 
-export function AppHeader({ role, authMode, previewMode, onSelectRole }: AppHeaderProps) {
+export function AppHeader({
+  role,
+  authMode,
+  previewMode,
+  compact = false,
+  onSelectRole,
+}: AppHeaderProps) {
   const modeDescriptor = previewMode
     ? '비공개 모의 데이터 미리보기 전용 · 실제 참여자 수집 및 영구 저장 차단'
     : authMode === 'firebase_emulator'
@@ -22,7 +29,7 @@ export function AppHeader({ role, authMode, previewMode, onSelectRole }: AppHead
       : '개발용 로컬 세션 · 가상 교육 데이터 · 실제 인증/영구 저장 및 운영 배포 전';
 
   return (
-    <header className="app-header">
+    <header className={compact ? 'app-header app-header-compact' : 'app-header'}>
       <div className="top">
         <div className="brand">
           <div className="symbol" aria-hidden="true">

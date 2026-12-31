@@ -4,7 +4,12 @@ import { PreviewEntryCard } from './PreviewEntryCard';
 import { RevealFeedback } from './RevealFeedback';
 import { RoundProgress } from './RoundProgress';
 import { ScenarioCard } from './ScenarioCard';
-import type { PublicGameState, PendingSubmission, Role } from '../types/api';
+import {
+  getTimeStatusLabel,
+  type PublicGameState,
+  type PendingSubmission,
+  type Role,
+} from '../types/api';
 
 interface PlayerScreenProps {
   state: PublicGameState | null;
@@ -261,12 +266,39 @@ export function PlayerScreen({
     );
   }
 
+  const isRoundOpen = state.phase === 'ROUND_OPEN';
   const timeExpired = remainingSec !== null && remainingSec <= 0;
   const canSubmitOrPass =
-    state.phase === 'ROUND_OPEN' && !me.receipt && !busy && !timeExpired;
+    isRoundOpen && !me.receipt && !busy && !timeExpired;
+
+  const selectedTile = chosenTileId
+    ? me.board.find(tile => tile.id === chosenTileId) ?? null
+    : null;
+  const receiptTile = me.receipt?.tileId
+    ? me.board.find(tile => tile.id === me.receipt?.tileId) ?? null
+    : null;
+
+  const dockTimeText = getTimeStatusLabel(state.phase, remainingSec);
+  const dockSelectionText = me.receipt
+    ? me.receipt.type === 'pass'
+      ? '✓ 패스 접수 완료'
+      : `✓ 접수됨 · ${receiptTile?.label ?? ''}`
+    : pendingSubmission
+      ? '재확인 필요 · 서버 상태 확인'
+      : timeExpired
+        ? '시간 종료 · 마감 확인 중'
+        : selectedTile
+          ? `✓ 선택됨 · ${selectedTile.label}`
+          : '행동 1개를 선택하세요';
+
+  const submitButtonLabel = pendingSubmission
+    ? '접수 재확인'
+    : me.receipt
+      ? '접수 완료 ✓'
+      : '선택 제출';
 
   const statusText =
-    state.phase === 'ROUND_OPEN'
+    isRoundOpen
       ? me.receipt
         ? '응답 접수 완료 · 공개를 기다려요.'
         : pendingSubmission
@@ -280,9 +312,34 @@ export function PlayerScreen({
         ? '마감됐어요. 해설 공개를 기다려요.'
         : '강사의 다음 상황을 기다립니다.';
 
+  const actionButtons = (
+    <div className="actions">
+      <button
+        type="button"
+        data-action="pass"
+        disabled={!canSubmitOrPass || Boolean(pendingSubmission)}
+        onClick={() => void onSubmitPass()}
+      >
+        이번에는 패스
+      </button>
+      <button
+        type="button"
+        className="primary"
+        data-action="submit"
+        disabled={!canSubmitOrPass || (!chosenTileId && !pendingSubmission)}
+        onClick={() => void onSubmitSelection()}
+      >
+        {submitButtonLabel}
+      </button>
+    </div>
+  );
+
   return (
-    <div className="phone">
-      <section className="card">
+    <div
+      className={isRoundOpen ? 'phone player-round-open' : 'phone'}
+      data-phase={state.phase}
+    >
+      <section className={isRoundOpen ? 'card player-round-card' : 'card'}>
         <div className="player-meta-row">
           <span className="participant-name">{me.name}</span>
           <span aria-hidden="true">·</span>
@@ -291,7 +348,7 @@ export function PlayerScreen({
           </span>
         </div>
 
-        <div className="sp">
+        <div className="player-progress-wrap">
           <RoundProgress
             roundIndex={state.round?.index ?? 0}
             roundCount={state.settings.roundCount}
@@ -312,25 +369,43 @@ export function PlayerScreen({
           onSelectTile={onSelectTile}
         />
 
-        <div className="actions">
-          <button
-            type="button"
-            data-action="pass"
-            disabled={!canSubmitOrPass || Boolean(pendingSubmission)}
-            onClick={() => void onSubmitPass()}
+        {isRoundOpen ? (
+          <div
+            className="player-action-dock"
+            data-round-action-bar="sticky"
+            role="region"
+            aria-label="라운드 남은 시간 및 제출 조작"
           >
-            이번에는 패스
-          </button>
-          <button
-            type="button"
-            className="primary"
-            data-action="submit"
-            disabled={!canSubmitOrPass || (!chosenTileId && !pendingSubmission)}
-            onClick={() => void onSubmitSelection()}
-          >
-            {pendingSubmission ? '접수 재확인' : '선택 제출'}
-          </button>
-        </div>
+            <div className="dock-summary">
+              <span
+                className={
+                  me.receipt
+                    ? 'dock-selection received'
+                    : pendingSubmission
+                      ? 'dock-selection pending'
+                      : selectedTile
+                        ? 'dock-selection picked'
+                        : 'dock-selection'
+                }
+                data-dock-selection
+              >
+                {dockSelectionText}
+              </span>
+              <span
+                className={isLowTime ? 'dock-timer low' : 'dock-timer'}
+                data-dock-timer
+                aria-live="off"
+                data-low-time={isLowTime ? 'true' : 'false'}
+              >
+                R{state.round?.index ?? 0}/{state.settings.roundCount} ·{' '}
+                {isLowTime ? `마감 임박 ${dockTimeText}` : dockTimeText}
+              </span>
+            </div>
+            {actionButtons}
+          </div>
+        ) : (
+          <div data-round-action-bar="static">{actionButtons}</div>
+        )}
 
         <div className="status" role="status" aria-live="polite">
           {statusText}

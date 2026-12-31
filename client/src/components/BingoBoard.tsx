@@ -62,8 +62,8 @@ export function BingoBoard({
               ? '관련 행동'
               : isPicked
                 ? isReceipt
-                  ? '접수됨'
-                  : '선택됨'
+                  ? '접수됨 ✓'
+                  : '선택됨 ✓'
                 : '';
 
           const isDisabled = !canPick || isMarked;

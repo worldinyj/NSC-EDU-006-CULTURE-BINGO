@@ -1,12 +1,17 @@
 interface PreviewBannerProps {
   busy: boolean;
+  compact?: boolean;
   onReset: () => void;
   onExit: () => void;
 }
 
-export function PreviewBanner({ busy, onReset, onExit }: PreviewBannerProps) {
+export function PreviewBanner({ busy, compact = false, onReset, onExit }: PreviewBannerProps) {
   return (
-    <div className="demo-banner" role="region" aria-label="모의 데이터 미리보기 안내">
+    <div
+      className={compact ? 'demo-banner demo-banner-compact' : 'demo-banner'}
+      role="region"
+      aria-label="모의 데이터 미리보기 안내"
+    >
       <div className="demo-banner-copy">
         <strong>모의 데이터 미리보기 전용 모드</strong>
         <span>
