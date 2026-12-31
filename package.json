@@ -8,6 +8,9 @@
   },
   "scripts": {
     "start": "node server.mjs",
+    "dev": "node preview-dev.mjs",
+    "build": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check app.js && node --check preview-dev.mjs",
+    "lint": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check app.js && node --check preview-dev.mjs",
     "test": "node --test *.test.mjs"
   }
 }
