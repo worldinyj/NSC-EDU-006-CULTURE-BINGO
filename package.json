@@ -1,6 +1,6 @@
 {
   "name": "culture-bingo-studio-import",
-  "version": "0.4.5-dev",
+  "version": "0.4.6-dev",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,8 +9,8 @@
   "scripts": {
     "start": "npm run build:client && node server.mjs",
     "dev": "npm run build:client && node preview-dev.mjs",
-    "build": "node --check approval-workflow.mjs && node --check staging-adapter.mjs && node --check pilot-rehearsal.mjs && node --check content-review.mjs && node --check content-review-packet.mjs && node --check staging-preflight.mjs && node --check pilot-evidence.mjs && node --check retention-preview.mjs && node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && npm run build:client",
-    "lint": "node --check approval-workflow.mjs && node --check staging-adapter.mjs && node --check pilot-rehearsal.mjs && node --check content-review.mjs && node --check content-review-packet.mjs && node --check staging-preflight.mjs && node --check pilot-evidence.mjs && node --check retention-preview.mjs && node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && tsc -p client/tsconfig.json",
+    "build": "node --check content-workbench.mjs && node --check staging-evidence-bridge.mjs && node --check approval-workflow.mjs && node --check staging-adapter.mjs && node --check pilot-rehearsal.mjs && node --check content-review.mjs && node --check content-review-packet.mjs && node --check staging-preflight.mjs && node --check pilot-evidence.mjs && node --check retention-preview.mjs && node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && npm run build:client",
+    "lint": "node --check content-workbench.mjs && node --check staging-evidence-bridge.mjs && node --check approval-workflow.mjs && node --check staging-adapter.mjs && node --check pilot-rehearsal.mjs && node --check content-review.mjs && node --check content-review-packet.mjs && node --check staging-preflight.mjs && node --check pilot-evidence.mjs && node --check retention-preview.mjs && node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && tsc -p client/tsconfig.json",
     "test": "node --test *.test.mjs",
     "content:validate": "node content-review.mjs validate",
     "content:review-packet": "node content-review-packet.mjs",
@@ -24,7 +24,8 @@
     "test:client-emulator": "firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \"node --experimental-strip-types --test firebase-client-emulator.integration.mts\"",
     "content:approval-workflow": "node approval-workflow.mjs audit",
     "staging:adapter": "node staging-adapter.mjs",
-    "pilot:rehearsal": "node pilot-rehearsal.mjs all"
+    "pilot:rehearsal": "node pilot-rehearsal.mjs all",
+    "staging:evidence-bridge": "node staging-evidence-bridge.mjs"
   },
   "dependencies": {
     "esbuild": "0.28.2",

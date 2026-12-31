@@ -258,7 +258,7 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
 
   // Version & preview entry rendered
   await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
-  assert.match(env.container.textContent, /v0\.4\.5-dev/);
+  assert.match(env.container.textContent, /v0\.4\.6-dev/);
   assert.match(env.container.textContent, /비운영 개발용/);
 
   // 1. Start isolated 6-participant preview session
@@ -1181,4 +1181,42 @@ test('React facilitator and projector show only frozen disclosure-gated class di
   await waitFor(()=>env.container.querySelectorAll('.debrief-bars li').length===3);
   assert.deepEqual([...env.container.querySelectorAll('.debrief-row strong')].map(x=>x.textContent),['3명','5명','4명']);
   assert.equal(env.container.querySelector('[data-command="closePractice"]'),null);
+});
+
+test('content workbench host panel only: actual localhost login, list, session isolation, no implicit upload',async t=>{
+ const {createContentWorkbench}=await import('./content-workbench.mjs');
+ const bundle=JSON.parse(fs.readFileSync(new URL('./content-bundle.json',import.meta.url),'utf8'));
+ const {server}=createServer({hostKey:'synthetic-workbench-ui-only',contentWorkbench:createContentWorkbench({bundle,sourceHosts:new Set()})});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
+ const base='http://127.0.0.1:'+server.address().port,requests=[];
+ const transport=makeServerTransport(base,{onRequest:(path,init)=>requests.push({path,method:init?.method??'GET'})});
+ const env=setupDomEnvironment(base+'/host');t.after(()=>env.cleanup());
+ await env.mount(React.createElement(App,{initialRole:'host',pollIntervalMs:0,transport,storage:env.storage}));
+ await waitFor(()=>Boolean(env.container.querySelector('#login')));
+ assert.equal(env.container.querySelector('.content-workbench'),null);
+ await setInputValue(env.win,env.container.querySelector('input[name="key"]'),'synthetic-workbench-ui-only');
+ await act(async()=>{env.container.querySelector('#login').dispatchEvent(new env.win.Event('submit',{bubbles:true,cancelable:true}));});
+ await waitFor(()=>Boolean(env.container.querySelector('[data-content-action="load"]')));
+ assert.equal(requests.filter(x=>x.path.includes('content-admin')).length,0);
+ await clickEl(env.container.querySelector('[data-content-action="load"]'));
+ await waitFor(()=>env.container.querySelectorAll('.content-workbench-record').length===5);
+ assert.match(env.container.querySelector('.content-workbench').textContent,/근거 대기 5개/);
+ assert.equal(requests.filter(x=>x.path.includes('content-admin')).length,1);
+ await clickEl(env.container.querySelector('[data-role="player"]'));
+ assert.equal(env.container.querySelector('.content-workbench'),null);
+ await clickEl(env.container.querySelector('[data-role="host"]'));
+ await waitFor(()=>Boolean(env.container.querySelector('[data-content-action="load"]')));
+ assert.equal(env.container.querySelector('.content-workbench-record'),null,'unmount clears workbench results');
+ await act(async()=>{env.container.querySelector('#create').dispatchEvent(new env.win.Event('submit',{bubbles:true,cancelable:true}));});
+ await waitFor(()=>!env.container.querySelector('.content-workbench'));
+});
+test('private preview host panel shows a fictional reference only, never a file selector or admin request',async t=>{
+ const {server}=createServer({previewDemoMode:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
+ const base='http://127.0.0.1:'+server.address().port,requests=[];
+ const env=setupDomEnvironment(base+'/host');t.after(()=>env.cleanup());
+ await env.mount(React.createElement(App,{initialRole:'host',pollIntervalMs:0,transport:makeServerTransport(base,{onRequest:path=>requests.push(path)}),storage:env.storage}));
+ await waitFor(()=>Boolean(env.container.querySelector('.content-workbench-demo')));
+ assert.equal(env.container.querySelector('.content-workbench input[type="file"]'),null);
+ assert.match(env.container.querySelector('.content-workbench').textContent,/실제 검토 결과가 아닙니다/);
+ assert.equal(requests.some(x=>x.includes('content-admin')),false);
 });

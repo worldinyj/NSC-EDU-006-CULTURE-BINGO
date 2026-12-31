@@ -1341,3 +1341,34 @@ label {
 .projector-summary .practice-debrief{text-align:left;max-width:850px;margin:24px auto 0;font-size:clamp(1rem,2vw,1.45rem)}
 .projector-summary .practice-debrief h2{color:#173a30;font-size:clamp(1.4rem,3vw,2rem)}
 @media(max-width:400px){.debrief-row{align-items:flex-start}.practice-debrief{padding:12px}.debrief-header{gap:8px}}
+
+/* Development-only content review workbench: separate from a live class. */
+.content-workbench {
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.content-workbench-heading { border-bottom: 1px solid var(--border); margin-bottom: .8rem; }
+.content-workbench-heading h2 { margin: .2rem 0 .8rem; font-size: clamp(1.2rem, 3vw, 1.6rem); }
+.content-workbench-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: .8rem 0; }
+.content-workbench-input, .content-workbench-demo, .content-workbench-results {
+  background: var(--surface-subtle);
+  border-radius: 14px;
+  padding: .9rem;
+  min-width: 0;
+}
+.content-workbench-input input[type=file] { display: block; width: 100%; max-width: 100%; padding: .5rem 0; }
+.content-workbench-input input[type=file]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.content-workbench-consent { display:flex; align-items:center; gap:.65rem; padding:.6rem 0; min-height:44px; }
+.content-workbench-consent input { width: 22px; height: 22px; flex:0 0 22px; }
+.content-workbench-status { padding:.75rem; border-left: 4px solid var(--focus); background:var(--receipt-bg); border-radius:8px; }
+.content-workbench-error { color:var(--warning); background:var(--warning-bg); border-color:var(--warning-border); }
+.content-workbench-records { list-style:none; padding:0; display:grid; gap:.7rem; }
+.content-workbench-record { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:.8rem; min-width:0; }
+.content-workbench-record p { margin:.3rem 0; }
+.content-workbench-hash { font-size:.82rem; color:var(--sub); overflow-wrap:anywhere; }
+.content-workbench-hash code { white-space:normal; }
+@media(max-width:520px) { .content-workbench-actions button { flex:1 1 100%; } }
