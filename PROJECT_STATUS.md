@@ -1,8 +1,8 @@
 # CULTURE BINGO | 개발 진행 현황
-2026-12-31 · NSC-EDU-006 · v0.4.7-dev · unsigned candidate revision / learner review
+2026-12-31 · NSC-EDU-006 · v0.4.8-dev · instructor-led team bingo / protected aggregate export
 
-**필수 P0 계획 진척: 최신 동기화 검증 후 90.9%** (36 완료, 8 부분, 0 미착수 / 44), 동기화 전 89.8%. **P1 확장: 33.3%** (0 완료, 2 부분, 1 미착수 / 3). 실제 승인·운영·물리 교육환경은 미검증.
-상세 Task ID별 현황은 [DEVELOPMENT_PROGRESS_v0.4.7-dev.md](DEVELOPMENT_PROGRESS_v0.4.7-dev.md) 참조.
+**필수 P0 계획 진척: 최신 동기화 검증 후 90.9%** (36 완료, 8 부분, 0 미착수 / 44), 동기화 전 89.8%. **P1 확장: 50.0%** (1 완료, 1 부분, 1 미착수 / 3). UI-11 개발 수용 범위 완료, 다중 기기 팀 입장과 실제 교육장 검증은 별도 확장.
+상세 Task ID별 현황은 [DEVELOPMENT_PROGRESS_v0.4.8-dev.md](DEVELOPMENT_PROGRESS_v0.4.8-dev.md) 참조.
 
 - React/TypeScript 실행 소스, 공개 GitHub 개발 브랜치, AI Studio 비공개 시연 및 로컬 Firebase Auth/Firestore 구현.
 - 100명·5라운드 연속 리허설: 조회 12,240/12,240, 제출 490/490, 실천 100/100 및 서버 재시작 복구, v0.4.2 최종 서버 p95 365ms.
@@ -15,6 +15,7 @@
 - v0.4.5 병렬 3개 작업: [검토 증빙 워크플로](CONTENT_APPROVAL_WORKFLOW_v0.4.5-dev.md), [오프라인 스테이징 계약](STAGING_ADAPTER_v0.4.5-dev.md), [교실 모의 리허설](CLASSROOM_REHEARSAL_v0.4.5-dev.md). 8/30/100명 합성 루프백 687/687 정상 접수, 늦은 접수 3건 거부, 현장 검증 미실행. 실제 팩 승인 0, 스테이징 0/12, 파일럿 0/3 유지.
 - v0.4.6 관리자 확장: [콘텐츠 검토 작업대](CONTENT_WORKBENCH_v0.4.6-dev.md), [스테이징 증빙 연결](STAGING_EVIDENCE_BRIDGE_v0.4.6-dev.md). 명시적 localhost 개발용 후보 검증, preview에서는 가상 예시만 표시하며 실제 파일의 전송·승인·게시·저장 불가. 실제 운영 승인 미완료.
 - v0.4.7 확장: [가상 후보 수정·내보내기](CANDIDATE_REVISION_v0.4.7-dev.md), [교육생 개인 복습](LEARNER_REVIEW_v0.4.7-dev.md). 실제 콘텐츠 승인·게시·활성 게임·실사용자 자료에는 반영하지 않음.
+- v0.4.8 확장: [강사 조작 협동 빙고](TEAM_BINGO_v0.4.8-dev.md), [익명 학급 집계 내려받기](AGGREGATE_EXPORT_v0.4.8-dev.md). 9개 독립 가상 단서와 마감된 소수보호 집계 JSON만, 추가 네트워크/개인정보/점수·팀순위 없음. 운영·현장 검사 미실행.
 - [운영 준비 체크리스트](OPERATIONS_READINESS_v0.4.1-dev.md)는 이전 버전 기록. 남은 콘텐츠 검토, 실물 단말·교실망, 인증·TTL, 비용/배포 승인과 새 집계 정책의 운영 검토 필요.
 - 실제 콘텐츠 전문가 승인, 운영 스테이징 및 외부 배포·비용, 실천 집계의 운영 정책 및 접근성 상세 기준은 추가 작업.
 

@@ -258,7 +258,7 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
 
   // Version & preview entry rendered
   await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
-  assert.match(env.container.textContent, /v0\.4\.7-dev/);
+  assert.match(env.container.textContent, /v0\.4\.8-dev/);
   assert.match(env.container.textContent, /비운영 개발용/);
 
   // 1. Start isolated 6-participant preview session
@@ -1167,7 +1167,7 @@ test('React mobile ROUND_OPEN state judgment (low-time, expired, pass, retry) an
 
 
 test('React facilitator and projector show only frozen disclosure-gated class distribution in pack order', async t => {
-  const rows=[{tileId:'B01',label:'업무 확인',count:3},{tileId:'B02',label:'열린 질문',count:5},{tileId:'B03',label:'함께 학습',count:4}];
+  const rows=[{tileId:'B01',label:'다른 의견을 경청하기',count:3},{tileId:'B02',label:'불확실한 가정에 질문하기',count:5},{tileId:'B03',label:'업무 정보를 정확히 공유하기',count:4}];
   const state={sid:'sid-summary',role:'host',code:'111222',phase:'FINISHED',revision:7,serverNow:Date.now(),pack:{id:'p',title:'가상 테스트',version:1,draft:true},settings:{roundCount:5,durationSec:30,manualClose:true},participants:12,round:null,practiceCollection:'closed',practiceSummary:{kind:'distribution',rows}};
   const env=setupDomEnvironment('http://127.0.0.1:3000/host');t.after(()=>env.cleanup());
   env.storage.setItem('nsc006:host:token','token-synthetic');env.storage.setItem('nsc006:host:sid','sid-summary');
@@ -1177,10 +1177,13 @@ test('React facilitator and projector show only frozen disclosure-gated class di
   assert.deepEqual([...env.container.querySelectorAll('.debrief-row strong')].map(x=>x.textContent),['3명','5명','4명']);
   assert.equal(env.container.querySelector('[data-command="closePractice"]'),null);
   assert.equal(env.container.querySelector('[data-metric="submitted"]'),null);
+  assert.ok(env.container.querySelector('.aggregate-export'),'only closed host sees aggregate export');
+  assert.ok(env.container.querySelector('[data-aggregate-action="download"]')?.disabled,'download requires explicit confirmation');
   await clickEl(env.container.querySelector('[data-role="projector"]'));
   await waitFor(()=>env.container.querySelectorAll('.debrief-bars li').length===3);
   assert.deepEqual([...env.container.querySelectorAll('.debrief-row strong')].map(x=>x.textContent),['3명','5명','4명']);
   assert.equal(env.container.querySelector('[data-command="closePractice"]'),null);
+  assert.equal(env.container.querySelector('.aggregate-export'),null,'projector must never show aggregate download');
 });
 
 test('content workbench host panel only: actual localhost login, list, session isolation, no implicit upload',async t=>{
@@ -1247,4 +1250,17 @@ test('revision controls require localhost development capability and host login;
  await waitFor(()=>Boolean(env.container.querySelector('.candidate-revision')));
  assert.match(env.container.querySelector('.candidate-revision').textContent,/미서명/);assert.equal(requests.some(x=>x.includes('content-admin/revise')),false);
  await act(async()=>{env.container.querySelector('#create').dispatchEvent(new env.win.Event('submit',{bubbles:true,cancelable:true}));});await waitFor(()=>!env.container.querySelector('.candidate-revision'));
+});
+
+test('team bingo independent instructor idle exercise hides during session, no aggregate export before finished',async t=>{
+ const {server}=createServer({previewDemoMode:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
+ const base='http://127.0.0.1:'+server.address().port,requests=[],env=setupDomEnvironment(base+'/host');t.after(()=>env.cleanup());
+ await env.mount(React.createElement(App,{initialRole:'host',pollIntervalMs:0,transport:makeServerTransport(base,{onRequest:path=>requests.push(path)}),storage:env.storage}));
+ await waitFor(()=>Boolean(env.container.querySelector('.team-bingo')));
+ assert.equal(env.container.querySelector('.aggregate-export'),null);
+ assert.equal(requests.some(x=>x.includes('content-admin')),false);
+ await clickEl(env.container.querySelector('[data-role="player"]'));assert.equal(env.container.querySelector('.team-bingo'),null);
+ await clickEl(env.container.querySelector('[data-role="host"]'));await waitFor(()=>Boolean(env.container.querySelector('.team-bingo')));
+ await clickEl(env.container.querySelector('[data-action="preview-start"]'));await waitFor(()=>env.container.querySelector('[data-metric="participants"]')?.textContent==='6');
+ assert.equal(env.container.querySelector('.team-bingo'),null);assert.equal(env.container.querySelector('.aggregate-export'),null);
 });

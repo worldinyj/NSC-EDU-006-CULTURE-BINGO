@@ -1,6 +1,6 @@
 {
   "name": "culture-bingo-studio-import",
-  "version": "0.4.7-dev",
+  "version": "0.4.8-dev",
   "private": true,
   "type": "module",
   "engines": {
