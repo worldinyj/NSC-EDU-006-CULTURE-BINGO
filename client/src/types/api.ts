@@ -204,7 +204,7 @@ export const BINGO_LINES: readonly (readonly [number, number, number])[] = [
   [2, 4, 6],
 ];
 
-export const APP_UI_VERSION = 'v0.5.0-dev';
+export const APP_UI_VERSION = 'v0.5.1-dev';
 
 export function formatCountdown(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
