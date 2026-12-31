@@ -1,6 +1,6 @@
 {
   "name": "culture-bingo-studio-import",
-  "version": "0.4.9-dev",
+  "version": "0.5.0-dev",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,8 +9,8 @@
   "scripts": {
     "start": "npm run build:client && node server.mjs",
     "dev": "npm run build:client && node preview-dev.mjs",
-    "build": "node --check opis-provenance.mjs && node --check opis-draft-intake.mjs && node --check opis-analysis-envelope.mjs && node --check opis-pipeline-audit.mjs && node --check content-candidate-revision.mjs && node --check content-workbench.mjs && node --check staging-evidence-bridge.mjs && node --check approval-workflow.mjs && node --check staging-adapter.mjs && node --check pilot-rehearsal.mjs && node --check content-review.mjs && node --check content-review-packet.mjs && node --check staging-preflight.mjs && node --check pilot-evidence.mjs && node --check retention-preview.mjs && node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && npm run build:client",
-    "lint": "node --check opis-provenance.mjs && node --check opis-draft-intake.mjs && node --check opis-analysis-envelope.mjs && node --check opis-pipeline-audit.mjs && node --check content-candidate-revision.mjs && node --check content-workbench.mjs && node --check staging-evidence-bridge.mjs && node --check approval-workflow.mjs && node --check staging-adapter.mjs && node --check pilot-rehearsal.mjs && node --check content-review.mjs && node --check content-review-packet.mjs && node --check staging-preflight.mjs && node --check pilot-evidence.mjs && node --check retention-preview.mjs && node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && tsc -p client/tsconfig.json",
+    "build": "node --check opis-source-revision-diff.mjs && node --check content-version-history.mjs && node --check content-review-queue.mjs && node --check opis-provenance.mjs && node --check opis-draft-intake.mjs && node --check opis-analysis-envelope.mjs && node --check opis-pipeline-audit.mjs && node --check content-candidate-revision.mjs && node --check content-workbench.mjs && node --check staging-evidence-bridge.mjs && node --check approval-workflow.mjs && node --check staging-adapter.mjs && node --check pilot-rehearsal.mjs && node --check content-review.mjs && node --check content-review-packet.mjs && node --check staging-preflight.mjs && node --check pilot-evidence.mjs && node --check retention-preview.mjs && node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && npm run build:client",
+    "lint": "node --check opis-source-revision-diff.mjs && node --check content-version-history.mjs && node --check content-review-queue.mjs && node --check opis-provenance.mjs && node --check opis-draft-intake.mjs && node --check opis-analysis-envelope.mjs && node --check opis-pipeline-audit.mjs && node --check content-candidate-revision.mjs && node --check content-workbench.mjs && node --check staging-evidence-bridge.mjs && node --check approval-workflow.mjs && node --check staging-adapter.mjs && node --check pilot-rehearsal.mjs && node --check content-review.mjs && node --check content-review-packet.mjs && node --check staging-preflight.mjs && node --check pilot-evidence.mjs && node --check retention-preview.mjs && node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check firebase-emulator-guard.mjs && node --check firebase-auth-adapter.mjs && node --check firestore-repository.mjs && node --check app.js && node --check preview-dev.mjs && tsc -p client/tsconfig.json",
     "test": "node --test *.test.mjs",
     "content:validate": "node content-review.mjs validate",
     "content:review-packet": "node content-review-packet.mjs",
@@ -28,7 +28,8 @@
     "staging:evidence-bridge": "node staging-evidence-bridge.mjs",
     "opis:analysis-check": "node opis-analysis-envelope.mjs opis-analysis-envelope.template.json",
     "opis:draft-intake": "node opis-draft-intake.mjs",
-    "opis:pipeline-check": "node opis-pipeline-audit.mjs"
+    "opis:pipeline-check": "node opis-pipeline-audit.mjs",
+    "content:review-queue": "node content-review-queue.mjs"
   },
   "dependencies": {
     "esbuild": "0.28.2",

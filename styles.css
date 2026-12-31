@@ -1430,3 +1430,27 @@ label {
 .team-bingo-actions { display:flex; flex-wrap:wrap; gap:.6rem; }
 .team-bingo-actions button { flex:1 1 160px; }
 @media(prefers-reduced-motion:reduce) { .team-bingo-progress-track span { transition:none; } }
+
+/* Developer review queue: compact, readable provenance summaries; never raw content. */
+.review-queue { margin-top:1.3rem; padding:clamp(1rem,3vw,1.6rem); background:var(--white); border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow); }
+.review-queue-heading { border-bottom:1px solid var(--border); margin-bottom:.8rem; }
+.review-queue-heading h2 { margin:.2rem 0 .8rem; font-size:clamp(1.2rem,3vw,1.6rem); }
+.review-queue-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin:.8rem 0; }
+.review-queue-input,.review-queue-demo,.review-queue-results { background:var(--surface-subtle); border-radius:14px; padding:.9rem; min-width:0; }
+.review-queue-input input[type=file] { display:block; width:100%; max-width:100%; padding:.5rem 0; }
+.review-queue-input input[type=file]:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+.review-queue-consent { display:flex; align-items:center; gap:.65rem; padding:.6rem 0; min-height:44px; }
+.review-queue-consent input { width:22px; height:22px; flex:0 0 22px; }
+.review-queue-status { padding:.75rem; border-left:4px solid var(--focus); background:var(--receipt-bg); border-radius:8px; }
+.review-queue-error { color:var(--warning); background:var(--warning-bg); border-color:var(--warning-border); }
+.review-queue-records { list-style:none; display:grid; gap:.7rem; padding:0; }
+.review-queue-record { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:.8rem; min-width:0; }
+.review-queue-record h4 { margin:.25rem 0; }
+.review-queue-record p { margin:.3rem 0; }
+.review-queue-hash { font-size:.82rem; color:var(--sub); overflow-wrap:anywhere; }
+.review-queue-hash code { white-space:normal; }
+.review-queue-delta { font-size:.9rem; }
+.review-queue-blockers { margin-top:.7rem; background:var(--warning-bg); border:1px solid var(--warning-border); border-radius:10px; padding:.6rem; }
+.review-queue-blockers h5 { margin:.15rem 0; }
+.review-queue-blockers ul { padding-left:1.3rem; margin:.3rem 0; }
+@media(max-width:520px){ .review-queue-actions button { flex:1 1 100%; } }

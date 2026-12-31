@@ -258,7 +258,7 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
 
   // Version & preview entry rendered
   await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
-  assert.match(env.container.textContent, /v0\.4\.9-dev/);
+  assert.match(env.container.textContent, /v0\.5\.0-dev/);
   assert.match(env.container.textContent, /비운영 개발용/);
 
   // 1. Start isolated 6-participant preview session
@@ -1263,4 +1263,32 @@ test('team bingo independent instructor idle exercise hides during session, no a
  await clickEl(env.container.querySelector('[data-role="host"]'));await waitFor(()=>Boolean(env.container.querySelector('.team-bingo')));
  await clickEl(env.container.querySelector('[data-action="preview-start"]'));await waitFor(()=>env.container.querySelector('[data-metric="participants"]')?.textContent==='6');
  assert.equal(env.container.querySelector('.team-bingo'),null);assert.equal(env.container.querySelector('.aggregate-export'),null);
+});
+
+test('content review queue only on idle authenticated local host, explicit load, state clears when leaving',async t=>{
+ const {createContentWorkbench}=await import('./content-workbench.mjs'),{buildReviewQueue}=await import('./content-review-queue.mjs');
+ const bundle=JSON.parse(fs.readFileSync(new URL('./content-bundle.json',import.meta.url),'utf8'));
+ const contentReviewQueue={catalog:()=>buildReviewQueue({bundle,evidence:[],events:[],trust:[]}),validateCandidate:buildReviewQueue};
+ const {server}=createServer({hostKey:'synthetic-queue-ui-only',contentWorkbench:createContentWorkbench({bundle}),contentReviewQueue});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
+ const base='http://127.0.0.1:'+server.address().port,requests=[],env=setupDomEnvironment(base+'/host');t.after(()=>env.cleanup());
+ await env.mount(React.createElement(App,{initialRole:'host',pollIntervalMs:0,transport:makeServerTransport(base,{onRequest:path=>requests.push(path)}),storage:env.storage}));
+ await waitFor(()=>Boolean(env.container.querySelector('#login')));assert.equal(env.container.querySelector('.review-queue'),null);
+ await setInputValue(env.win,env.container.querySelector('input[name="key"]'),'synthetic-queue-ui-only');await act(async()=>{env.container.querySelector('#login').dispatchEvent(new env.win.Event('submit',{bubbles:true,cancelable:true}));});
+ await waitFor(()=>Boolean(env.container.querySelector('.review-queue')));assert.equal(requests.filter(x=>x.includes('review-queue')).length,0);
+ const load=env.container.querySelector('.review-queue [data-review-queue-action="load"]')||[...env.container.querySelectorAll('.review-queue button')].find(x=>/불러오기|목록 조회/.test(x.textContent));
+ await clickEl(load);await waitFor(()=>requests.some(x=>x.includes('/content-admin/review-queue')));
+ await waitFor(()=>/BINGO-DEMO-001/.test(env.container.querySelector('.review-queue').textContent));
+ await clickEl(env.container.querySelector('[data-role="player"]'));assert.equal(env.container.querySelector('.review-queue'),null);
+ await clickEl(env.container.querySelector('[data-role="host"]'));await waitFor(()=>Boolean(env.container.querySelector('.review-queue')));
+ assert.doesNotMatch(env.container.querySelector('.review-queue').textContent,/BINGO-DEMO-001/);
+ await act(async()=>{env.container.querySelector('#create').dispatchEvent(new env.win.Event('submit',{bubbles:true,cancelable:true}));});await waitFor(()=>!env.container.querySelector('.review-queue'));
+});
+test('AI Studio preview instructor queue is example-only, never reads or uploads candidate file',async t=>{
+ const {server}=createServer({previewDemoMode:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
+ const base='http://127.0.0.1:'+server.address().port,requests=[],env=setupDomEnvironment(base+'/host');t.after(()=>env.cleanup());
+ await env.mount(React.createElement(App,{initialRole:'host',pollIntervalMs:0,transport:makeServerTransport(base,{onRequest:path=>requests.push(path)}),storage:env.storage}));
+ await waitFor(()=>Boolean(env.container.querySelector('.review-queue')));
+ assert.equal(env.container.querySelector('.review-queue input[type="file"]'),null);
+ assert.equal(requests.some(x=>x.includes('/content-admin/review-queue')),false);
 });
