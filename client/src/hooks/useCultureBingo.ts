@@ -37,6 +37,7 @@ export interface CultureBingoController {
   authMode: AuthMode;
   authSignedIn: boolean;
   previewAvailable: boolean;
+  contentWorkbenchAvailable: boolean;
   previewMode: boolean;
   state: PublicGameState | null;
   packList: PackSummary[];
@@ -118,6 +119,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const [authMode, setAuthMode] = useState<AuthMode>('pending');
   const [authTick, setAuthTick] = useState<number>(0);
   const [previewAvailable, setPreviewAvailable] = useState<boolean>(false);
+  const [contentWorkbenchAvailable,setContentWorkbenchAvailable] = useState<boolean>(false);
   const [previewMode, setPreviewMode] = useState<boolean>(false);
   const [previewPacks, setPreviewPacks] = useState<PackSummary[]>([]);
   const [state, setState] = useState<PublicGameState | null>(null);
@@ -372,6 +374,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
         if (controller.signal.aborted || !mountedRef.current) return;
         setAuthMode(resolvedMode);
         setPreviewAvailable(Boolean(rt.previewDemoAvailable));
+        setContentWorkbenchAvailable(resolvedMode==='local' && rt.contentWorkbenchAvailable===true);
         bumpAuthTick();
         // Hydrate active role once runtime auth is ready
         const authRole = mapUiRoleToAuthRole(roleRef.current);
@@ -862,6 +865,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
     authMode,
     authSignedIn,
     previewAvailable,
+    contentWorkbenchAvailable,
     previewMode,
     state,
     packList,
