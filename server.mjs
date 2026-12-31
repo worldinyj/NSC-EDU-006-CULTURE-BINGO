@@ -16,28 +16,80 @@ const err=(code,msg,status=400)=>{throw new GameError(code,msg,status);};
 async function body(req){if(!String(req.headers['content-type']??'').startsWith('application/json'))err('INVALID_REQUEST','JSON 요청 필요',415);let n=0,parts=[];for await(const part of req){n+=part.length;if(n>8192)err('TOO_LARGE','요청이 너무 큽니다.',413);parts.push(part);}try{const out=JSON.parse(Buffer.concat(parts));if(!out||Array.isArray(out)||typeof out!=='object')throw Error();return out;}catch{err('INVALID_JSON','JSON 형식 오류');}}
 const qr=promisify(execFile);
 const staticFiles=new Map([['/','index.html'],['/join','index.html'],['/host','index.html'],['/projector','index.html'],['/app.js','app.js'],['/styles.css','styles.css']]);
-export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',clock=Date.now,packs=loadPacks(),maxPlayers=100,dataFile=null}={}){
+function buildCsp(frameAncestors){
+ const fa=typeof frameAncestors==='string'&&/^frame-ancestors [A-Za-z0-9' .:\/\-*]+;?$/.test(frameAncestors.trim())?frameAncestors.trim().replace(/;$/,''):"frame-ancestors 'none'";
+ return "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; "+fa;
+}
+export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',clock=Date.now,packs=loadPacks(),maxPlayers=100,dataFile=null,previewDemoMode=false,frameAncestors=process.env.CSP_HEADER_VALUE}={}){
  const base=new URL(baseUrl);if(!['http:','https:'].includes(base.protocol)||base.username||base.password||base.pathname!=='/'||base.search||base.hash)throw Error('PUBLIC_BASE_URL must be a base http(s) URL');
+ const csp=buildCsp(frameAncestors);
  const game=new MemoryGame(packs,{clock,maxPlayers}),auth=new Map(),limits=new Map(),qrCache=new Map();
+ const previewGame=previewDemoMode?new MemoryGame(packs,{clock,maxPlayers:20,ttlMs:2*60*60*1000,maxSessions:10}):null;
+ const previewAuth=previewDemoMode?new Map():null;
  const store=dataFile?new SnapshotStore(dataFile):null;let storageFailed=false;
  try{const saved=store?.read();if(saved){game.sessions=saved.sessions;game.codes=saved.codes;for(const [hash,a] of saved.auth)auth.set(hash,a);}}catch(e){store?.close();throw e;}
  const hashToken=t=>createHash('sha256').update(t).digest('hex');
  function persist(){if(!store)return;try{store.save({sessions:game.sessions,codes:game.codes,auth});}catch(e){storageFailed=true;console.error('Local snapshot write failed; server locked until restart.',e.code||'storage');err('STORAGE_UNAVAILABLE','저장에 실패했습니다. 서버를 재시작하기 전에는 진행할 수 없습니다.',503);}}
  const reply=(res,status,obj)=>{persist();send(res,status,obj);};
  const issue=role=>{if(auth.size>=3000)err('AUTH_CAPACITY','인증 세션 한도',429);const t=token();auth.set(hashToken(t),{role,actor:role==='host'?'local-instructor':randomUUID(),exp:clock()+4*60*60*1000});return t;};
- function clean(){const previous=auth.size+game.sessions.size;for(const [t,a] of auth)if(a.exp<=clock())auth.delete(t);for(const [k,a] of limits)if(a.until<=clock())limits.delete(k);game.cleanup();for(const k of qrCache.keys())if(!game.sessions.has(k))qrCache.delete(k);if(previous!==auth.size+game.sessions.size)persist();}
+ const issuePreview=()=>{if(previewAuth.size>=200)err('AUTH_CAPACITY','미리보기 세션 한도',429);const t=token();previewAuth.set(hashToken(t),{role:'preview_demo',owner:'preview-host-'+randomUUID(),guest:'preview-guest-'+randomUUID(),bots:Array.from({length:5},()=>'preview-bot-'+randomUUID()),exp:clock()+2*60*60*1000});return t;};
+ function clean(){const previous=auth.size+game.sessions.size;for(const [t,a] of auth)if(a.exp<=clock())auth.delete(t);for(const [k,a] of limits)if(a.until<=clock())limits.delete(k);game.cleanup();for(const k of qrCache.keys())if(!game.sessions.has(k))qrCache.delete(k);if(previewAuth){for(const [t,a] of previewAuth)if(a.exp<=clock())previewAuth.delete(t);previewGame.cleanup();}if(previous!==auth.size+game.sessions.size)persist();}
  function limit(key,n,windowMs=60000){let x=limits.get(key);const now=clock();if(!x||now>=x.until)x={n:0,until:now+windowMs};if(++x.n>n)err('RATE_LIMITED','잠시 후 다시 시도해 주세요.',429);limits.set(key,x);}
  const getAuth=req=>{const raw=String(req.headers.authorization??'').replace(/^Bearer /,'');if(raw.length>128||!raw)err('UNAUTHENTICATED','인증이 만료되었습니다.',401);const hash=hashToken(raw),a=auth.get(hash);if(!a||a.exp<=clock())err('UNAUTHENTICATED','인증이 만료되었습니다.',401);return {tokenHash:hash,t:a.actor,role:a.role};};
+ const getPreviewAuth=req=>{const raw=String(req.headers.authorization??'').replace(/^Bearer /,'');if(raw.length>128||!raw)err('UNAUTHENTICATED','미리보기 세션이 만료되었습니다.',401);const hash=hashToken(raw),a=previewAuth.get(hash);if(!a||a.exp<=clock())err('UNAUTHENTICATED','미리보기 세션이 만료되었습니다.',401);return {tokenHash:hash,...a};};
+ const packMeta=()=>packs.map(p=>({id:p.packId,title:p.title,version:p.version,roundCount:p.rounds.length,audience:p.audience,draft:true}));
+ const previewPublicState=(s,actor)=>({...previewGame.publicState(s,actor),code:'DEMO00',previewOnly:true,realParticipantsAllowed:false});
+ function createPreviewSession(pa,input={}){
+  for(const old of [...previewGame.sessions.values()])if(old.owner===pa.owner){previewGame.sessions.delete(old.sid);previewGame.codes.delete(old.code);}
+  const s=previewGame.create(pa.owner,{packId:input.packId||packs[0].packId,roundCount:input.roundCount??8,durationSec:input.durationSec??30,manualClose:Boolean(input.manualClose)});
+  previewGame.join(s.code,pa.guest);s.players.get(pa.guest).name='미리보기 체험자';
+  pa.bots.forEach((bot,i)=>{previewGame.join(s.code,bot);s.players.get(bot).name='모의 참여자 0'+(i+1);});
+  return s;
+ }
+ function simulatePreviewBots(s,rid,pa){
+  previewGame.expireRound(s);const r=previewGame.current(s);
+  if(s.phase!=='ROUND_OPEN'||!r||r.rid!==rid)err('ROUND_CLOSED','응답 시간이 종료되었습니다.');
+  const spec=s.pack.rounds[r.index];let simulated=0;
+  pa.bots.forEach((bot,i)=>{
+   if(r.submissions.has(bot))return;
+   const p=s.players.get(bot);if(!p)return;
+   const key='preview-bot-'+rid+'-'+i;
+   if(i===4){previewGame.submit(s,rid,bot,{type:'pass',tileId:null,idempotencyKey:key});simulated++;return;}
+   const acceptedUnmarked=spec.acceptedTileIds.find(tid=>p.board.includes(tid)&&!p.marked.has(tid));
+   const otherUnmarked=p.board.find(tid=>!p.marked.has(tid)&&!spec.acceptedTileIds.includes(tid));
+   const anyUnmarked=p.board.find(tid=>!p.marked.has(tid));
+   const tileId=i<3?(acceptedUnmarked||anyUnmarked):(otherUnmarked||anyUnmarked);
+   if(tileId){previewGame.submit(s,rid,bot,{type:'select',tileId,idempotencyKey:key});simulated++;}
+   else{previewGame.submit(s,rid,bot,{type:'pass',tileId:null,idempotencyKey:key});simulated++;}
+  });
+  return {simulated,submittedCount:r.submissions.size};
+ }
  const server=http.createServer(async(req,res)=>{try{
-  if(storageFailed)err('STORAGE_UNAVAILABLE','서버 저장장치 오류. 재시작 필요.',503);clean();const path=new URL(req.url,'http://local').pathname,method=req.method,ip=req.socket.remoteAddress??'local';
-  if(method==='GET'&&staticFiles.has(path)){let f=staticFiles.get(path),ext=f.split('.').at(-1);res.writeHead(200,{'Content-Type':({html:'text/html',js:'text/javascript',css:'text/css'})[ext]+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});res.end(readFileSync(resolve(root,f)));return;}
-  if(method!=='GET'&&req.headers.origin){const origin=new URL(req.headers.origin);if(origin.origin!==base.origin&&origin.host!==req.headers.host)err('ORIGIN','다른 출처 요청 차단',403);}
+  if(storageFailed)err('STORAGE_UNAVAILABLE','서버 저장장치 오류. 재시작 필요.',503);clean();const reqUrl=new URL(req.url,'http://local'),path=reqUrl.pathname,method=req.method,ip=req.socket.remoteAddress??'local';
+  if(method==='GET'&&staticFiles.has(path)){let f=staticFiles.get(path),ext=f.split('.').at(-1);res.writeHead(200,{'Content-Type':({html:'text/html',js:'text/javascript',css:'text/css'})[ext]+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':csp});res.end(readFileSync(resolve(root,f)));return;}
+  if(method!=='GET'&&req.headers.origin){let origin;try{origin=new URL(req.headers.origin);}catch{err('ORIGIN','다른 출처 요청 차단',403);}if(origin.origin!==base.origin&&origin.host!==req.headers.host)err('ORIGIN','다른 출처 요청 차단',403);}
+  if(path==='/api/v1/runtime'&&method==='GET'){send(res,200,{previewDemoAvailable:Boolean(previewDemoMode)});return;}
+  if(path.startsWith('/api/v1/preview/')){
+   if(!previewDemoMode)err('NOT_FOUND','페이지 없음',404);
+   if(path==='/api/v1/preview/start'&&method==='POST'){limit('preview-start:'+ip,40);const b=await body(req);const t=issuePreview();const pa=previewAuth.get(hashToken(t));const s=createPreviewSession(pa,b);send(res,201,{token:t,previewOnly:true,realParticipantsAllowed:false,packs:packMeta(),hostState:previewPublicState(s,pa.owner),playerState:previewPublicState(s,pa.guest)});return;}
+   const pa=getPreviewAuth(req);limit('preview-api:'+pa.tokenHash,180,60000);
+   if(path==='/api/v1/preview/logout'&&method==='POST'){await body(req);for(const old of [...previewGame.sessions.values()])if(old.owner===pa.owner){previewGame.sessions.delete(old.sid);previewGame.codes.delete(old.code);}previewAuth.delete(pa.tokenHash);send(res,200,{status:'logged_out'});return;}
+   if(path==='/api/v1/preview/sessions'&&method==='POST'){const b=await body(req);const s=createPreviewSession(pa,b);send(res,201,{previewOnly:true,realParticipantsAllowed:false,hostState:previewPublicState(s,pa.owner),playerState:previewPublicState(s,pa.guest)});return;}
+   const pm=path.match(/^\/api\/v1\/preview\/sessions\/([a-f0-9-]{36})\/(state|command|practice|rounds\/([a-f0-9-]{36})\/(submit|simulate-bots))$/);if(!pm)err('NOT_FOUND','경로 없음',404);
+   const ps=previewGame.get(pm[1]);previewGame.owner(ps,pa.owner);const pr=pm[2];
+   if(pr==='state'&&method==='GET'){const view=reqUrl.searchParams.get('view')==='player'?pa.guest:pa.owner;send(res,200,previewPublicState(ps,view));return;}
+   if(pr==='command'&&method==='POST'){const b=await body(req);previewGame.expireRound(ps);previewGame.command(ps,pa.owner,b);send(res,200,{hostState:previewPublicState(ps,pa.owner),playerState:previewPublicState(ps,pa.guest)});return;}
+   if(pr==='practice'&&method==='PUT'){const b=await body(req);send(res,200,{tileId:previewGame.practice(ps,pa.guest,b.tileId)});return;}
+   if(pm[4]==='submit'&&method==='POST'){const b=await body(req);previewGame.expireRound(ps);const x=previewGame.submit(ps,pm[3],pa.guest,b);send(res,200,{status:'accepted',roundId:pm[3],tileId:x.tileId,type:x.type,receivedAt:x.receivedAt});return;}
+   if(pm[4]==='simulate-bots'&&method==='POST'){await body(req);send(res,200,simulatePreviewBots(ps,pm[3],pa));return;}
+   err('NOT_FOUND','경로 없음',404);
+  }
   if(path==='/api/v1/auth/host'&&method==='POST'){limit('host:'+ip,12);const b=await body(req);if(typeof b.key!=='string'||!equal(b.key,hostKey))err('UNAUTHENTICATED','강사 키를 확인해 주세요.',401);reply(res,200,{token:issue('host'),role:'host'});return;}
   if(path==='/api/v1/auth/guest'&&method==='POST'){limit('guest:'+ip,250);await body(req);reply(res,200,{token:issue('guest'),role:'guest'});return;}
   if(!path.startsWith('/api/v1/'))err('NOT_FOUND','페이지 없음',404);
   const a=getAuth(req);limit('api:'+a.tokenHash,180,60000);
   if(path==='/api/v1/auth/logout'&&method==='POST'){await body(req);auth.delete(a.tokenHash);reply(res,200,{status:'logged_out'});return;}
-  if(path==='/api/v1/packs'&&method==='GET'){if(a.role!=='host')err('FORBIDDEN','강사 권한 필요',403);send(res,200,packs.map(p=>({id:p.packId,title:p.title,version:p.version,roundCount:p.rounds.length,audience:p.audience,draft:true})));return;}
+  if(path==='/api/v1/packs'&&method==='GET'){if(a.role!=='host')err('FORBIDDEN','강사 권한 필요',403);send(res,200,packMeta());return;}
   if(path==='/api/v1/sessions'&&method==='GET'){if(a.role!=='host')err('FORBIDDEN','강사 권한 필요',403);const list=[...game.sessions.values()].filter(s=>s.owner===a.t&&s.phase!=='CANCELLED').map(s=>({sid:s.sid,code:s.code,title:s.pack.title,phase:s.phase,participants:s.players.size,createdAt:s.createdAt})).sort((a,b)=>b.createdAt-a.createdAt);send(res,200,list);return;}
   if(path==='/api/v1/sessions'&&method==='POST'){if(a.role!=='host')err('FORBIDDEN','강사 권한 필요',403);const s=game.create(a.t,await body(req));reply(res,201,{...game.publicState(s,a.t),joinUrl:new URL('/join?code='+s.code,base).href});return;}
   if(path==='/api/v1/sessions/join'&&method==='POST'){if(a.role!=='guest')err('FORBIDDEN','교육생 인증 필요',403);limit('join:'+ip,250);const b=await body(req);if(!/^\d{6}$/.test(b.code??''))err('INVALID_CODE','6자리 코드를 입력해 주세요.');const s=game.join(b.code,a.t);reply(res,200,game.publicState(s,a.t));return;}
@@ -58,7 +110,13 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
  const host=process.env.HOST||'127.0.0.1';if(!['127.0.0.1','localhost','::1'].includes(host)&&process.env.LOCAL_DEMO_ALLOW_LAN!=='1'){console.error('LAN 사용은 LOCAL_DEMO_ALLOW_LAN=1 명시 필요.');process.exit(1);}
  const port=Number(process.env.PORT||3000);if(!Number.isInteger(port)||port<1||port>65535)throw Error('PORT');
  if(!['127.0.0.1','localhost','::1'].includes(host)&&!process.env.PUBLIC_BASE_URL)throw Error('LAN requires PUBLIC_BASE_URL');
- const {server,hostKey}=createServer({hostKey:process.env.HOST_KEY||token(),baseUrl:process.env.PUBLIC_BASE_URL||('http://127.0.0.1:'+port),dataFile:process.env.DATA_FILE||resolve(root,'data/local.state.json')});
+ const previewDemoMode=process.env.PREVIEW_DEMO_MODE==='1';
+ const hasExplicitHostKey=Boolean(process.env.HOST_KEY);
+ const {server,hostKey}=createServer({hostKey:process.env.HOST_KEY||token(),baseUrl:process.env.PUBLIC_BASE_URL||('http://127.0.0.1:'+port),dataFile:process.env.DATA_FILE||resolve(root,'data/local.state.json'),previewDemoMode});
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close(()=>process.exit(0)));
- server.listen(port,host,()=>console.log('LOCAL DEMO '+host+':'+port+'\n강사 키 (로컬 시연 전용): '+hostKey));
+ server.listen(port,host,()=>{
+  if(previewDemoMode)console.log('LOCAL DEMO '+host+':'+port+' (PREVIEW_DEMO_MODE=1 · 모의 데이터 미리보기 전용 활성 · 실제 강사 로그인은 HOST_KEY 환경변수 사용)');
+  else if(hasExplicitHostKey)console.log('LOCAL DEMO '+host+':'+port+'\n강사 키: HOST_KEY 환경변수 사용');
+  else console.log('LOCAL DEMO '+host+':'+port+'\n강사 키 (로컬 시연 전용): '+hostKey);
+ });
 }
