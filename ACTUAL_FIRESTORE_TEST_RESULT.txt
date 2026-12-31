@@ -1,0 +1,19 @@
+Firestore 1.19.8 local emulator ready (demo-nsc-edu-006-iap)
+ACTUAL_FIRESTORE_GAME: 8 players, 5 rounds, 40 receipts, 5 exact retries, 10 non-exposure checks, independent child process read/write/restart, grant race, terminal wipe
+✔ actual emulator: separate server processes, one-use grants, 5 rounds, concurrent receipts, revoke, terminal wipe (5789.5118ms)
+ACTUAL_FIRESTORE_EXPIRY: 20-minute simulated expiry, read denied, scoped wipe, persistent tombstone
+✔ actual emulator: expiry denies signed requests and trusted scoped purge retains closed tombstone (117.017221ms)
+ACTUAL_FIRESTORE_REVOKE_RACE: one atomic ordering, post-revoke read/submit/practice denied, terminal wipe
+✔ actual emulator: concurrent revoke vs submit linearizes, no post-revocation operation succeeds (182.202193ms)
+✔ actual local guard rejects credentials, live or mismatched host, and missing state (140.292878ms)
+✔ actual emulator rejects uncredentialed Web SDK get/set/delete while scoped Admin store works (509.241545ms)
+✔ actual isolated namespaces, CAS conflict and terminal non-reopening (122.053191ms)
+✔ actual tampered checksum and copied wrong-run envelope fail closed after re-open and CAS (103.250001ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7507.813083

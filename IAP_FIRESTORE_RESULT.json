@@ -1,0 +1,8 @@
+{
+ "app":"NSC-EDU-006","mode":"synthetic_local_firestore_emulator_only","releaseBase":"0.5.3-dev",
+ "emulator":{"version":"1.19.8","host":"127.0.0.1:18080","project":"demo-nsc-edu-006-iap","jarSha256":"9d43599ed6151199e8d604dc87fac51218e49e5f3a48519b1ae560bbe5e3382d","actualSdkConnectionVerified":true,"ownedProcessStoppedAfterTests":true},
+ "store":"single_document_atomic_compare_and_set_updateTime_precondition",
+ "validation":{"previousSynthetic":19,"storeMock":4,"persistentGameUnit":3,"actualFirestoreGameplayAndRetention":3,"actualFirestoreIndependentSecurity":4,"totalPassed":33,"totalFailed":0,"existingAppRegressionPassed":247,"existingAppRegressionFailed":0,"existingAppBuild":"pass","existingAppLint":"pass"},
+ "rehearsal":{"players":8,"rounds":5,"receipts":40,"exactRetries":5,"preRevealChecks":10,"separateNodeProcessReadWrite":true,"concurrentConnections":true,"grantRace":true,"revocationRace":true,"webSdkDeniedOperations":3,"simulatedExpiryMinutes":20,"minimalTombstoneWipe":true},
+ "realCloudActions":0,"billingActions":0,"realDataDeletion":0,"actualIapVerified":false,"actualDeviceVerified":false,"actualApprovals":0,"deployAllowed":false,"requirementProgress":{"P0":90.9,"P1":66.7}
+}
