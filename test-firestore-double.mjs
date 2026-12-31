@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 export class InMemoryFirestoreDouble {
   constructor() {
     this.docs = new Map();
+    this.readEvents = [];
     this._txQueue = Promise.resolve();
   }
   _docRef(path) {
@@ -20,6 +21,7 @@ export class InMemoryFirestoreDouble {
       },
       async get() {
         const val = db.docs.get(path);
+        db.readEvents.push({ kind: 'point', path });
         return {
           id: path.split('/').at(-1),
           exists: val !== undefined,
@@ -63,12 +65,29 @@ export class InMemoryFirestoreDouble {
         assert.equal(op, '==');
         return {
           async get() {
-            return listDocs(v => v?.[field] === value);
+            const result = listDocs(v => v?.[field] === value);
+            db.readEvents.push({ kind: 'collection', path: prefix, returned: result.docs.length });
+            return result;
           },
         };
       },
       async get() {
-        return listDocs();
+        const result = listDocs();
+        db.readEvents.push({ kind: 'collection', path: prefix, returned: result.docs.length });
+        return result;
+      },
+      count() {
+        return {
+          async get() {
+            const depth = prefix.split('/').length + 1;
+            let count = 0;
+            for (const key of db.docs.keys()) {
+              if (key.startsWith(prefix + '/') && key.split('/').length === depth) count++;
+            }
+            db.readEvents.push({ kind: 'count', path: prefix, matched: count });
+            return { data: () => ({ count }) };
+          },
+        };
       },
     };
   }

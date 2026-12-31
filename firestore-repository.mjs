@@ -34,6 +34,9 @@ export class FirestoreGameRepository {
     // Serialize only admission transactions for a code on this Node instance.
     // Firestore transactions remain authoritative across processes.
     this.joinQueues = new Map();
+    // Coalesce simultaneous automatic deadline checks per round on this process.
+    // Cross-process synchronization remains solely the Firestore transaction.
+    this.expiryFlights = new Map();
     this.maxQueuedJoins = Math.max(200, maxPlayers * 2);
   }
 
@@ -292,20 +295,33 @@ export class FirestoreGameRepository {
     const r0 = roundSnap0.data();
     if (r0.deadlineAt === null || now < r0.deadlineAt) return;
 
-    await this.db.runTransaction(async tx => {
-      const [sSnap, cSnap, rSnap, subsSnap] = await Promise.all([
+    const flightKey = sid + ':' + s0.currentRoundId;
+    const existing = this.expiryFlights.get(flightKey);
+    if (existing) return existing;
+    const flight = this.db.runTransaction(async tx => {
+      const [sSnap, rSnap] = await Promise.all([
         tx.get(this._sessionRef(sid)),
-        tx.get(this._privateContentRef(sid)),
         tx.get(this._roundRef(sid, s0.currentRoundId)),
-        tx.get(this._submissionsCol(sid, s0.currentRoundId)),
       ]);
       if (!sSnap.exists || !rSnap.exists) return;
       const s = sSnap.data();
       const r = rSnap.data();
       if (s.status !== 'ROUND_OPEN' || s.currentRoundId !== r.rid) return;
       if (r.deadlineAt === null || this.clock() < r.deadlineAt) return;
+      // Recheck state before reading the full tally. Another instance may have
+      // closed or extended the round while this transaction was waiting.
+      const [cSnap, subsSnap] = await Promise.all([
+        tx.get(this._privateContentRef(sid)),
+        tx.get(this._submissionsCol(sid, r.rid)),
+      ]);
       await this._closeRoundInTx(tx, sid, s, rSnap, cSnap.data().pack, subsSnap);
     });
+    this.expiryFlights.set(flightKey, flight);
+    try {
+      await flight;
+    } finally {
+      if (this.expiryFlights.get(flightKey) === flight) this.expiryFlights.delete(flightKey);
+    }
   }
 
   async command(sid, hostUid, input) {
@@ -593,20 +609,32 @@ export class FirestoreGameRepository {
     let receipt = null;
 
     if (s.currentRoundId) {
+      const rid = s.currentRoundId;
+      const frozen = ['ROUND_CLOSED', 'ROUND_REVEALED', 'FINISHED'].includes(s.status);
+      // Server-side exact COUNT while live; after close use the immutable tally.
+      // Full submission documents remain available to close and reveal transactions.
+      // Only the calling learner's own receipt is retrieved on the state path.
       const reads = [
-        this._roundRef(sid, s.currentRoundId).get(),
-        this._submissionsCol(sid, s.currentRoundId).get(),
+        this._roundRef(sid, rid).get(),
+        frozen ? this._aggregateRef(sid, rid).get() : this._submissionsCol(sid, rid).count().get(),
+        p ? this._submissionRef(sid, rid, actorUid).get() : Promise.resolve(null),
       ];
-      if (p) reads.push(this._submissionRef(sid, s.currentRoundId, actorUid).get());
-      const [rSnap, subsSnap, mySubSnap] = await Promise.all(reads);
+      const [rSnap, countOrAggregate, mySubSnap] = await Promise.all(reads);
       if (rSnap.exists) {
         r = rSnap.data();
-        submittedCount = subsSnap.docs.length;
-        if (mySubSnap?.exists) receipt = mySubSnap.data();
-        if (r.revealedAt !== null && r.revealedAt !== undefined && ['ROUND_REVEALED', 'FINISHED'].includes(s.status)) {
-          const aggSnap = await this._aggregateRef(sid, s.currentRoundId).get();
-          if (aggSnap.exists) agg = aggSnap.data();
+        if (frozen) {
+          if (countOrAggregate.exists) {
+            agg = countOrAggregate.data();
+            submittedCount = agg.submitted;
+          } else {
+            // Defensive compatibility with an incomplete legacy snapshot.
+            // Do not fabricate a tally or expose answers without the aggregate.
+            submittedCount = (await this._submissionsCol(sid, rid).count().get()).data().count;
+          }
+        } else {
+          submittedCount = countOrAggregate.data().count;
         }
+        if (mySubSnap?.exists) receipt = mySubSnap.data();
       }
     }
 
