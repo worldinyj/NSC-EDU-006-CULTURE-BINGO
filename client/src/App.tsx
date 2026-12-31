@@ -1,0 +1,146 @@
+import { AppHeader } from './components/AppHeader';
+import { HostScreen } from './components/HostScreen';
+import { PlayerScreen } from './components/PlayerScreen';
+import { PreviewBanner } from './components/PreviewBanner';
+import { ProjectorScreen } from './components/ProjectorScreen';
+import { useCultureBingo, type UseCultureBingoOptions } from './hooks/useCultureBingo';
+import { useQrObjectUrl } from './hooks/useQrObjectUrl';
+import { useServerClock } from './hooks/useServerClock';
+
+export interface AppProps extends UseCultureBingoOptions {}
+
+export function App(props: AppProps = {}) {
+  const controller = useCultureBingo(props);
+
+  const { remainingSec, isLowTime } = useServerClock(
+    controller.state?.phase,
+    controller.state?.round?.deadlineAt,
+    controller.serverOffsetMs,
+  );
+
+  // Strict security boundary: NEVER fetch QR in player view or previewOnly mock mode
+  const shouldLoadQr = Boolean(
+    controller.role !== 'player' &&
+      controller.state?.sid &&
+      controller.state.joinUrl &&
+      !controller.state.previewOnly,
+  );
+
+  const { qrUrl, qrError, qrLoading } = useQrObjectUrl({
+    enabled: shouldLoadQr,
+    sid: controller.state?.sid ?? null,
+    getToken: controller.getHostBearerToken,
+    transport: controller.transport,
+  });
+
+  return (
+    <main className="shell">
+      <AppHeader
+        role={controller.role}
+        authMode={controller.authMode}
+        previewMode={controller.previewMode}
+        onSelectRole={controller.switchRole}
+      />
+
+      {controller.errorMessage && (
+        <div id="connection" className="connection" role="alert" aria-live="assertive">
+          <span>{controller.errorMessage}</span>
+          <button
+            type="button"
+            className="retry-btn"
+            onClick={() => void controller.refreshNow()}
+          >
+            상태 다시 확인
+          </button>
+        </div>
+      )}
+
+      {controller.previewMode && (
+        <PreviewBanner
+          busy={controller.busy}
+          onReset={controller.resetPreview}
+          onExit={() => void controller.exitPreview()}
+        />
+      )}
+
+      <div id="view">
+        {controller.role === 'player' && (
+          <PlayerScreen
+            state={controller.state}
+            previewAvailable={controller.previewAvailable}
+            previewMode={controller.previewMode}
+            initialJoinCode={controller.initialJoinCode}
+            chosenTileId={controller.chosenTileId}
+            pendingSubmission={controller.pendingSubmission}
+            busy={controller.busy}
+            remainingSec={remainingSec}
+            isLowTime={isLowTime}
+            onJoinSession={controller.joinSession}
+            onStartPreview={controller.startPreview}
+            onResetPreview={controller.resetPreview}
+            onLeaveSession={controller.leaveSession}
+            onSwitchRole={controller.switchRole}
+            onSelectTile={controller.selectTile}
+            onSubmitSelection={controller.submitSelection}
+            onSubmitPass={controller.submitPass}
+            onChoosePractice={controller.choosePractice}
+          />
+        )}
+
+        {controller.role === 'host' && (
+          <HostScreen
+            authMode={controller.authMode}
+            authSignedIn={controller.authSignedIn}
+            previewAvailable={controller.previewAvailable}
+            previewMode={controller.previewMode}
+            state={controller.state}
+            packList={controller.packList}
+            sessionList={controller.sessionList}
+            previewPacks={controller.previewPacks}
+            confirmCancel={controller.confirmCancel}
+            busy={controller.busy}
+            remainingSec={remainingSec}
+            isLowTime={isLowTime}
+            qrUrl={qrUrl}
+            qrError={qrError}
+            qrLoading={qrLoading}
+            onStartPreview={controller.startPreview}
+            onResetPreview={controller.resetPreview}
+            onCreatePreviewSession={controller.createPreviewSession}
+            onSimulatePreviewBots={controller.simulatePreviewBots}
+            onHostLoginLocal={controller.hostLoginLocal}
+            onHostLoginEmulator={controller.hostLoginEmulator}
+            onHostLogout={controller.hostLogout}
+            onCreateSession={controller.createSession}
+            onResumeSession={controller.resumeSession}
+            onLeaveSession={controller.leaveSession}
+            onSendCommand={controller.sendHostCommand}
+            onSwitchRole={controller.switchRole}
+          />
+        )}
+
+        {controller.role === 'projector' && (
+          <ProjectorScreen
+            state={controller.state}
+            previewAvailable={controller.previewAvailable}
+            previewMode={controller.previewMode}
+            busy={controller.busy}
+            remainingSec={remainingSec}
+            isLowTime={isLowTime}
+            qrUrl={qrUrl}
+            qrError={qrError}
+            qrLoading={qrLoading}
+            onStartPreview={controller.startPreview}
+            onSwitchRole={controller.switchRole}
+          />
+        )}
+      </div>
+
+      <footer className="footer">
+        실제 업무는 승인된 안전 절차를 따릅니다. 게임 성취는 개인 안전문화 평가가 아닙니다.
+      </footer>
+    </main>
+  );
+}
+
+export default App;
