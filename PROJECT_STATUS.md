@@ -1,8 +1,8 @@
 # CULTURE BINGO | 개발 진행 현황
-2026-12-31 · NSC-EDU-006 · v0.4.4-dev · expert review / staging / classroom pilot readiness
+2026-12-31 · NSC-EDU-006 · v0.4.5-dev · evidence approval / offline adapter / synthetic classroom rehearsal
 
-**필수 P0 계획 진척(개발환경, 최신 동기화 전 평가): 89.8%** (35 완료, 9 부분, 0 미착수 / 44개 동일 가중치). CNT-05·DEP-02·DEP-04 검토 자료/계획/자동 검증기 준비를 부분 착수로 반영. 최신 동기화 통과 후 36 완료, 8 부분, 0 미착수 = 90.9%. 실제 운영 승인·실단말 시험은 아직 미완료.
-상세 Task ID별 현황은 [DEVELOPMENT_PROGRESS_v0.4.4-dev.md](DEVELOPMENT_PROGRESS_v0.4.4-dev.md) 참조.
+**필수 P0 계획 진척: 최신 동기화 검증 후 90.9%** (36 완료, 8 부분, 0 미착수 / 44개 동일 가중치). 최신 소스 동기화 전 평가 89.8%. v0.4.5에서 승인 워크플로·합성 어댑터·3단계 모의 리허설 준비를 개선했으나 실제 운영 조건 미충족으로 P0 승격은 없음.
+상세 Task ID별 현황은 [DEVELOPMENT_PROGRESS_v0.4.5-dev.md](DEVELOPMENT_PROGRESS_v0.4.5-dev.md) 참조.
 
 - React/TypeScript 실행 소스, 공개 GitHub 개발 브랜치, AI Studio 비공개 시연 및 로컬 Firebase Auth/Firestore 구현.
 - 100명·5라운드 연속 리허설: 조회 12,240/12,240, 제출 490/490, 실천 100/100 및 서버 재시작 복구, v0.4.2 최종 서버 p95 365ms.
@@ -12,6 +12,7 @@
 - [실천 카드 마무리](PRACTICE_DEBRIEF_v0.4.2-dev.md): 강사 별도 마감, 가상 클래스 익명 요약, 소수 보호, 선택 잠금, React/레거시 표시. 38/38 회귀 및 100명 실제 Auth/Firestore emulator 동시 마감·재시작 검증 통과.
 - v0.4.3 병렬 3개 작업: [콘텐츠 반입/검토/판본](CONTENT_INTAKE_v0.4.3-dev.md), [보존 점검](RETENTION_POLICY_v0.4.3-dev.md), [접근성 검증](ACCESSIBILITY_AUDIT_v0.4.3-dev.md). 60/60 통합 회귀, build/lint, 실제 격리 Firestore Emulator 콘텐츠 8/8 및 보존 9/9 확인.
 - v0.4.4 병렬 3개 준비: [5팩 전문가 검토서](CONTENT_EXPERT_REVIEW_PACKET_v0.4.4-dev.md), [스테이징 사전점검](STAGING_READINESS_v0.4.4-dev.md), [실단말 파일럿 수용기준](PILOT_ACCEPTANCE_v0.4.4-dev.md). 전체 회귀 82/82 및 실제 로컬 Auth/Firestore 1/1. 현재 실제 콘텐츠 승인 0팩, 스테이징 운영 승인 0/12, 실제 파일럿 0/3, 운영 NO-GO.
+- v0.4.5 병렬 3개 작업: [검토 증빙 워크플로](CONTENT_APPROVAL_WORKFLOW_v0.4.5-dev.md), [오프라인 스테이징 계약](STAGING_ADAPTER_v0.4.5-dev.md), [교실 모의 리허설](CLASSROOM_REHEARSAL_v0.4.5-dev.md). 8/30/100명 합성 루프백 687/687 정상 접수, 늦은 접수 3건 거부, 현장 검증 미실행. 실제 팩 승인 0, 스테이징 0/12, 파일럿 0/3 유지.
 - [운영 준비 체크리스트](OPERATIONS_READINESS_v0.4.1-dev.md)는 이전 버전 기록. 남은 콘텐츠 검토, 실물 단말·교실망, 인증·TTL, 비용/배포 승인과 새 집계 정책의 운영 검토 필요.
 - 실제 콘텐츠 전문가 승인, 운영 스테이징 및 외부 배포·비용, 실천 집계의 운영 정책 및 접근성 상세 기준은 추가 작업.
 
