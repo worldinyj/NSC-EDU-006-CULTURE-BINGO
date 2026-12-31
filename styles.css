@@ -1321,3 +1321,23 @@ label {
     transition: none !important;
   }
 }
+
+/* v0.4.2 classroom debrief: fixed order, no leaderboard or live tally */
+.practice-debrief{display:grid;gap:14px;margin-top:18px;padding:clamp(14px,3vw,25px);border:1px solid #d6e9e1;border-radius:20px;background:#f4faf7;color:#173a30;overflow-wrap:anywhere}
+.practice-debrief h2{font-size:clamp(1.25rem,3vw,1.9rem);line-height:1.35;margin:0}
+.practice-debrief p{margin:0;line-height:1.55}
+.debrief-header,.debrief-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.debrief-header{flex-wrap:wrap}
+.debrief-chip{font-size:.9rem;font-weight:700;border-radius:999px;background:#dcefe3;padding:7px 12px}
+.debrief-controls{display:grid;gap:10px}
+.debrief-controls button{min-height:44px}
+.debrief-bars{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:14px}
+.debrief-row{font-weight:600}.debrief-row strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.debrief-track{height:10px;border-radius:8px;background:#d9e8df;margin-top:8px;overflow:hidden}
+.debrief-track span{display:block;height:100%;border-radius:8px;background:#3a9a71}
+.debrief-notice,.debrief-prompt{padding:14px;border-radius:14px;background:#e6f2ea}
+.debrief-prompt{border-left:4px solid #3a9a71;display:grid;gap:8px}
+.debrief-note{font-size:.9rem}
+.projector-summary .practice-debrief{text-align:left;max-width:850px;margin:24px auto 0;font-size:clamp(1rem,2vw,1.45rem)}
+.projector-summary .practice-debrief h2{color:#173a30;font-size:clamp(1.4rem,3vw,2rem)}
+@media(max-width:400px){.debrief-row{align-items:flex-start}.practice-debrief{padding:12px}.debrief-header{gap:8px}}

@@ -168,10 +168,41 @@ if (process.argv.includes('--worker')) {
     }
     const finished=await req(workers[1],commandPath,'POST',{action:'finish',roundId:state.round.rid,expectedRevision:state.revision});
     assert.equal(finished.status,200);assert.equal(finished.data.phase,'FINISHED');
-    const practices=await Promise.all(roster.map((g,i)=>req(workers[i%2],'/sessions/'+sid+'/practice','PUT',{tileId:boards[i][0].id},g.idToken)));
+    assert.equal(finished.data.practiceCollection,'open');assert.equal(finished.data.practiceSummary,undefined);
+    // Predetermined fictional practice choices so a safe non-unanimous summary
+    // can be verified against exact expected counts, not random boards.
+    const practicePath='/sessions/'+sid+'/practice';
+    const practiceChoices=roster.map((_,i)=>i<40?'B01':i<75?'B02':'B03');
+    const practices=await Promise.all(roster.map((g,i)=>req(workers[i%2],practicePath,'PUT',{tileId:practiceChoices[i]},g.idToken)));
     assert.ok(practices.every(r=>r.status===200));
     const final=await Promise.all(roster.map((g,i)=>req(workers[(i+1)%2],statePath,'GET',undefined,g.idToken)));
-    for(let i=0;i<100;i++){assert.equal(final[i].status,200);assert.equal(final[i].data.phase,'FINISHED');assert.equal(final[i].data.me.practice,boards[i][0].id);}
+    for(let i=0;i<100;i++){assert.equal(final[i].status,200);assert.equal(final[i].data.phase,'FINISHED');assert.equal(final[i].data.me.practice,practiceChoices[i]);assert.equal(final[i].data.practiceSummary,undefined);}
+    const change=await req(workers[0],practicePath,'PUT',{tileId:'B02'},roster[0].idToken);
+    assert.equal(change.status,200);practiceChoices[0]='B02';
+    const openSummary=await req(workers[1],statePath);
+    assert.equal(openSummary.data.practiceCollection,'open');assert.equal(openSummary.data.practiceSummary,undefined);
+    const closeBody={action:'closePractice',roundId:state.round.rid,expectedRevision:finished.data.revision};
+    const notHost=await req(workers[1],commandPath,'POST',closeBody,roster[0].idToken);assert.equal(notHost.status,403);
+    const [closed,atBoundary]=await Promise.all([
+      req(workers[0],commandPath,'POST',closeBody),
+      req(workers[1],practicePath,'PUT',{tileId:'B03'},roster[1].idToken)
+    ]);
+    assert.equal(closed.status,200,JSON.stringify(closed.data));
+    assert.ok(atBoundary.status===200||atBoundary.status===409,JSON.stringify(atBoundary.data));
+    if(atBoundary.status===200)practiceChoices[1]='B03';else assert.equal(atBoundary.data.error.code,'PRACTICE_CLOSED');
+    assert.equal(closed.data.practiceCollection,'closed');
+    const expected=['B01','B02','B03'].map(id=>practiceChoices.filter(x=>x===id).length);
+    assert.deepEqual(closed.data.practiceSummary.rows.map(row=>row.count),expected);
+    const retry=await req(workers[1],commandPath,'POST',closeBody);
+    assert.equal(retry.status,200);assert.equal(retry.data.revision,closed.data.revision);assert.deepEqual(retry.data.practiceSummary,closed.data.practiceSummary);
+    const late=await req(workers[1],practicePath,'PUT',{tileId:'B01'},roster[0].idToken);
+    assert.equal(late.status,409);assert.equal(late.data.error.code,'PRACTICE_CLOSED');
+    const finalGuest=await req(workers[0],statePath,'GET',undefined,roster[0].idToken);
+    assert.equal(finalGuest.data.practiceCollection,'closed');assert.equal(finalGuest.data.practiceSummary,undefined);assert.equal(finalGuest.data.me.practice,'B02');
+    const oldWorker=workers[1],stopped=once(oldWorker.child,'exit');oldWorker.child.kill('SIGTERM');await stopped;workers[1]=await boot();
+    const reopened=await req(workers[1],statePath);
+    assert.deepEqual(reopened.data.practiceSummary,closed.data.practiceSummary);assert.equal(reopened.data.revision,closed.data.revision);
+    console.info('PRACTICE_DEBRIEF_RESULT',JSON.stringify({uniqueChoices:100,rows:expected,boundaryStatus:atBoundary.status,lateStatus:late.status,repeatStable:true,guestPrivate:true,restartStable:true}));
     const sorted=durations.slice().sort((x,y)=>x-y),q=n=>sorted[Math.ceil(sorted.length*n)-1];
     const result={rounds,clients:102,intervalMs,wavesPerRound,plannedPolls:102*rounds*wavesPerRound,totalSuccess,errors,elapsedMs:Math.round(performance.now()-begin),p50Ms:Math.round(q(.5)),p95Ms:Math.round(q(.95)),p99Ms:Math.round(q(.99)),maxMs:Math.round(sorted.at(-1)),over2s:durations.filter(x=>x>2000).length,writes:allWrites,practiceSaves:100,roundMetrics};
     console.info('REHEARSAL_RESULT',JSON.stringify(result));

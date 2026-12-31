@@ -9,6 +9,20 @@ export const token=()=>randomBytes(32).toString('base64url');
 export const keyHash=(v)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const publicTile=t=>({id:t.id,label:t.label});
 function validInt(v,min,max){return Number.isInteger(v)&&v>=min&&v<=max;}
+// One classroom-wide, immutable, disclosure-gated snapshot. Input is one
+// choice per authenticated participant, never a sequence of their actions.
+// No small rows, hidden subtotal, nonresponse count or timestamps are exported.
+export function buildPracticeSummary(pack,choices,rosterCount){
+ const allowed=new Set(pack.tiles.map(t=>t.id)),counts=new Map();
+ for(const tileId of choices){if(allowed.has(tileId))counts.set(tileId,(counts.get(tileId)??0)+1);}
+ const total=[...counts.values()].reduce((a,b)=>a+b,0);
+ const nonresponse=rosterCount-total;
+ if(total<10||counts.size<2||[...counts.values()].some(n=>n<3)||nonresponse<0||(nonresponse>0&&nonresponse<3)){
+  return {kind:'withheld'};
+ }
+ return {kind:'distribution',rows:pack.tiles.filter(t=>counts.has(t.id)).map(t=>({tileId:t.id,label:t.label,count:counts.get(t.id)}))};
+}
+
 export function validatePack(pack,framework,behaviors){
  const check=(x,m)=>{if(!x)throw new Error('Pack invalid: '+m);};
  const pids=new Set(framework.principles.map(p=>p.id));const attrs=new Map(framework.principles.flatMap(p=>p.attributes.map(a=>[a.id,p.id])));const bmap=new Map(behaviors.behaviors.map(b=>[b.id,b]));
@@ -44,7 +58,7 @@ export class MemoryGame{
  r.aggregate={roster:s.players.size,submitted:r.submissions.size,selected,pass,absent:s.players.size-r.submissions.size,recognized,counts};}
  reveal(s){const r=this.current(s),spec=s.pack.rounds[r.index];for(const [actor,x] of r.submissions){if(x.type==='select'&&spec.acceptedTileIds.includes(x.tileId))s.players.get(actor).marked.add(x.tileId);}
  r.revealedAt=this.clock();s.phase='ROUND_REVEALED';s.revision++;}
- command(s,actor,input){this.owner(s,actor);if(!input||input.expectedRevision!==s.revision)fail('STATE_CONFLICT','게임 상태가 변경되었습니다. 새로고침해 주세요.');const {action}=input;const r=this.current(s);
+ command(s,actor,input){this.owner(s,actor);if(input?.action==='closePractice'&&s.phase==='FINISHED'&&s.practiceSummary!=null){if(input.roundId&&input.roundId!==this.current(s)?.rid)fail('STATE_CONFLICT','라운드가 변경되었습니다.');return;}if(!input||input.expectedRevision!==s.revision)fail('STATE_CONFLICT','게임 상태가 변경되었습니다. 새로고침해 주세요.');const {action}=input;const r=this.current(s);
  if(input.roundId&&input.roundId!==r?.rid)fail('STATE_CONFLICT','라운드가 변경되었습니다.');
  if(action==='start'&&s.phase==='LOBBY'){if(!s.players.size)fail('NO_PLAYERS','참가자가 필요합니다.');this.open(s);}
  else if(action==='extend'&&s.phase==='ROUND_OPEN'&&r.deadlineAt!==null){let sec=input.seconds??5;if(!validInt(sec,1,60))fail('BAD_SETTINGS','연장시간 오류',400);r.deadlineAt=Math.min(r.deadlineAt+sec*1000,this.clock()+60000);s.revision++;}
@@ -52,6 +66,7 @@ export class MemoryGame{
  else if(action==='reveal'&&s.phase==='ROUND_CLOSED')this.reveal(s);
  else if(action==='next'&&s.phase==='ROUND_REVEALED'&&s.roundIndex+1<s.settings.roundCount)this.open(s);
  else if(action==='finish'&&s.phase==='ROUND_REVEALED'){s.phase='FINISHED';s.revision++;}
+ else if(action==='closePractice'&&s.phase==='FINISHED'){s.practiceSummary=buildPracticeSummary(s.pack,[...s.players.values()].map(p=>p.practice),s.players.size);s.revision++;}
  else if(action==='cancel'&&!['FINISHED','CANCELLED'].includes(s.phase)){s.phase='CANCELLED';s.revision++;}
  else fail('BAD_STATE','현재 단계에서는 이 조작을 할 수 없습니다.');
  }
@@ -61,9 +76,10 @@ export class MemoryGame{
  if(s.phase!=='ROUND_OPEN'||r!==this.current(s)||(r.deadlineAt!==null&&this.clock()>=r.deadlineAt))fail('ROUND_CLOSED','응답 시간이 종료되었습니다.');
  if(input.type==='select'&&(!p.board.includes(tileId)||p.marked.has(tileId)))fail('INVALID_TILE','선택할 수 없는 칸입니다.',400);
  const x={key:input.idempotencyKey,type:input.type,tileId,receivedAt:this.clock()};r.submissions.set(actor,x);return x;}
- practice(s,actor,tileId){const p=this.participant(s,actor);if(s.phase!=='FINISHED'||!p.board.includes(tileId))fail('BAD_STATE','게임 종료 후 행동을 선택할 수 있습니다.');p.practice=tileId;return tileId;}
+ practice(s,actor,tileId){const p=this.participant(s,actor);if(s.phase!=='FINISHED'||!p.board.includes(tileId))fail('BAD_STATE','게임 종료 후 행동을 선택할 수 있습니다.');if(s.practiceSummary!=null)fail('PRACTICE_CLOSED','실천 선택이 마감되었습니다.');p.practice=tileId;return tileId;}
  publicState(s,actor){const host=s.owner===actor,p=s.players.get(actor);if(!host&&!p)fail('FORBIDDEN','참여 세션이 아닙니다.',403);const r=this.current(s),spec=r?s.pack.rounds[r.index]:null,unlocked=r?.revealedAt!==null&&r?.revealedAt!==undefined&&['ROUND_REVEALED','FINISHED'].includes(s.phase);
  const out={sid:s.sid,role:host?'host':'guest',code:s.code,phase:s.phase,revision:s.revision,serverNow:this.clock(),pack:{id:s.pack.packId,title:s.pack.title,version:s.pack.version,draft:true},settings:s.settings,participants:s.players.size,round:r?{rid:r.rid,index:r.index+1,deadlineAt:r.deadlineAt,scenario:spec.scenario,submittedCount:r.submissions.size}:null};
+ if(s.phase==='FINISHED'){out.practiceCollection=s.practiceSummary!=null?'closed':'open';if(host&&s.practiceSummary!=null)out.practiceSummary=structuredClone(s.practiceSummary);}
  if(unlocked){const a=r.aggregate;out.round.reveal={accepted:spec.acceptedTileIds.map(t=>s.pack.tiles.find(x=>x.id===t)).map(t=>({id:t.id,label:t.label,principleRefs:t.principleRefs,attributeRefs:t.attributeRefs,sourceRef:t.sourceRef})),explanation:spec.explanation,sourceRefs:spec.sourceRefs,aggregate:a.selected>=3?{submitted:a.submitted,pass:a.pass,absent:a.absent,counts:Object.fromEntries(Object.entries(a.counts).filter(([,n])=>n>=3)),suppressed:Object.values(a.counts).some(n=>n<3)}:{submitted:a.submitted,privacySuppressed:true},bingoParticipants:s.players.size>=3?[...s.players.values()].filter(p=>bingoLines(p.board,p.marked).length).length:null};}
  if(p){const receipt=r?.submissions.get(actor);out.me={name:p.name,board:p.board.map(t=>publicTile(s.pack.tiles.find(x=>x.id===t))),marked:[...p.marked],lines:bingoLines(p.board,p.marked),practice:p.practice,receipt:receipt?{type:receipt.type,tileId:receipt.tileId,receivedAt:receipt.receivedAt}:null};if(unlocked&&receipt)out.me.recognized=receipt.type==='select'&&spec.acceptedTileIds.includes(receipt.tileId);}
  return out;}

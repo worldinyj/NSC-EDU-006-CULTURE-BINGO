@@ -13,7 +13,7 @@
  *  - sessions/{sid}/events/{eventId}
  */
 import { randomInt, randomUUID } from 'node:crypto';
-import { bingoLines, shuffle, GameError, id, keyHash } from './game.mjs';
+import { bingoLines, shuffle, GameError, id, keyHash, buildPracticeSummary } from './game.mjs';
 
 const fail = (code, msg, status = 409) => {
   throw new GameError(code, msg, status);
@@ -76,8 +76,11 @@ export class FirestoreGameRepository {
   _aggregateRef(sid, rid) {
     return this._roundRef(sid, rid).collection('results').doc('aggregate');
   }
+  _practiceCol(sid) {
+    return this._sessionRef(sid).collection('practice');
+  }
   _practiceRef(sid, uid) {
-    return this._sessionRef(sid).collection('practice').doc(uid);
+    return this._practiceCol(sid).doc(uid);
   }
   _eventRef(sid, eventId) {
     return this._sessionRef(sid).collection('events').doc(eventId);
@@ -398,6 +401,10 @@ export class FirestoreGameRepository {
       if (s.ownerUid !== hostUid) {
         fail('FORBIDDEN', '강사 권한이 필요합니다.', 403);
       }
+      if (input?.action === 'closePractice' && s.status === 'FINISHED' && s.practiceSummary != null) {
+        if (input.roundId && input.roundId !== s.currentRoundId) fail('STATE_CONFLICT', '라운드가 변경되었습니다.', 409);
+        return; // committed snapshot is returned unchanged, even on retry with old revision
+      }
       if (!input || input.expectedRevision !== s.stateRevision) {
         fail('STATE_CONFLICT', '게임 상태가 변경되었습니다. 새로고침해 주세요.', 409);
       }
@@ -408,6 +415,17 @@ export class FirestoreGameRepository {
       }
 
       const contentPack = cSnap.data().pack;
+      if (action === 'closePractice' && s.status === 'FINISHED') {
+        // Each practice document is one member's last choice. Every practice
+        // write also reads the session in its transaction, so closing the
+        // session boundary serializes concurrent writes and this snapshot.
+        const practiceSnap = await tx.get(this._practiceCol(sid));
+        const practiceSummary = buildPracticeSummary(contentPack, practiceSnap.docs.map(d => d.data().tileId), s.rosterCount);
+        const nextRev = s.stateRevision + 1;
+        tx.update(this._sessionRef(sid), { practiceSummary, stateRevision: nextRev });
+        tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
+        return;
+      }
       const rSnap = curRid ? await tx.get(this._roundRef(sid, curRid)) : null;
       const r = rSnap?.exists ? rSnap.data() : null;
 
@@ -623,6 +641,7 @@ export class FirestoreGameRepository {
       if (s.status !== 'FINISHED' || !p.boardTileIds.includes(tileId)) {
         fail('BAD_STATE', '게임 종료 후 행동을 선택할 수 있습니다.', 409);
       }
+      if (s.practiceSummary != null) fail('PRACTICE_CLOSED', '실천 선택이 마감되었습니다.', 409);
       tx.update(this._participantRef(sid, guestUid), { practiceTileId: tileId });
       tx.set(this._practiceRef(sid, guestUid), { tileId, selectedAt: now });
       return tileId;
@@ -719,6 +738,11 @@ export class FirestoreGameRepository {
           }
         : null,
     };
+
+    if (s.status === 'FINISHED') {
+      out.practiceCollection = s.practiceSummary != null ? 'closed' : 'open';
+      if (host && s.practiceSummary != null) out.practiceSummary = s.practiceSummary;
+    }
 
     if (unlocked) {
       out.round.reveal = {

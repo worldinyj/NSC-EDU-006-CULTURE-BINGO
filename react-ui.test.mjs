@@ -258,7 +258,7 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
 
   // Version & preview entry rendered
   await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
-  assert.match(env.container.textContent, /v0\.4\.1-dev/);
+  assert.match(env.container.textContent, /v0\.4\.2-dev/);
   assert.match(env.container.textContent, /비운영 개발용/);
 
   // 1. Start isolated 6-participant preview session
@@ -327,7 +327,7 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
   await clickEl(env.container.querySelector('[data-role="host"]'));
   await waitFor(() => Boolean(env.container.querySelector('[data-command="finish"]')));
   await clickEl(env.container.querySelector('[data-command="finish"]'));
-  await waitFor(() => env.container.querySelector('[data-metric="phase"]')?.textContent === '완료');
+  await waitFor(() => env.container.querySelector('[data-practice-collection="open"]'));
 
   await clickEl(env.container.querySelector('[data-role="player"]'));
   await waitFor(() => env.container.querySelectorAll('[data-practice]').length === 9);
@@ -338,6 +338,29 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
     env.container.querySelector(`[data-practice="${practiceButtons[0].dataset.practice}"]`).getAttribute('aria-pressed'),
     'true',
   );
+
+  // Practice selection remains private and mutable until facilitator close.
+  await clickEl(practiceButtons[1]);
+  await waitFor(() => env.container.querySelector(`[data-practice="${practiceButtons[1].dataset.practice}"]`)?.getAttribute('aria-pressed') === 'true');
+  await clickEl(env.container.querySelector('[data-role="host"]'));
+  await waitFor(() => env.container.querySelector('[data-practice-collection="open"]'));
+  assert.equal(env.container.querySelector('.debrief-bars'), null);
+  const closeBefore = requests.filter(r => r.path.endsWith('/command')).length;
+  await clickEl(env.container.querySelector('[data-command="closePractice"]'));
+  assert.equal(requests.filter(r => r.path.endsWith('/command')).length, closeBefore);
+  assert.match(env.container.textContent,/선택 마감 확정/);
+  await clickEl(env.container.querySelector('[data-command="closePractice"]'));
+  await waitFor(() => env.container.querySelector('[data-practice-collection="closed"]'));
+  assert.match(env.container.textContent,/개인 선택 보호를 위해 분포를 공개하지 않습니다/);
+  assert.equal(env.container.querySelector('.debrief-bars'),null);
+  await clickEl(env.container.querySelector('[data-role="projector"]'));
+  await waitFor(() => env.container.querySelector('[data-practice-collection="closed"]'));
+  assert.equal(env.container.querySelector('.debrief-bars'),null);
+  assert.equal(env.container.querySelector('[data-command="closePractice"]'),null);
+  await clickEl(env.container.querySelector('[data-role="player"]'));
+  await waitFor(() => env.container.querySelectorAll('[data-practice]').length===9);
+  assert.ok([...env.container.querySelectorAll('[data-practice]')].every(el=>el.disabled));
+  assert.equal(env.container.querySelector(`[data-practice="${practiceButtons[1].dataset.practice}"]`).getAttribute('aria-pressed'),'true');
 
   // 8. Exit preview -> isolated state cleared
   await clickEl(env.container.querySelector('[data-action="preview-exit"]'));
@@ -1141,3 +1164,21 @@ test('React mobile ROUND_OPEN state judgment (low-time, expired, pass, retry) an
   assert.match(css, /\.actions button[\s\S]*min-height:\s*44px/);
 });
 
+
+
+test('React facilitator and projector show only frozen disclosure-gated class distribution in pack order', async t => {
+  const rows=[{tileId:'B01',label:'업무 확인',count:3},{tileId:'B02',label:'열린 질문',count:5},{tileId:'B03',label:'함께 학습',count:4}];
+  const state={sid:'sid-summary',role:'host',code:'111222',phase:'FINISHED',revision:7,serverNow:Date.now(),pack:{id:'p',title:'가상 테스트',version:1,draft:true},settings:{roundCount:5,durationSec:30,manualClose:true},participants:12,round:null,practiceCollection:'closed',practiceSummary:{kind:'distribution',rows}};
+  const env=setupDomEnvironment('http://127.0.0.1:3000/host');t.after(()=>env.cleanup());
+  env.storage.setItem('nsc006:host:token','token-synthetic');env.storage.setItem('nsc006:host:sid','sid-summary');
+  const mockTransport={async getRuntime(){return {previewDemoAvailable:false}},async api(p){if(p==='/sessions/sid-summary/state')return structuredClone(state);throw Error('Unexpected '+p)},async fetchQrBlob(){throw Error('Not used')}};
+  await env.mount(React.createElement(App,{initialRole:'host',pollIntervalMs:0,transport:mockTransport,storage:env.storage}));
+  await waitFor(()=>env.container.querySelectorAll('.debrief-bars li').length===3);
+  assert.deepEqual([...env.container.querySelectorAll('.debrief-row strong')].map(x=>x.textContent),['3명','5명','4명']);
+  assert.equal(env.container.querySelector('[data-command="closePractice"]'),null);
+  assert.equal(env.container.querySelector('[data-metric="submitted"]'),null);
+  await clickEl(env.container.querySelector('[data-role="projector"]'));
+  await waitFor(()=>env.container.querySelectorAll('.debrief-bars li').length===3);
+  assert.deepEqual([...env.container.querySelectorAll('.debrief-row strong')].map(x=>x.textContent),['3명','5명','4명']);
+  assert.equal(env.container.querySelector('[data-command="closePractice"]'),null);
+});
