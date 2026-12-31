@@ -972,9 +972,133 @@ label {
   min-height: 420px;
 }
 
+/* Active-round player action dock (static on desktop/short viewports, sticky on mobile portrait ROUND_OPEN) */
+.player-progress-wrap {
+  margin-top: 10px;
+}
+
+.player-action-dock {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.dock-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.dock-selection {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-selection.picked {
+  color: var(--dark);
+}
+
+.dock-selection.received {
+  color: var(--dark);
+  font-weight: 800;
+}
+
+.dock-selection.pending {
+  color: var(--warning);
+}
+
+.dock-timer {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--dark);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dock-timer.low {
+  color: var(--warning);
+}
+
+.player-action-dock .actions {
+  margin: 0;
+}
+
+.actions button {
+  min-width: 0;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.demo-actions button {
+  min-height: 44px;
+}
+
 @media (max-width: 780px) {
   .shell {
     padding: 14px 12px 32px;
+  }
+
+  .shell-player-open {
+    padding: 10px 10px 24px;
+  }
+
+  .app-header-compact {
+    margin-bottom: 8px;
+  }
+
+  .app-header-compact .symbol {
+    padding: 8px;
+  }
+
+  .app-header-compact .title {
+    font-size: 18px;
+  }
+
+  .app-header-compact .tabs {
+    margin: 8px 0 4px;
+    padding: 3px;
+  }
+
+  .app-header-compact .notice {
+    font-size: 11px;
+    line-height: 1.35;
+    margin-top: 4px;
+  }
+
+  .demo-banner-compact {
+    padding: 8px 11px;
+    margin-bottom: 8px;
+    gap: 8px;
+    font-size: 12px;
+    border-radius: 13px;
+  }
+
+  .demo-banner-compact strong {
+    font-size: 12.5px;
+    margin-bottom: 1px;
+  }
+
+  .demo-banner-compact .demo-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .demo-banner-compact .demo-actions button {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   .layout {
@@ -985,6 +1109,55 @@ label {
   .card {
     padding: 16px;
     border-radius: 18px;
+  }
+
+  .player-round-card {
+    padding: 13px 12px 14px;
+    margin-bottom: 10px;
+  }
+
+  .player-round-open .player-progress-wrap {
+    margin-top: 6px;
+  }
+
+  .player-round-open .round-progress-block {
+    margin-bottom: 8px;
+  }
+
+  .player-round-open .progress {
+    margin-top: 6px;
+  }
+
+  .player-round-open .timer {
+    font-size: 19px;
+  }
+
+  .player-round-open .scenario {
+    padding: 11px 13px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    min-height: auto;
+  }
+
+  .player-round-open .scenario .kicker {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  .player-round-open .scenario h2 {
+    font-size: 16px;
+    line-height: 1.38;
+  }
+
+  .player-round-open .board-head {
+    margin: 4px 0 7px;
+  }
+
+  .player-round-open .tile {
+    min-height: 86px;
+    padding: 8px 5px;
+    gap: 4px;
+    scroll-margin-bottom: 132px;
   }
 
   .title {
@@ -1020,6 +1193,124 @@ label {
 
   .control-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Sticky ROUND_OPEN action dock on portrait mobile only; falls back to static scroll on short height / landscape / 200% zoom */
+@media (max-width: 780px) and (min-height: 540px) {
+  html {
+    scroll-padding-bottom: 132px;
+  }
+
+  .player-round-open .board-section {
+    padding-bottom: 8px;
+  }
+
+  .player-action-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin: 10px -12px -14px;
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border-strong);
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 -6px 16px rgba(21, 45, 41, 0.08);
+  }
+
+  .player-round-open .status {
+    margin-top: 18px;
+  }
+}
+
+@media (max-height: 539px) {
+  .player-action-dock {
+    position: static;
+    margin: 10px 0 0;
+    padding: 10px 0 0;
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}
+
+/* Narrow mobile widths (320px ~ 360px): prevent horizontal overflow while keeping >= 44px touch targets */
+@media (max-width: 375px) {
+  .shell {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .tabs button {
+    font-size: 13px;
+    padding: 8px 4px;
+    min-width: 0;
+  }
+
+  .board {
+    gap: 6px;
+  }
+
+  .tile {
+    font-size: 12.5px;
+    line-height: 1.3;
+    padding: 8px 4px;
+    min-height: 84px;
+  }
+
+  .actions button {
+    padding: 10px 8px;
+    font-size: 14px;
+    min-height: 46px;
+  }
+
+  .dock-summary {
+    gap: 6px;
+  }
+
+  .dock-selection,
+  .dock-timer {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 340px) {
+  .brand {
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .version-meta {
+    font-size: 11px;
+  }
+
+  .tabs button {
+    font-size: 12px;
+    padding: 8px 2px;
+  }
+
+  .board {
+    gap: 5px;
+  }
+
+  .tile {
+    font-size: 12px;
+    padding: 7px 3px;
+    min-height: 82px;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .actions button {
+    font-size: 13px;
+    padding: 10px 6px;
   }
 }
 

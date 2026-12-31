@@ -258,7 +258,7 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
 
   // Version & preview entry rendered
   await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
-  assert.match(env.container.textContent, /v0\.4\.0-dev/);
+  assert.match(env.container.textContent, /v0\.4\.1-dev/);
   assert.match(env.container.textContent, /비운영 개발용/);
 
   // 1. Start isolated 6-participant preview session
@@ -940,3 +940,204 @@ test('React reconnect recovery: committed response lost versus request never del
     assert.equal((await guestState(second)).me.receipt,null);
   }finally{await b.cleanup();}
 });
+
+test('React mobile ROUND_OPEN UI: compact sticky dock, last-row tile selection/focus, server timer aria-live=off, immutability, demo notice & phase exit', async t => {
+  const { server } = createServer({
+    hostKey: 'mobile-open-test-key',
+    previewDemoMode: true,
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+
+  const baseUrl = 'http://127.0.0.1:' + server.address().port;
+  const transport = makeServerTransport(baseUrl);
+  const env = setupDomEnvironment(baseUrl + '/');
+  t.after(() => env.cleanup());
+
+  await env.mount(
+    React.createElement(App, {
+      initialRole: 'player',
+      pollIntervalMs: 0,
+      transport,
+      storage: env.storage,
+    }),
+  );
+
+  // Start preview session -> host lobby (NOT player ROUND_OPEN)
+  await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
+  await clickEl(env.container.querySelector('[data-action="preview-start"]'));
+  await waitFor(() => env.container.querySelector('[data-metric="participants"]')?.textContent === '6');
+  assert.equal(env.container.querySelector('main').dataset.playerRoundOpen, 'false');
+  assert.equal(env.container.querySelector('[data-round-action-bar="sticky"]'), null);
+
+  // Open round 1 and switch to player view
+  await clickEl(env.container.querySelector('[data-command="start"]'));
+  await waitFor(() => Boolean(env.container.querySelector('[data-preview="simulate-bots"]')));
+  await clickEl(env.container.querySelector('[data-role="player"]'));
+  await waitFor(() => env.container.querySelectorAll('[data-tile]').length === 9);
+
+  // Compact mobile ROUND_OPEN shell & demo-only/no-collection notices preserved
+  const mainEl = env.container.querySelector('main');
+  assert.equal(mainEl.dataset.playerRoundOpen, 'true');
+  assert.ok(mainEl.classList.contains('shell-player-open'));
+  assert.ok(env.container.querySelector('.app-header-compact'));
+  const demoBanner = env.container.querySelector('.demo-banner-compact');
+  assert.ok(demoBanner);
+  assert.match(demoBanner.textContent, /모의 데이터 미리보기 전용 모드/);
+  assert.match(demoBanner.textContent, /실제 참여자 수집 불가/);
+  assert.ok(env.container.querySelector('[data-action="preview-reset"]'));
+  assert.ok(env.container.querySelector('[data-action="preview-exit"]'));
+  assert.equal(env.container.querySelectorAll('[role="tab"]').length, 3);
+
+  // Sticky dock present ONLY on ROUND_OPEN with server timer aria-live=off
+  const stickyDock = env.container.querySelector('[data-round-action-bar="sticky"]');
+  assert.ok(stickyDock);
+  const dockTimer = stickyDock.querySelector('[data-dock-timer]');
+  assert.ok(dockTimer);
+  assert.equal(dockTimer.getAttribute('aria-live'), 'off');
+  assert.match(dockTimer.textContent, /R1\/8 · \d{2}:\d{2}/);
+  assert.match(stickyDock.querySelector('[data-dock-selection]').textContent, /행동 1개를 선택하세요/);
+
+  // Focus & select the last-row 9th tile (index 8)
+  const tiles = [...env.container.querySelectorAll('[data-tile]')];
+  const lastTile = tiles[8];
+  lastTile.focus();
+  await clickEl(lastTile);
+  assert.equal(lastTile.getAttribute('aria-pressed'), 'true');
+  assert.match(lastTile.textContent, /선택됨 ✓/, 'Selection must include non-color text/check marker');
+  assert.match(stickyDock.querySelector('[data-dock-selection]').textContent, /✓ 선택됨 ·/);
+  assert.equal(stickyDock.querySelector('[data-action="submit"]').disabled, false);
+
+  // Submit & verify immutability + dual-coded receipt markers
+  await clickEl(stickyDock.querySelector('[data-action="submit"]'));
+  await waitFor(() => /응답 접수 완료/.test(env.container.textContent));
+  assert.match(lastTile.textContent, /접수됨 ✓/);
+  assert.match(stickyDock.querySelector('[data-dock-selection]').textContent, /✓ 접수됨 ·/);
+  assert.equal(stickyDock.querySelector('[data-action="submit"]').textContent, '접수 완료 ✓');
+  assert.equal(stickyDock.querySelector('[data-action="submit"]').disabled, true);
+  assert.equal(stickyDock.querySelector('[data-action="pass"]').disabled, true);
+  assert.ok([...env.container.querySelectorAll('[data-tile]')].every(b => b.disabled));
+
+  // Switch to host -> compact player ROUND_OPEN mode turns off immediately
+  await clickEl(env.container.querySelector('[data-role="host"]'));
+  await waitFor(() => Boolean(env.container.querySelector('[data-command="close"]')));
+  assert.equal(env.container.querySelector('main').dataset.playerRoundOpen, 'false');
+
+  // Close round -> back to player: sticky dock MUST be replaced by static action bar (no sticky on ROUND_CLOSED)
+  await clickEl(env.container.querySelector('[data-command="close"]'));
+  await waitFor(() => Boolean(env.container.querySelector('[data-command="reveal"]')));
+  await clickEl(env.container.querySelector('[data-role="player"]'));
+  await waitFor(() => env.container.querySelector('[data-phase="ROUND_CLOSED"]'));
+  assert.equal(env.container.querySelector('main').dataset.playerRoundOpen, 'false');
+  assert.equal(env.container.querySelector('[data-round-action-bar="sticky"]'), null);
+  assert.ok(env.container.querySelector('[data-round-action-bar="static"]'));
+  assert.doesNotMatch(env.container.textContent, /관련 행동을 찾았어요/);
+});
+
+test('React mobile ROUND_OPEN state judgment (low-time, expired, pass, retry) and CSS safe-area/fallback contract', async t => {
+  const board = Array.from({ length: 9 }, (_, i) => ({
+    id: `B0${i + 1}`,
+    label: `현장 안전 실천 행동 항목 0${i + 1}`,
+  }));
+
+  let now = Date.now();
+  let mode = 'low_time';
+  let passAccepted = false;
+
+  const mockTransport = {
+    async getRuntime() {
+      return { previewDemoAvailable: false };
+    },
+    async api(apiPath, req = {}) {
+      if (apiPath === '/sessions/sid-mob/state') {
+        const deadlineAt = mode === 'low_time' ? now + 4000 : mode === 'expired' ? now - 1000 : now + 25000;
+        return {
+          sid: 'sid-mob',
+          role: 'guest',
+          code: '321654',
+          phase: 'ROUND_OPEN',
+          revision: 2,
+          serverNow: now,
+          pack: { id: 'PACK-MOB', title: '모바일 검증 팩', version: 1, draft: true },
+          settings: { roundCount: 5, durationSec: 30, manualClose: false },
+          participants: 6,
+          round: {
+            rid: 'r-mob-1',
+            index: 1,
+            deadlineAt,
+            scenario: '좁은 모바일 화면에서의 시간 임박 및 상태 판정 확인',
+            submittedCount: passAccepted ? 1 : 0,
+          },
+          me: {
+            name: '초록별 01',
+            board,
+            marked: [],
+            lines: [],
+            practice: null,
+            receipt: passAccepted ? { type: 'pass', tileId: null, receivedAt: now } : null,
+          },
+        };
+      }
+      if (apiPath === '/sessions/sid-mob/rounds/r-mob-1/submit') {
+        assert.equal(req.data.type, 'pass');
+        passAccepted = true;
+        return { status: 'accepted', roundId: 'r-mob-1', tileId: null, type: 'pass', receivedAt: now };
+      }
+      throw new Error('Unexpected: ' + apiPath);
+    },
+    async previewApi() {
+      throw new Error('Not used');
+    },
+    async fetchQrBlob() {
+      throw new Error('Not used');
+    },
+  };
+
+  const env = setupDomEnvironment('http://127.0.0.1:3000/join');
+  t.after(() => env.cleanup());
+  env.storage.setItem('nsc006:guest:token', 'mob-token');
+  env.storage.setItem('nsc006:guest:sid', 'sid-mob');
+
+  await env.mount(
+    React.createElement(App, {
+      initialRole: 'player',
+      pollIntervalMs: 0,
+      transport: mockTransport,
+      storage: env.storage,
+    }),
+  );
+
+  // 1. Low-time state (<=5s): dual-coded low-time text without aria-live spam
+  await waitFor(() => Boolean(env.container.querySelector('[data-dock-timer]')));
+  const timerEl = env.container.querySelector('[data-dock-timer]');
+  assert.equal(timerEl.dataset.lowTime, 'true');
+  assert.equal(timerEl.getAttribute('aria-live'), 'off');
+  assert.match(timerEl.textContent, /마감 임박/);
+
+  // 2. Pass submission updates dock selection text and locks actions
+  await clickEl(env.container.querySelector('[data-action="pass"]'));
+  await waitFor(() => /✓ 패스 접수 완료/.test(env.container.querySelector('[data-dock-selection]').textContent));
+  assert.equal(env.container.querySelector('[data-action="submit"]').disabled, true);
+  assert.equal(env.container.querySelector('[data-action="pass"]').disabled, true);
+
+  // 3. Expired deadline without receipt disables submit/pass and reports timeout waiting for close
+  passAccepted = false;
+  mode = 'expired';
+  await clickEl(env.container.querySelector('[data-role="host"]'));
+  await clickEl(env.container.querySelector('[data-role="player"]'));
+  await waitFor(() => /시간 종료 · 마감 확인 중/.test(env.container.querySelector('[data-dock-selection]')?.textContent || ''));
+  assert.equal(env.container.querySelector('[data-action="submit"]').disabled, true);
+  assert.equal(env.container.querySelector('[data-action="pass"]').disabled, true);
+
+  // 4. CSS contract: sticky only on portrait mobile with min-height fallback, safe-area, scroll-padding/margin, 320~375px & >=44px targets
+  const css = fs.readFileSync(path.resolve('styles.css'), 'utf8');
+  assert.match(css, /@media \(max-width: 780px\) and \(min-height: 540px\)/);
+  assert.match(css, /@media \(max-height: 539px\)/);
+  assert.match(css, /scroll-padding-bottom:\s*132px/);
+  assert.match(css, /scroll-margin-bottom:\s*132px/);
+  assert.match(css, /env\(safe-area-inset-bottom/);
+  assert.match(css, /@media \(max-width: 375px\)/);
+  assert.match(css, /@media \(max-width: 340px\)/);
+  assert.match(css, /\.actions button[\s\S]*min-height:\s*44px/);
+});
+
