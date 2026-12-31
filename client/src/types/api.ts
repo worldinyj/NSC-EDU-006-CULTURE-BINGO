@@ -17,6 +17,7 @@ export type HostCommandAction =
   | 'reveal'
   | 'next'
   | 'finish'
+  | 'closePractice'
   | 'cancel';
 
 export interface RuntimeConfig {
@@ -99,6 +100,11 @@ export interface PlayerMeState {
   recognized?: boolean;
 }
 
+export type PracticeSummary = { kind: 'withheld' } | {
+  kind: 'distribution';
+  rows: { tileId: string; label: string; count: number }[];
+};
+
 export interface PublicGameState {
   sid: string;
   role: 'host' | 'guest';
@@ -120,6 +126,8 @@ export interface PublicGameState {
   participants: number;
   round: RoundPublic | null;
   me?: PlayerMeState;
+  practiceCollection?: 'open' | 'closed';
+  practiceSummary?: PracticeSummary;
   joinUrl?: string;
   previewOnly?: boolean;
   realParticipantsAllowed?: boolean;
@@ -192,7 +200,7 @@ export const BINGO_LINES: readonly (readonly [number, number, number])[] = [
   [2, 4, 6],
 ];
 
-export const APP_UI_VERSION = 'v0.4.1-dev';
+export const APP_UI_VERSION = 'v0.4.2-dev';
 
 export function formatCountdown(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
