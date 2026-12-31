@@ -1,0 +1,117 @@
+/**
+ * Minimal in-memory transactional Firestore-compatible test double.
+ * Used ONLY for unit/contract verification when JVM/Firestore Emulator is unavailable.
+ * Does NOT replace real Firestore Emulator or Firestore Rules engine testing.
+ */
+import assert from 'node:assert/strict';
+
+export class InMemoryFirestoreDouble {
+  constructor() {
+    this.docs = new Map();
+    this._txQueue = Promise.resolve();
+  }
+  _docRef(path) {
+    const db = this;
+    return {
+      path,
+      id: path.split('/').at(-1),
+      collection(name) {
+        return db._colRef(`${path}/${name}`);
+      },
+      async get() {
+        const val = db.docs.get(path);
+        return {
+          id: path.split('/').at(-1),
+          exists: val !== undefined,
+          data: () => (val === undefined ? undefined : structuredClone(val)),
+        };
+      },
+      async set(data) {
+        db.docs.set(path, structuredClone(data));
+      },
+      async update(patch) {
+        const cur = db.docs.get(path);
+        if (!cur) throw new Error(`NOT_FOUND: ${path}`);
+        db.docs.set(path, { ...structuredClone(cur), ...structuredClone(patch) });
+      },
+    };
+  }
+  _colRef(prefix) {
+    const db = this;
+    const listDocs = (filterFn = null) => {
+      const depth = prefix.split('/').length + 1;
+      const out = [];
+      for (const [k, v] of db.docs.entries()) {
+        if (k.startsWith(prefix + '/') && k.split('/').length === depth) {
+          if (!filterFn || filterFn(v)) {
+            out.push({
+              id: k.split('/').at(-1),
+              exists: true,
+              data: () => structuredClone(v),
+            });
+          }
+        }
+      }
+      return { docs: out };
+    };
+    return {
+      path: prefix,
+      doc(docId) {
+        return db._docRef(`${prefix}/${docId}`);
+      },
+      where(field, op, value) {
+        assert.equal(op, '==');
+        return {
+          async get() {
+            return listDocs(v => v?.[field] === value);
+          },
+        };
+      },
+      async get() {
+        return listDocs();
+      },
+    };
+  }
+  collection(name) {
+    return this._colRef(name);
+  }
+  async runTransaction(fn) {
+    let release;
+    const prev = this._txQueue;
+    this._txQueue = new Promise(r => {
+      release = r;
+    });
+    await prev;
+    try {
+      let wrote = false;
+      const staged = [];
+      const tx = {
+        async get(ref) {
+          if (wrote) throw new Error('Firestore transactions require all reads before writes.');
+          return ref.get();
+        },
+        set(ref, data) {
+          wrote = true;
+          staged.push({ op: 'set', path: ref.path, data: structuredClone(data) });
+        },
+        update(ref, patch) {
+          wrote = true;
+          staged.push({ op: 'update', path: ref.path, data: structuredClone(patch) });
+        },
+      };
+      const result = await fn(tx);
+      for (const s of staged) {
+        if (s.op === 'set') {
+          this.docs.set(s.path, s.data);
+        } else {
+          const cur = this.docs.get(s.path);
+          if (!cur) throw new Error(`NOT_FOUND: ${s.path}`);
+          this.docs.set(s.path, { ...structuredClone(cur), ...s.data });
+        }
+      }
+      return result;
+    } finally {
+      release();
+    }
+  }
+}
