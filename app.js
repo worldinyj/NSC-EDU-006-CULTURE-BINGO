@@ -3,33 +3,50 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const escA=esc;
 const url=new URL(location.href);
 let role=location.pathname==='/host'?'host':location.pathname==='/projector'?'projector':'player';
+let viewEpoch=0;
 let state=null,chosen=null,packList=[],sessionList=[],busy=false,polling=false,offset=0,qrUrl=null,qrSid=null,qrError=false,renderKey='',pending=null,confirmCancel=false;
 let previewAvailable=false,previewMode=false,previewToken=null,previewSid=null,previewPacks=[];
 const authRole=()=>role==='player'?'guest':'host';
 const storage=(suffix)=>'nsc006:'+authRole()+':'+suffix;
-const getToken=()=>sessionStorage.getItem(storage('token'));
+let authMode='pending', firebaseClient=null;
+const getToken=()=>authMode==='firebase_emulator'?firebaseClient?.signedIn(authRole()):authMode==='local'?sessionStorage.getItem(storage('token')):null;
+const bearer=async()=>authMode==='firebase_emulator'?await firebaseClient?.token(authRole()):getToken();
+async function clearAuth(){if(authMode==='firebase_emulator'&&firebaseClient)await firebaseClient.logout(authRole());else sessionStorage.removeItem(storage('token'));}
 const sid=()=>sessionStorage.getItem(storage('sid'));
 const setError=msg=>{statusEl.hidden=!msg;statusEl.textContent=msg||'';};
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 const rem=()=>state?.round?.deadlineAt==null?null:Math.max(0,Math.ceil((state.round.deadlineAt-(Date.now()+offset))/1000));
 const stateKey=x=>JSON.stringify(x?{...x,serverNow:0}:null);
 async function api(path,method='GET',data=null,auth=true){
- const headers={};if(auth&&getToken())headers.Authorization='Bearer '+getToken();if(data!==null)headers['Content-Type']='application/json';
+ const headers={};const token=auth?await bearer():null;if(token)headers.Authorization='Bearer '+token;if(data!==null)headers['Content-Type']='application/json';
  const response=await fetch('/api/v1'+path,{method,headers,...(data!==null?{body:JSON.stringify(data)}:{})});
  const x=await response.json();if(!response.ok){let e=Error(x.error?.message||'요청 실패');e.code=x.error?.code;throw e;}return x;}
 async function previewApi(path,method='GET',data=null,auth=true){
  const headers={};if(auth&&previewToken)headers.Authorization='Bearer '+previewToken;if(data!==null)headers['Content-Type']='application/json';
  const response=await fetch('/api/v1/preview'+path,{method,headers,...(data!==null?{body:JSON.stringify(data)}:{})});
  const x=await response.json();if(!response.ok){let e=Error(x.error?.message||'미리보기 요청 실패');e.code=x.error?.code;throw e;}return x;}
-async function probeRuntime(){try{const r=await fetch('/api/v1/runtime');if(!r||!r.ok)return;const x=await r.json();if(x?.previewDemoAvailable){previewAvailable=true;render();}}catch{}}
+async function probeRuntime(){
+ try{
+  const r=await fetch('/api/v1/runtime');if(!r?.ok)throw Error('런타임 설정을 확인할 수 없습니다.');
+  const x=await r.json();
+  if(x.authMode==='firebase_emulator'){
+   authMode='firebase_emulator';
+   const {createEmulatorClient}=await import('/client/firebase-auth.js');
+   firebaseClient=createEmulatorClient(x,location.origin);
+   await firebaseClient.ready();
+  }else if(!x.authMode){authMode='local';}
+  else throw Error('지원하지 않는 인증 설정입니다.');
+  previewAvailable=Boolean(x.previewDemoAvailable);switchRole(role);
+ }catch(e){authMode='error';firebaseClient=null;render();setError('개발 서버 인증 설정을 확인한 후 화면을 새로고침해 주세요.');}
+}
 function incoming(x){const old=state?.round?.rid;state=x;offset=x.serverNow-Date.now();if(old!==x.round?.rid){chosen=null;pending=null;confirmCancel=false;}if(x.me?.receipt){chosen=x.me.receipt.tileId;pending=null;}if(stateKey(x)!==renderKey){renderKey=stateKey(x);render();}}
-async function refresh(){if(polling||busy)return;
- if(previewMode){if(!previewSid||!previewToken)return;polling=true;try{const x=await previewApi('/sessions/'+previewSid+'/state?view='+(role==='player'?'player':'host'));incoming(x);setError('');}catch(e){if(['UNAUTHENTICATED','SESSION_NOT_FOUND','FORBIDDEN'].includes(e.code)){previewMode=false;previewToken=null;previewSid=null;state=null;render();}setError(e.code?e.message:'미리보기 연결을 확인 중입니다.');}finally{polling=false;}return;}
- if(!sid()||!getToken())return;polling=true;try{const x=await api('/sessions/'+sid()+'/state');incoming(x);setError('');}
- catch(e){if(['UNAUTHENTICATED','SESSION_NOT_FOUND','NOT_MEMBER','FORBIDDEN'].includes(e.code)){if(e.code==='UNAUTHENTICATED')sessionStorage.removeItem(storage('token'));sessionStorage.removeItem(storage('sid'));state=null;render();}setError(e.code?e.message:'연결을 확인 중입니다. 접수 여부는 서버 상태로 확인합니다.');}finally{polling=false;}}
-async function ensureQR(){if(role==='player'||!state?.sid||!state.joinUrl||state.previewOnly)return;if(qrSid===state.sid)return;qrSid=state.sid;qrError=false;if(qrUrl)URL.revokeObjectURL(qrUrl);qrUrl=null;try{const r=await fetch('/api/v1/sessions/'+state.sid+'/qr',{headers:{Authorization:'Bearer '+getToken()}});if(!r.ok)throw Error();qrUrl=URL.createObjectURL(await r.blob());}catch{qrError=true;}render();}
-function switchRole(r){role=r;chosen=null;pending=null;confirmCancel=false;renderKey='';setError('');document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('active',b.dataset.role===role));if(previewMode){state=null;render();if(previewSid&&previewToken)refresh();return;}state=null;render();if(sid()&&getToken())refresh();else if(role==='host'&&getToken())getPacks();}
-async function getPacks(){try{[packList,sessionList]=await Promise.all([api('/packs'),api('/sessions')]);render();}catch(e){setError(e.message);}}
+async function refresh(){if(polling||busy)return;const epoch=viewEpoch;
+ if(previewMode){if(!previewSid||!previewToken)return;polling=true;try{const x=await previewApi('/sessions/'+previewSid+'/state?view='+(role==='player'?'player':'host'));if(epoch!==viewEpoch)return;incoming(x);setError('');}catch(e){if(epoch!==viewEpoch)return;if(['UNAUTHENTICATED','SESSION_NOT_FOUND','FORBIDDEN'].includes(e.code)){previewMode=false;previewToken=null;previewSid=null;state=null;render();}setError(e.code?e.message:'미리보기 연결을 확인 중입니다.');}finally{polling=false;}return;}
+ if(!sid()||!getToken())return;polling=true;try{const x=await api('/sessions/'+sid()+'/state');if(epoch!==viewEpoch)return;incoming(x);setError('');}
+ catch(e){if(epoch!==viewEpoch)return;if(['UNAUTHENTICATED','SESSION_NOT_FOUND','NOT_MEMBER','FORBIDDEN'].includes(e.code)){if(e.code==='UNAUTHENTICATED')await clearAuth();sessionStorage.removeItem(storage('sid'));state=null;render();}setError(e.code?e.message:'연결을 확인 중입니다. 접수 여부는 서버 상태로 확인합니다.');}finally{polling=false;}}
+async function ensureQR(){if(role==='player'||!state?.sid||!state.joinUrl||state.previewOnly)return;if(qrSid===state.sid)return;qrSid=state.sid;qrError=false;if(qrUrl)URL.revokeObjectURL(qrUrl);qrUrl=null;try{const r=await fetch('/api/v1/sessions/'+state.sid+'/qr',{headers:{Authorization:'Bearer '+await bearer()}});if(!r.ok)throw Error();qrUrl=URL.createObjectURL(await r.blob());}catch{qrError=true;}render();}
+function switchRole(r){viewEpoch++;role=r;chosen=null;pending=null;confirmCancel=false;renderKey='';setError('');document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('active',b.dataset.role===role));if(previewMode){state=null;render();if(previewSid&&previewToken)refresh();return;}state=null;render();if(sid()&&getToken())refresh();else if(role==='host'&&getToken())getPacks();}
+async function getPacks(){const epoch=viewEpoch;try{const lists=await Promise.all([api('/packs'),api('/sessions')]);if(epoch!==viewEpoch)return;[packList,sessionList]=lists;render();}catch(e){if(epoch!==viewEpoch)return;if(authMode==='firebase_emulator'&&['FORBIDDEN','UNAUTHENTICATED'].includes(e.code)){await clearAuth();state=null;render();}setError(e.message);}}
 function previewBanner(){if(!previewMode)return '';return '<div class="demo-banner" role="region" aria-label="모의 데이터 미리보기 안내"><div><strong>모의 데이터 미리보기 전용 모드</strong><span>실제 참여자 수집 불가 · 서버 영구 저장 안 됨 · 가상 참여자 6명(체험자 1 + 모의 5)</span></div><div class="demo-actions"><button data-action="preview-reset">새 모의 세션</button><button data-action="preview-exit">미리보기 종료</button></div></div>';}
 function previewEntryCard(){if(!previewAvailable||previewMode)return '';return '<section class="card demo-box"><p class="kicker">PRIVATE PREVIEW ONLY · 데모 전용</p><h2 class="sp">모의 데이터 미리보기 모드</h2><p class="muted sp">HOST_KEY나 Firebase 설정 없이 가상 참여자 6명(체험자 1 + 모의 5)으로 교육생·강사·프로젝터 화면을 확인합니다. 실제 참여자 수집 및 영구 저장은 차단됩니다.</p><button class="dark sp" style="width:100%" data-action="preview-start">모의 데이터 미리보기 시작 (데모 전용)</button></section>';}
 const pbar=()=>'<div class="row"><span class="round-c">ROUND '+(state.round?.index??0)+' / '+state.settings.roundCount+'</span><span class="timer timerLive">'+timeLabel()+'</span></div><div class="progress">'+Array.from({length:state.settings.roundCount},(_,i)=>'<span class="'+(i+1<state.round?.index?'done':i+1===state.round?.index?'current':'')+'"></span>').join('')+'</div>';
@@ -42,7 +59,7 @@ function entryPlayer(){return '<div class="phone"><section class="card"><span cl
 function player(){if(!state){return previewMode?'<div class="phone"><section class="card"><h2>모의 세션을 불러오는 중입니다.</h2><button data-rolego="host" class="primary sp">강사 화면으로</button></section></div>':entryPlayer();}const me=state.me;if(!me)return entryPlayer();if(state.phase==='CANCELLED')return '<div class="card"><h2>세션이 종료되었어요.</h2><button data-action="'+(previewMode?'preview-reset':'leave')+'" class="primary sp">'+(previewMode?'새 모의 세션':'다시 입장')+'</button></div>';if(state.phase==='LOBBY')return '<div class="phone"><section class="card"><span class="badge">'+esc(me.name)+'</span><h1 class="sp">시작을 기다리고 있어요.</h1><p class="muted sp">'+esc(state.pack.title)+' · 가상 팩</p><div class="banner">강사가 시작하면 게임이 열립니다.</div>'+(previewMode?'<button class="dark sp" style="width:100%" data-rolego="host">강사 화면에서 게임 시작하기</button>':'')+board()+'</section></div>';
 if(state.phase==='FINISHED')return '<div class="phone"><section class="card"><span class="badge">COMPLETE</span><h1 class="sp">오늘의 실천을<br>하나 더 기억해요.</h1>'+board()+'<h3 class="sp">다음 업무에서 기억할 행동 한 가지</h3><div class="practice-list">'+me.board.map(t=>'<button data-practice="'+escA(t.id)+'" class="'+(me.practice===t.id?'chosen':'')+'">'+esc(t.label)+'</button>').join('')+'</div><p class="muted sp">'+(me.practice?'선택이 저장됐어요.':'행동을 하나 선택해 주세요.')+'</p><button class="primary sp" data-action="'+(previewMode?'preview-reset':'leave')+'">'+(previewMode?'새 모의 세션':'마무리')+'</button></section></div>';
 return '<div class="phone"><section class="card"><span class="tag">'+esc(me.name)+'</span>'+pbar()+scenario()+board()+'<div class="actions"><button data-action="pass" '+(me.receipt||pending||state.phase!=='ROUND_OPEN'?'disabled':'')+'>이번에는 패스</button><button class="primary" data-action="submit" '+(me.receipt||(!chosen&&!pending)||state.phase!=='ROUND_OPEN'?'disabled':'')+'>'+(pending?'접수 재확인':'선택 제출')+'</button></div><div class="status" role="status">'+(state.phase==='ROUND_OPEN'?(me.receipt?'응답 접수 완료 · 공개를 기다려요.':'관련 실천 행동 한 가지를 선택하세요.'):state.phase==='ROUND_CLOSED'?'마감됐어요. 해설 공개를 기다려요.':'강사의 다음 상황을 기다립니다.')+'</div>'+feedback()+'</section></div>';}
-function login(){return '<div class="phone"><div class="card"><h1>강사 시작</h1><p class="muted sp">로컬 서버의 터미널에 표시된 시연 전용 강사 키(또는 설정된 HOST_KEY)를 입력하세요.</p><form id="login"><label>강사 키<input name="key" type="password" autocomplete="off" required></label><button class="primary" type="submit" style="width:100%">강사 로그인</button></form></div>'+previewEntryCard()+'</div>';}
+function login(){if(authMode==='pending'||authMode==='error')return '<div class="card"><h1>강사 화면</h1><p class="muted">인증 설정을 확인 중입니다. 연결이 실패하면 새로고침하세요.</p></div>';if(authMode==='firebase_emulator')return '<div class="phone"><div class="card"><h1>강사 로그인</h1><p class="muted sp">로컬 Firebase 에뮬레이터용 승인된 테스트 계정으로 로그인하세요. 실제 계정 정보를 입력하지 마세요.</p><form id="login"><label>테스트 이메일<input name="email" type="email" autocomplete="off" required></label><label>테스트 비밀번호<input name="password" type="password" autocomplete="off" required></label><button class="primary" type="submit" style="width:100%">강사 로그인</button></form></div></div>';return '<div class="phone"><div class="card"><h1>강사 시작</h1><p class="muted sp">로컬 서버의 터미널에 표시된 시연 전용 강사 키(또는 설정된 HOST_KEY)를 입력하세요.</p><form id="login"><label>강사 키<input name="key" type="password" autocomplete="off" required></label><button class="primary" type="submit" style="width:100%">강사 로그인</button></form></div>'+previewEntryCard()+'</div>';}
 function createPreview(){return '<div class="card"><p class="kicker">PREVIEW DEMO · 모의 전용</p><h1 class="sp">모의 교실 열기</h1><p class="muted sp">가상 참여자 6명(체험자 1 + 모의 5)으로 동작하며 실제 참여자 수집과 저장은 비활성화됩니다.</p><form id="preview-create"><div class="field"><label for="preview-pack">콘텐츠 팩</label><select id="preview-pack" name="packId" required>'+previewPacks.map(p=>'<option value="'+escA(p.id)+'">'+esc(p.title)+'</option>').join('')+'</select></div><div class="cfg"><label>라운드 <select name="roundCount"><option>8</option><option>5</option><option>6</option><option>7</option></select></label><label>시간 <select name="durationSec"><option>30</option><option>15</option><option>60</option></select></label><label><input type="checkbox" name="manualClose" style="width:auto;min-height:auto"> 수동 마감</label></div><button class="primary sp" type="submit" '+(!previewPacks.length?'disabled':'')+'>모의 세션 만들기</button></form></div>';}
 function create(){return '<div class="card"><h1>교실 열기</h1><p class="muted sp">모든 팩은 교육용 가상 초안입니다. 운영에 사용하지 마세요.</p><form id="create"><div class="field"><label for="pack">콘텐츠 팩</label><select id="pack" name="packId" required>'+packList.map(p=>'<option value="'+escA(p.id)+'">'+esc(p.title)+'</option>').join('')+'</select></div><div class="cfg"><label>라운드 <select name="roundCount"><option>8</option><option>5</option><option>6</option><option>7</option></select></label><label>시간 <select name="durationSec"><option>15</option><option>30</option><option>60</option></select></label><label><input type="checkbox" name="manualClose" style="width:auto;min-height:auto"> 수동 마감</label></div><button class="primary sp" type="submit" '+(!packList.length?'disabled':'')+'>세션 만들기</button></form><h3 class="sp">저장된 세션</h3><div class="practice-list">'+sessionList.map(s=>'<button data-resume="'+escA(s.sid)+'">'+esc(s.title)+' · '+esc(s.code)+' · '+esc(s.phase)+'</button>').join('')+'</div><button class="sp" data-action="logout">로그아웃</button></div>';}
 function qrCard(){if(state?.previewOnly){return '<div class="qr"><p class="muted"><strong>미리보기 전용</strong><br><small>실제 참여자 수집 불가<br>가상 참여자 6명 연결됨</small></p></div><div class="code">DEMO00</div><p class="muted" style="text-align:center">모의 데이터 미리보기 모드에서는 외부 참가 링크·QR을 발급하지 않습니다.</p>';}return '<div class="qr actual">'+(qrUrl?'<img src="'+escA(qrUrl)+'" alt="참가용 QR 코드">':qrError?'<p class="muted">QR 생성 미지원<br>코드/링크로 입장해 주세요.</p>':'<p class="muted">QR 준비 중</p>')+'</div><div class="code">'+esc(state.code)+'</div><p class="link" style="text-align:center">'+esc(state.joinUrl||'')+'</p>';}
@@ -58,7 +75,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(d.action==='preview-exit'){try{if(previewToken)await previewApi('/logout','POST',{});}catch{}previewMode=false;previewToken=null;previewSid=null;state=null;chosen=null;pending=null;confirmCancel=false;renderKey='';render();return;}
  if(d.action==='leave'){sessionStorage.removeItem(storage('sid'));state=null;chosen=null;pending=null;confirmCancel=false;render();if(role==='host')await getPacks();return;}
  if(d.resume){sessionStorage.setItem(storage('sid'),d.resume);state=null;renderKey='';return;}
- if(d.action==='logout'){await api('/auth/logout','POST',{});sessionStorage.removeItem(storage('token'));sessionStorage.removeItem(storage('sid'));state=null;render();return;}
+ if(d.action==='logout'){if(authMode!=='firebase_emulator')await api('/auth/logout','POST',{});await clearAuth();sessionStorage.removeItem(storage('sid'));state=null;render();return;}
  if(d.preview==='simulate-bots'&&previewMode&&previewSid&&state?.round?.rid){await previewApi('/sessions/'+previewSid+'/rounds/'+state.round.rid+'/simulate-bots','POST',{});}
  else if(d.command){if(d.command==='cancel'&&!confirmCancel){confirmCancel=true;render();return;}confirmCancel=false;if(previewMode){const x=await previewApi('/sessions/'+previewSid+'/command','POST',{action:d.command,expectedRevision:state.revision,roundId:state.round?.rid,seconds:5});incoming(role==='player'?x.playerState:x.hostState);}else{await api('/sessions/'+sid()+'/command','POST',{action:d.command,expectedRevision:state.revision,roundId:state.round?.rid,seconds:5});}}
  else if(d.action==='submit'||d.action==='pass'){if(!pending){pending={type:d.action==='pass'?'pass':'select',tileId:d.action==='pass'?null:chosen,idempotencyKey:crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36)};}if(previewMode){await previewApi('/sessions/'+previewSid+'/rounds/'+state.round.rid+'/submit','POST',pending);}else{await api('/sessions/'+sid()+'/rounds/'+state.round.rid+'/submit','POST',pending);}pending=null;}
@@ -66,11 +83,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  setError('');
  }catch(e){setError(e.message);if(e.code&&e.code!=='INTERNAL')pending=null;}finally{busy=false;refresh();}});
 document.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const f=new FormData(e.target);try{
+ if(!['local','firebase_emulator'].includes(authMode))throw Error('인증 설정을 확인한 후 다시 시도해 주세요.');
  if(e.target.id==='preview-create'){const x=await previewApi('/sessions','POST',{packId:f.get('packId'),roundCount:Number(f.get('roundCount')),durationSec:Number(f.get('durationSec')),manualClose:f.get('manualClose')==='on'});previewSid=x.hostState.sid;renderKey='';incoming(x.hostState);}
- else if(e.target.id==='login'){const x=await api('/auth/host','POST',{key:String(f.get('key'))},false);sessionStorage.setItem(storage('token'),x.token);await getPacks();}
- else if(e.target.id==='join'){if(!getToken()){let x=await api('/auth/guest','POST',{},false);sessionStorage.setItem(storage('token'),x.token);}let x=await api('/sessions/join','POST',{code:String(f.get('code'))});sessionStorage.setItem(storage('sid'),x.sid);incoming(x);}
+ else if(e.target.id==='login'){
+  if(authMode==='firebase_emulator'){
+   if(!firebaseClient)throw Error('인증 초기화를 기다려 주세요.');
+   try{await firebaseClient.hostSignIn(String(f.get('email')),String(f.get('password')));await api('/packs');}
+   catch{await clearAuth();throw Error('승인된 로컬 테스트 강사 계정을 확인해 주세요.');}
+  }else{const x=await api('/auth/host','POST',{key:String(f.get('key'))},false);sessionStorage.setItem(storage('token'),x.token);}
+  await getPacks();}
+ else if(e.target.id==='join'){if(!getToken()){if(authMode==='firebase_emulator'){if(!firebaseClient)throw Error('인증 초기화를 기다려 주세요.');await firebaseClient.guestSignIn();}else{let x=await api('/auth/guest','POST',{},false);sessionStorage.setItem(storage('token'),x.token);}}let x=await api('/sessions/join','POST',{code:String(f.get('code'))});sessionStorage.setItem(storage('sid'),x.sid);incoming(x);}
  else if(e.target.id==='create'){let x=await api('/sessions','POST',{packId:f.get('packId'),roundCount:Number(f.get('roundCount')),durationSec:Number(f.get('durationSec')),manualClose:f.get('manualClose')==='on'});sessionStorage.setItem(storage('sid'),x.sid);incoming(x);}
- setError('');}catch(err){setError(err.message);if(err.code==='UNAUTHENTICATED')sessionStorage.removeItem(storage('token'));}finally{busy=false;refresh();}});
+ setError('');}catch(err){setError(err.message);if(err.code==='UNAUTHENTICATED')await clearAuth();}finally{busy=false;refresh();}});
 switchRole(role);
 probeRuntime();
 setInterval(refresh,1500);setInterval(()=>{document.querySelectorAll('.timerLive').forEach(el=>{el.textContent=timeLabel();el.classList.toggle('low',state?.phase==='ROUND_OPEN'&&rem()!==null&&rem()<=5);});},250);
