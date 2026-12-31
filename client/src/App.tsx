@@ -3,6 +3,8 @@ import { HostScreen } from './components/HostScreen';
 import { ContentWorkbench } from './components/ContentWorkbench';
 import { CandidateRevision } from './components/CandidateRevision';
 import { LearnerReview } from './components/LearnerReview';
+import { TeamBingo } from './components/TeamBingo';
+import { AggregateExport } from './components/AggregateExport';
 import { PlayerScreen } from './components/PlayerScreen';
 import { PreviewBanner } from './components/PreviewBanner';
 import { ProjectorScreen } from './components/ProjectorScreen';
@@ -140,6 +142,9 @@ export function App(props: AppProps = {}) {
             onSwitchRole={controller.switchRole}
           />
         )}
+
+        {controller.role === 'host' && !controller.state && (controller.previewAvailable || controller.authSignedIn) && <TeamBingo />}
+        {controller.role === 'host' && controller.state?.role==='host' && controller.state.phase==='FINISHED' && controller.state.practiceCollection==='closed' && <AggregateExport state={controller.state} />}
 
         {controller.role === 'host' && !controller.state && (
           (controller.contentWorkbenchAvailable && controller.authMode === 'local' && controller.authSignedIn && !controller.previewMode)
