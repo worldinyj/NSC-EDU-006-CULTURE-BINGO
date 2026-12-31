@@ -1,0 +1,8 @@
+{
+ "app":"NSC-EDU-006","mode":"synthetic_loopback_only","releaseBase":"0.5.3-dev",
+ "baseCommit":"3fa65278a567aaef405801f05bd0a95e654e80a0",
+ "componentReuse":{"unchanged":6,"adapted":4,"unchangedApiTypes":1},
+ "validation":{"syntheticPreviouslyExisting":19,"http":3,"independentHttp":6,"practiceBackend":2,"independentReactSecurity":5,"realHttpReactDom":2,"totalPassed":37,"totalFailed":0,"existingAppRegressionPassed":247,"existingAppRegressionFailed":0,"typescript":"pass","esbuild":"pass","existingAppBuild":"pass","existingAppLint":"pass"},
+ "rehearsals":[{"host":1,"players":8,"projector":1,"rounds":5,"submissions":40,"preRevealChecks":50,"practiceChoices":8,"practiceDistribution":"withheld","postClose":"denied_stale_view_cleared"},{"host":1,"players":10,"projector":1,"rounds":5,"submissions":50,"preRevealChecks":60,"practiceChoices":10,"practiceDistribution":"5/5","postClose":"denied_stale_view_cleared"}],
+ "actualIapVerified":false,"actualBrowserOrDeviceVerified":false,"cloudActions":0,"billingActions":0,"actualApprovals":0,"deployAllowed":false,"requirementProgress":{"P0":90.9,"P1":66.7}
+}
