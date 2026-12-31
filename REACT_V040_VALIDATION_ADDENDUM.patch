@@ -1,0 +1,337 @@
+diff --git a/FIREBASE_MULTI_INSTANCE_VALIDATION_v0.3.2.md b/FIREBASE_MULTI_INSTANCE_VALIDATION_v0.3.2.md
+new file mode 100644
+index 0000000..8366c95
+--- /dev/null
++++ b/FIREBASE_MULTI_INSTANCE_VALIDATION_v0.3.2.md
+@@ -0,0 +1,37 @@
++# CULTURE BINGO v0.3.2-dev — 독립 Node 프로세스 2대 부하 검증
++
++## 범위
++- 기준 GitHub: `dev/client-auth-v0.3.2` (commit `4c81c808568335e70b2f27d761075b19beacfeba`), 검증된 코드와 동일한 Git tree.
++- **백엔드 구현은 변경하지 않음.** 독립 회귀 테스트 및 이 결과 보고서만 추가.
++- Node 프로세스 2대(각각 별도 FirestoreGameRepository, 입장 큐와 요청 제한), 동일한 loopback Auth/Firestore Emulator, 가상 교육생 계정 100명. 실제 클라우드 또는 실제 종사자 정보 사용 없음.
++- 2대가 독립적인 실제 OS 프로세스이고 DB 에뮬레이터는 공동으로 사용. 실제 다중 클라우드 호스트, 글로벌 분산 요청 제한, 로드 밸런서, 네트워크/장애조치, 물리적 스마트폰은 검증하지 않았음.
++
++## 측정 결과 — 2026-12-31 KST
++
++| 항목 | 결과 |
++|---|---|
++| 100명 첫 동시 입장 (두 프로세스에 50명씩) | HTTP 200 100/100, 7.292초 |
++| 입장 재시도 | 0건 |
++| 100명 동시 응답 (프로세스 교차 분산) | HTTP 200 100/100, 0.557초 |
++| 서로 다른 가명 및 정확한 정원 | 가명 100개, 서버 참가자 100명 |
++| 101번째 교육생 | 409 SESSION_FULL |
++| 교차 서버 재입장 | 같은 가명과 9칸 빙고 보드 복원 |
++| 교차 서버 제출 재시도 / 내용 변경 | 동일 요청 200, 다른 유효 요청 409 ALREADY_SUBMITTED |
++| 한 서버 재시작, 다른 서버 계속 동작 | 참가자 100명, 마감 및 공개 전 정답 비공개 유지 |
++| 다른 서버에서 해설 공개 / 집계 | 정확히 100개 응답과 B01 집계 100 |
++| 통합 테스트 | **1/1 통과** (Node 테스트 프로세스 exit 0) |
++
++첫 실행에서는 100명 입장 10.033초, 100명 응답 0.587초로 성공했으나 테스트의 변경 요청 idempotency key 길이가 규격 미달(7자)로 400이 반환되었음. 테스트 데이터를 9자 유효 키로 고쳐 최종 위 검증을 통과. 서버 코드 수정 없음.
++
++기존 단일 프로세스 입장 2.470초와 비교하여 두 프로세스 입장이 더 느림. 실험 환경·동일 DB의 공유 roster 문서 트랜잭션 경합에 영향을 받을 수 있는 것으로 추정하며, 이 결과만으로 실제 운영 성능을 보장하지 않음. 두 실행에서 첫 입장 100/100이었으므로 현 단계에서 서버 로직 변경 대신 재현 가능한 회귀 테스트를 추가.
++
++## 실행
++Java 21 + Firebase CLI 15.39.0 + Node 24 및 프로젝트 의존성 설치 후, 에뮬레이터를 로컬로만 실행:
++```bash
++firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \
++  'node --test --test-timeout=180000 firebase-multi-instance.integration.mjs'
++```
++테스트는 2개 Node 자식 프로세스를 loopback에서 동적 포트로 기동하고 종료한다. 실행 환경에 실제 클라우드 관련 서비스 계정 credential 변수가 설정돼 있으면 기존 fail-closed 가드에 따라 중단된다. 기존 테스트와 같이 Firebase CLI는 테스트 스크립트 자체가 exit 0이고 종료 로그가 나타난 뒤에도 CLI 수준 종료 오류를 보고함. 전체 CLI 종료 상태는 성공으로 간주하지 않았음.
++
++## 개발 권장사항
++React v0.4.0의 독립 개발 완료 이후 본 테스트와 보고서를 별도 개발 브랜치에서 반영. 실제 교육장 모바일/QR 및 네트워크 실측, 다중 클라우드 환경 전역 요청 제한과 회복력 검증은 실제 서비스 프로젝트 승인 후 수행. 이 로컬 에뮬레이터 테스트만으로 운영 배포를 승인하거나 안전문화 개인 평가 용도로 사용하지 않음.
+diff --git a/docs/RECONNECT_VALIDATION_v0.4.0-dev.md b/docs/RECONNECT_VALIDATION_v0.4.0-dev.md
+new file mode 100644
+index 0000000..73bc65d
+--- /dev/null
++++ b/docs/RECONNECT_VALIDATION_v0.4.0-dev.md
+@@ -0,0 +1,26 @@
++# CULTURE BINGO v0.4.0-dev — 통신 장애 복구 검증
++
++2026-12-31. AI Studio v0.4.0-dev 소스는 GitHub archive branch `dev/react-ui-v0.4.0-archive`의 `REACT_V040_SOURCE.patch` (commit 502591b, SHA-256 e6cb0dfe3d263f910194af64f5f348f049f3327f31d1cf33043f4f80498c4bd7)를 기준 커밋 `4c81c808568335e70b2f27d761075b19beacfeba`에 적용해 복원했다. 29개 변경 파일, 총 90개 파일. 독립 Node 환경에서 npm ci, build, test 27/27 성공.
++
++## TRD T09/T16 장애 복구
++React 19 + happy-dom + 실제 로컬 HTTP 서버를 이용한 통합 테스트. 2개의 독립 가상 교육생과 가상 강사. 각각 테스트 브라우저 프로필의 동일 세션 저장소를 유지해 React를 재마운트함. 실제 휴대폰·LTE·교실 Wi-Fi나 물리 QR은 미검증.
++
++| 상태 | 실제 시험 | 결과 |
++|---|---|---|
++| A 서버 접수, 클라이언트 응답 유실 | 실제 서버에 제출을 전달하고 HTTP 성공 후 브라우저 쪽 transport에서만 응답을 버림. 상태 조회도 차단 | 서버 1회 접수, 클라이언트는 접수 재확인. 허위 완료 없음 |
++| A 마감 후 재연결 | 동일 프로필/인증 저장소로 React 재마운트 | 같은 9칸의 순서, 같은 원래 receipt 시간, 선택 상태와 제출 잠금 복구, 총수 1; 재전송 없음 |
++| B 제출이 서버에 미도달 | transport가 요청을 보내지 않고 연결 오류 | 서버 응답 수 0, receipt 없음, 허위 접수 완료 없음 |
++| B 마감 후 재연결 | 동일 프로필로 재마운트 | 같은 9칸, 제출 비활성화, 접수 없음 유지 |
++| B 공개 후 다음 라운드 | 새 라운드에서 React 재마운트 | 이전 선택 자동 재전송 없음, 제출 요청은 최초 1회(서버 전달 0회), 접수 수 0 |
++| 프로젝터 비공개 | AI Studio v0.4.0 실제 브라우저에서 6/6, 마감-공개 사이 조회 | 답안, 분포, 해설 미표시; 공개 후 해설 표시; 다음 라운드 다른 상황 및 0/6 초기화 |
++
++신규 통합 테스트 1/1 통과. 기존 대역 기반 idempotency 재시도 테스트보다 실제 서버의 접수 여부 차이를 검증하도록 확장했다. 애플리케이션 소스 로직은 수정하지 않았다. 기존 v0.3.2의 두 프로세스 에뮬레이터 테스트와 보고서도 그대로 복사했다(이전 결과는 v0.3.2에 대한 것임).
++
++실행: `npm run build`, `node --test --test-name-pattern='React reconnect recovery' react-ui.test.mjs`, `npm test`.
++
++## v0.4.0-dev 통합 재검증 (원본 UI + 신규 검증 테스트)
++- 전체 npm 회귀 테스트 **28/28**, TypeScript/esbuild 빌드 성공.
++- 실제 Auth + Firestore Emulator 테스트 2/2 (Web SDK, 독립 Node 프로세스 2개).
++- 100명 분산 동시 입장 100/100, 6.723초, 재시도 0건. 100명 분산 동시 제출 100/100, 0.533초. 교차 서버 정원/동일 보드/중복 제출/서버 재시작/정확한 집계 통과.
++- Firebase CLI v15.39.0 테스트 스크립트 exit 0, 그러나 에뮬레이터 종료 후 CLI 전체 exit 2 (기존과 같은 CLI 종료 오류). 실기 테스트 결과와 CLI 종료 상태를 구분.
++- 실제 기기와 운영 네트워크 미검증; 신규 클라우드 프로젝트 및 운영 배포 없음.
+diff --git a/firebase-multi-instance.integration.mjs b/firebase-multi-instance.integration.mjs
+new file mode 100644
+index 0000000..6e6a995
+--- /dev/null
++++ b/firebase-multi-instance.integration.mjs
+@@ -0,0 +1,127 @@
++/**
++ * Two independent Node processes, each with its own admission queue and rate limits,
++ * sharing a single local Auth + Firestore Emulator. Never connects to production.
++ * firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \
++ *   'node --test --test-timeout=180000 firebase-multi-instance.integration.mjs'
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { fork } from 'node:child_process';
++import { randomUUID } from 'node:crypto';
++import { once } from 'node:events';
++import { fileURLToPath } from 'node:url';
++import { initEmulatorAdmin } from './firebase-emulator-guard.mjs';
++import { createServer, loadPacks } from './server.mjs';
++import { createFirebaseAuthVerifier } from './firebase-auth-adapter.mjs';
++import { FirestoreGameRepository } from './firestore-repository.mjs';
++
++if (process.argv.includes('--worker')) {
++  const admin = initEmulatorAdmin();
++  const repo = new FirestoreGameRepository({db:admin.db,packs:loadPacks()});
++  const { server } = createServer({
++    baseUrl:'http://127.0.0.1:3000',previewDemoMode:false,
++    emulatorAdapter:{
++      projectId:admin.config.projectId, authEmulatorHost:admin.config.authEmulatorHost,
++      repo, verifyBearerToken:createFirebaseAuthVerifier({auth:admin.auth,isInstructorAllowed:uid=>repo.isInstructorAllowed(uid)}),
++    }
++  });
++  server.listen(0,'127.0.0.1',()=>process.send({port:server.address().port,pid:process.pid}));
++  process.once('disconnect',()=>server.close(async()=>{await admin.close();process.exit(0);}));
++  process.once('SIGTERM',()=>server.close(async()=>{await admin.close();process.exit(0);}));
++} else {
++  test('100 real emulator guests across two independent Node processes: atomic roster, retry, immutable submission, restart', async t=>{
++    const admin=initEmulatorAdmin({env:{...process.env,FIREBASE_EMULATOR_MODE:'1',FIREBASE_PROJECT_ID:'demo-nsc-edu-006'}});
++    const children=[];
++    t.after(async()=>{
++      for(const child of children) if(child.exitCode===null&&child.signalCode===null) {
++        child.kill('SIGTERM');
++        const timer=setTimeout(()=>child.kill('SIGKILL'),3000);
++        await once(child,'exit').catch(()=>{});
++        clearTimeout(timer);
++      }
++      await admin.close();
++    });
++    async function boot(){
++      const child=fork(fileURLToPath(import.meta.url),['--worker'],{
++        execArgv:[],env:{...process.env,FIREBASE_EMULATOR_MODE:'1',FIREBASE_PROJECT_ID:admin.config.projectId},
++        stdio:['ignore','ignore','inherit','ipc']
++      });
++      children.push(child);
++      let ready;
++      await new Promise((resolve,reject)=>{
++        const timer=setTimeout(()=>reject(new Error('Worker failed to boot')),15000);
++        child.once('error',e=>{clearTimeout(timer);reject(e)});
++        child.once('exit',code=>{clearTimeout(timer);reject(new Error('Worker exited '+code));});
++        child.once('message',msg=>{clearTimeout(timer);ready=msg;resolve()});
++      });
++      return {child,pid:ready.pid,base:'http://127.0.0.1:'+ready.port+'/api/v1'};
++    }
++    const [a,b]=await Promise.all([boot(),boot()]);
++    assert.notEqual(a.pid,b.pid);
++    console.info('Independent Node PIDs:',a.pid,b.pid);
++    const signup=async(data={})=>{
++      const r=await fetch('http://'+admin.config.authEmulatorHost+'/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-fake-key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true,...data})});
++      assert.equal(r.status,200);return r.json();
++    };
++    const host=await signup({email:randomUUID()+'@demo.invalid',password:'synthetic-test-password'});
++    const roster=await Promise.all(Array.from({length:100},()=>signup()));
++    const extra=await signup();
++    const repo=new FirestoreGameRepository({db:admin.db,packs:loadPacks()});
++    await repo.setInstructorAllowlist(host.localId);
++    const req=async(worker,path,method='GET',body,token=host.idToken)=>{
++      const response=await fetch(worker.base+path,{method,headers:{Authorization:'Bearer '+token,...(body!==undefined?{'Content-Type':'application/json'}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});
++      return {status:response.status,data:await response.json()};
++    };
++    const counts=rs=>rs.reduce((x,r)=>(x[r.status]=(x[r.status]||0)+1,x),{});
++    const created=await req(a,'/sessions','POST',{packId:'BINGO-DEMO-001',roundCount:5,durationSec:60});
++    assert.equal(created.status,201);
++    const {sid,code}=created.data;
++    const start=performance.now();
++    const first=await Promise.all(roster.map((g,i)=>req(i%2?a:b,'/sessions/join','POST',{code},g.idToken)));
++    console.info('100 cross-process first joins:',JSON.stringify(counts(first)),'elapsed ms:',Math.round(performance.now()-start));
++    const responses=first.slice();
++    let retryCount=0;
++    for(let attempt=0;attempt<3;attempt++){
++      const missing=responses.map((r,i)=>r.status===503&&r.data.error?.code==='JOIN_BUSY'?i:-1).filter(i=>i!==-1);
++      if(!missing.length)break;
++      retryCount+=missing.length;
++      await new Promise(r=>setTimeout(r,150*(attempt+1)));
++      await Promise.all(missing.map(async i=>{responses[i]=await req(i%2?b:a,'/sessions/join','POST',{code},roster[i].idToken);}));
++    }
++    console.info('100 cross-process final joins:',JSON.stringify(counts(responses)),'retries:',retryCount,'elapsed ms:',Math.round(performance.now()-start));
++    assert.ok(responses.every(r=>r.status===200),'Every valid participant must join successfully with bounded retry.');
++    assert.equal(new Set(responses.map(r=>r.data.me.name)).size,100);
++    const hostState=await req(b,'/sessions/'+sid+'/state');
++    assert.equal(hostState.data.participants,100);
++    const repeat=await req(a,'/sessions/join','POST',{code},roster[0].idToken);
++    assert.equal(repeat.status,200);
++    assert.equal(repeat.data.me.name,responses[0].data.me.name);
++    assert.deepEqual(repeat.data.me.board,responses[0].data.me.board);
++    const capacity=await req(b,'/sessions/join','POST',{code},extra.idToken);
++    assert.equal(capacity.status,409);assert.equal(capacity.data.error.code,'SESSION_FULL');
++    const opened=await req(b,'/sessions/'+sid+'/command','POST',{action:'start',expectedRevision:hostState.data.revision});
++    assert.equal(opened.status,200);
++    const rid=opened.data.round.rid,submit='/sessions/'+sid+'/rounds/'+rid+'/submit';
++    const before=performance.now();
++    const answers=await Promise.all(roster.map((g,i)=>req(i%2?b:a,submit,'POST',{type:'select',tileId:'B01',idempotencyKey:'multi-round-'+i},g.idToken)));
++    console.info('Cross-process submissions:',JSON.stringify(counts(answers)),'elapsed ms:',Math.round(performance.now()-before));
++    assert.ok(answers.every(r=>r.status===200));
++    const same=await req(b,submit,'POST',{type:'select',tileId:'B01',idempotencyKey:'multi-round-0'},roster[0].idToken);
++    assert.equal(same.status,200);
++    const different=await req(b,submit,'POST',{type:'pass',idempotencyKey:'changed-0'},roster[0].idToken);
++    assert.equal(different.status,409);assert.equal(different.data.error.code,'ALREADY_SUBMITTED');
++    // Restart one independent process; the other remains live.
++    const stopped=once(a.child,'exit');a.child.kill('SIGTERM');await stopped;
++    const c=await boot();assert.notEqual(c.pid,a.pid);
++    const st=await req(c,'/sessions/'+sid+'/state');
++    assert.equal(st.status,200);assert.equal(st.data.participants,100);
++    assert.equal(st.data.round.reveal,undefined);
++    const closed=await req(c,'/sessions/'+sid+'/command','POST',{action:'close',expectedRevision:st.data.revision,roundId:rid});
++    assert.equal(closed.status,200);
++    const revealed=await req(b,'/sessions/'+sid+'/command','POST',{action:'reveal',expectedRevision:closed.data.revision,roundId:rid});
++    assert.equal(revealed.status,200);
++    assert.equal(revealed.data.round.reveal.aggregate.counts.B01,100);
++    assert.equal(revealed.data.round.reveal.aggregate.submitted,100);
++    console.info('Cross-process recovery, exact roster, immutable submission and reveal: PASS');
++  });
++}
+diff --git a/react-ui.test.mjs b/react-ui.test.mjs
+index 41ec188..2a2251b 100644
+--- a/react-ui.test.mjs
++++ b/react-ui.test.mjs
+@@ -819,3 +819,124 @@ test('React UI renders untrusted strings as inert text (XSS safe) and preserves
+   assert.ok(env.container.textContent.includes(malicious), 'Escaped string should appear safely as literal text');
+ });
+ 
++
++// TRD T09/T16: two distinct failure boundaries, real local HTTP server and React DOM.
++// No actual users or external Firebase endpoints; synthetic identities only.
++test('React reconnect recovery: committed response lost versus request never delivered, same board/receipt and no next-round replay', async t => {
++  const {server}=createServer({hostKey:'synthetic-reconnect-test-key',previewDemoMode:false});
++  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
++  t.after(()=>new Promise(resolve=>server.close(resolve)));
++  const baseUrl='http://127.0.0.1:'+server.address().port;
++  const real=makeServerTransport(baseUrl);
++  const host=(await real.api('/auth/host',{method:'POST',data:{key:'synthetic-reconnect-test-key'}})).token;
++  const session=await real.api('/sessions',{method:'POST',token:host,data:{packId:'BINGO-DEMO-001',roundCount:5,durationSec:60,manualClose:true}});
++  const sid=session.sid;
++  const first=(await real.api('/auth/guest',{method:'POST',data:{}})).token;
++  const second=(await real.api('/auth/guest',{method:'POST',data:{}})).token;
++  const joinA=await real.api('/sessions/join',{method:'POST',token:first,data:{code:session.code}});
++  const joinB=await real.api('/sessions/join',{method:'POST',token:second,data:{code:session.code}});
++  const hostState=()=>real.api('/sessions/'+sid+'/state',{token:host});
++  const guestState=token=>real.api('/sessions/'+sid+'/state',{token});
++  const command=async action=>{
++    const state=await hostState();
++    return real.api('/sessions/'+sid+'/command',{method:'POST',token:host,data:{action,expectedRevision:state.revision,roundId:state.round?.rid}});
++  };
++  const boardIds=env=>Array.from(env.container.querySelectorAll('[data-tile]'),el=>el.dataset.tile);
++  const makeFault=mode=>{
++    let offline=false;
++    const stats={attempts:0,forwarded:0};
++    return {
++      stats,
++      reconnect(){offline=false;},
++      transport:{
++        ...real,
++        async api(path,req={}){
++          if(path.endsWith('/submit')){
++            stats.attempts++;
++            if(offline)throw new Error('synthetic transport offline');
++            if(mode==='after'){
++              // Real server finishes the request before the learner loses delivery.
++              await real.api(path,req);
++              stats.forwarded++;
++            }
++            // mode 'before': never send this request to the server.
++            offline=true;
++            throw new Error('synthetic connection lost');
++          }
++          if(offline)throw new Error('synthetic transport offline');
++          return real.api(path,req);
++        },
++      },
++    };
++  };
++  async function mount(env,token,transport){
++    env.storage.setItem('nsc006:guest:token',token);
++    env.storage.setItem('nsc006:guest:sid',sid);
++    await env.mount(React.createElement(App,{initialRole:'player',pollIntervalMs:0,transport,storage:env.storage}));
++    await waitFor(()=>boardIds(env).length===9);
++  }
++  await command('start');
++  // Case A: response lost after server actually stores immutable submission.
++  const a=setupDomEnvironment(baseUrl+'/join');
++  const faultA=makeFault('after');
++  try{
++    await mount(a,first,faultA.transport);
++    assert.deepEqual(boardIds(a),joinA.me.board.map(x=>x.id));
++    const selected=joinA.me.board[0].id;
++    await clickEl(a.container.querySelector('[data-tile="'+selected+'"]'));
++    await clickEl(a.container.querySelector('[data-action="submit"]'));
++    await waitFor(()=>a.container.querySelector('[data-action="submit"]')?.textContent==='접수 재확인');
++    assert.doesNotMatch(a.container.textContent,/응답 접수 완료/,'Client must not fabricate receipt while disconnected');
++    const acceptedState=await guestState(first);
++    assert.equal(acceptedState.me.receipt.tileId,selected);
++    assert.equal((await hostState()).round.submittedCount,1);
++    assert.equal(faultA.stats.forwarded,1);
++    await command('close');
++    // Reload/remount within the same simulated browser profile, retaining storage.
++    await a.mount(null); faultA.reconnect();
++    await mount(a,first,faultA.transport);
++    assert.deepEqual(boardIds(a),joinA.me.board.map(x=>x.id));
++    assert.match(a.container.textContent,/응답 접수 완료|응답 마감|공개를 기다려/);
++    assert.equal(a.container.querySelector('[data-action="submit"]').disabled,true);
++    assert.equal(a.container.querySelector('[data-tile="'+selected+'"]').getAttribute('aria-pressed'),'true');
++    assert.equal((await guestState(first)).me.receipt.receivedAt,acceptedState.me.receipt.receivedAt);
++    assert.equal((await hostState()).round.submittedCount,1);
++    assert.equal(faultA.stats.attempts,1);
++  }finally{await a.cleanup();}
++  // Explicit reveal then next. Because count is <3, server suppresses distribution.
++  await command('reveal');
++  await command('next');
++  // Case B: select and press submit while disconnected; request never reaches server.
++  const b=setupDomEnvironment(baseUrl+'/join');
++  const faultB=makeFault('before');
++  try{
++    await mount(b,second,faultB.transport);
++    assert.deepEqual(boardIds(b),joinB.me.board.map(x=>x.id));
++    const tile=joinB.me.board[0].id;
++    await clickEl(b.container.querySelector('[data-tile="'+tile+'"]'));
++    await clickEl(b.container.querySelector('[data-action="submit"]'));
++    await waitFor(()=>b.container.querySelector('[data-action="submit"]')?.textContent==='접수 재확인');
++    assert.doesNotMatch(b.container.textContent,/응답 접수 완료/);
++    assert.equal(faultB.stats.forwarded,0);
++    const noReceipt=await guestState(second);
++    assert.equal(noReceipt.me.receipt,null);
++    assert.equal((await hostState()).round.submittedCount,0);
++    await command('close');
++    // Reconnect while closed: no false receipt or retroactive submit.
++    await b.mount(null);faultB.reconnect();
++    await mount(b,second,faultB.transport);
++    assert.deepEqual(boardIds(b),joinB.me.board.map(x=>x.id));
++    assert.doesNotMatch(b.container.textContent,/응답 접수 완료/);
++    assert.equal(b.container.querySelector('[data-action="submit"]').disabled,true);
++    assert.equal((await hostState()).round.submittedCount,0);
++    assert.equal((await guestState(second)).me.receipt,null);
++    await command('reveal');await command('next');
++    await b.mount(null);
++    await mount(b,second,faultB.transport);
++    assert.equal(b.container.querySelector('[data-action="submit"]').disabled,true,'No pending old-round submission in new round');
++    assert.doesNotMatch(b.container.textContent,/응답 접수 완료/);
++    assert.equal(faultB.stats.attempts,1);
++    assert.equal((await hostState()).round.submittedCount,0);
++    assert.equal((await guestState(second)).me.receipt,null);
++  }finally{await b.cleanup();}
++});
