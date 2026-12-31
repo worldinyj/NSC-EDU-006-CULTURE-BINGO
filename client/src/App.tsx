@@ -77,6 +77,10 @@ export function App(props: AppProps = {}) {
       )}
 
       <div id="view">
+        {(['player', 'host', 'projector'] as const).filter(role => role !== controller.role).map(role => (
+          <div key={role} id={`role-panel-${role}`} role="tabpanel" aria-labelledby={`role-tab-${role}`} hidden />
+        ))}
+        <div id={`role-panel-${controller.role}`} role="tabpanel" aria-labelledby={`role-tab-${controller.role}`} tabIndex={0}>
         {controller.role === 'player' && (
           <PlayerScreen
             state={controller.state}
@@ -147,6 +151,7 @@ export function App(props: AppProps = {}) {
             onSwitchRole={controller.switchRole}
           />
         )}
+        </div>
       </div>
 
       <footer className="footer">
