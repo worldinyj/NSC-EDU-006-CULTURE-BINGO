@@ -1,5 +1,6 @@
 import { AppHeader } from './components/AppHeader';
 import { HostScreen } from './components/HostScreen';
+import { ContentWorkbench } from './components/ContentWorkbench';
 import { PlayerScreen } from './components/PlayerScreen';
 import { PreviewBanner } from './components/PreviewBanner';
 import { ProjectorScreen } from './components/ProjectorScreen';
@@ -134,6 +135,14 @@ export function App(props: AppProps = {}) {
             onSendCommand={controller.sendHostCommand}
             onSwitchRole={controller.switchRole}
           />
+        )}
+
+        {controller.role === 'host' && !controller.state && (
+          (controller.contentWorkbenchAvailable && controller.authMode === 'local' && controller.authSignedIn && !controller.previewMode)
+            ? <ContentWorkbench key="local-workbench" transport={controller.transport} getToken={controller.getHostBearerToken} demoOnly={false} />
+            : controller.previewAvailable
+              ? <ContentWorkbench key="demo-workbench" transport={controller.transport} getToken={controller.getHostBearerToken} demoOnly={true} />
+              : null
         )}
 
         {controller.role === 'projector' && (
