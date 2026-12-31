@@ -1,0 +1,343 @@
+import { useState, type FormEvent } from 'react';
+import { BingoBoard } from './BingoBoard';
+import { PreviewEntryCard } from './PreviewEntryCard';
+import { RevealFeedback } from './RevealFeedback';
+import { RoundProgress } from './RoundProgress';
+import { ScenarioCard } from './ScenarioCard';
+import type { PublicGameState, PendingSubmission, Role } from '../types/api';
+
+interface PlayerScreenProps {
+  state: PublicGameState | null;
+  previewAvailable: boolean;
+  previewMode: boolean;
+  initialJoinCode: string;
+  chosenTileId: string | null;
+  pendingSubmission: PendingSubmission | null;
+  busy: boolean;
+  remainingSec: number | null;
+  isLowTime: boolean;
+  onJoinSession: (code: string) => Promise<void>;
+  onStartPreview: () => Promise<void>;
+  onResetPreview: () => void;
+  onLeaveSession: () => Promise<void>;
+  onSwitchRole: (role: Role) => void;
+  onSelectTile: (tileId: string) => void;
+  onSubmitSelection: () => Promise<void>;
+  onSubmitPass: () => Promise<void>;
+  onChoosePractice: (tileId: string) => Promise<void>;
+}
+
+export function PlayerScreen({
+  state,
+  previewAvailable,
+  previewMode,
+  initialJoinCode,
+  chosenTileId,
+  pendingSubmission,
+  busy,
+  remainingSec,
+  isLowTime,
+  onJoinSession,
+  onStartPreview,
+  onResetPreview,
+  onLeaveSession,
+  onSwitchRole,
+  onSelectTile,
+  onSubmitSelection,
+  onSubmitPass,
+  onChoosePractice,
+}: PlayerScreenProps) {
+  const [joinCode, setJoinCode] = useState<string>(initialJoinCode);
+
+  const handleJoinSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void onJoinSession(joinCode);
+  };
+
+  if (!state) {
+    if (previewMode) {
+      return (
+        <div className="phone">
+          <section className="card">
+            <h2>모의 세션을 불러오는 중입니다.</h2>
+            <p className="muted sp">
+              강사 화면에서 새 모의 세션을 열거나 세션을 시작해 주세요.
+            </p>
+            <button
+              type="button"
+              className="primary sp"
+              data-rolego="host"
+              onClick={() => onSwitchRole('host')}
+            >
+              강사 화면으로
+            </button>
+          </section>
+        </div>
+      );
+    }
+
+    return (
+      <div className="phone">
+        <section className="card">
+          <p className="kicker">CLASS BINGO · 교육생 참여</p>
+          <h1 className="sp">
+            함께 채우는
+            <br />
+            안전문화 9칸.
+          </h1>
+          <p className="muted sp">
+            별도 이름 입력 없이 자동 부여된 가명으로 참여하고, 상황과 가장 관련 있는 실천 행동을
+            찾아보세요.
+          </p>
+          <form id="join" className="sp" onSubmit={handleJoinSubmit}>
+            <label htmlFor="join-code-input" className="sp">
+              참가코드 (6자리 숫자)
+              <input
+                id="join-code-input"
+                name="code"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                value={joinCode}
+                onChange={e => setJoinCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="6자리 숫자"
+                autoComplete="off"
+              />
+            </label>
+            <button
+              className="primary full-width"
+              type="submit"
+              disabled={busy || joinCode.length !== 6}
+            >
+              {busy ? '입장 확인 중...' : '참여하기'}
+            </button>
+          </form>
+        </section>
+        {previewAvailable && !previewMode && (
+          <PreviewEntryCard busy={busy} onStartPreview={() => void onStartPreview()} />
+        )}
+      </div>
+    );
+  }
+
+  const me = state.me;
+  if (!me) {
+    return (
+      <div className="phone">
+        <section className="card">
+          <h2>참여자 보드를 확인하는 중입니다.</h2>
+          <p className="muted sp">교육생 권한으로 입장한 세션만 보드가 표시됩니다.</p>
+          <button
+            type="button"
+            className="primary sp"
+            onClick={() => (previewMode ? onResetPreview() : void onLeaveSession())}
+          >
+            {previewMode ? '새 모의 세션' : '다시 입장'}
+          </button>
+        </section>
+      </div>
+    );
+  }
+
+  if (state.phase === 'CANCELLED') {
+    return (
+      <div className="phone">
+        <section className="card">
+          <p className="kicker">SESSION ENDED</p>
+          <h2 className="sp">세션이 종료되었어요.</h2>
+          <p className="muted sp">강사가 세션을 종료했습니다.</p>
+          <button
+            type="button"
+            data-action={previewMode ? 'preview-reset' : 'leave'}
+            className="primary sp"
+            onClick={() => (previewMode ? onResetPreview() : void onLeaveSession())}
+          >
+            {previewMode ? '새 모의 세션' : '다시 입장'}
+          </button>
+        </section>
+      </div>
+    );
+  }
+
+  if (state.phase === 'LOBBY') {
+    return (
+      <div className="phone">
+        <section className="card">
+          <div className="player-meta-row">
+            <span className="participant-name">{me.name}</span>
+            <span aria-hidden="true">·</span>
+            <span className="muted">{state.pack.title} · 가상 팩</span>
+          </div>
+          <h1 className="sp">시작을 기다리고 있어요.</h1>
+          <div className="banner">강사가 게임을 시작하면 첫 번째 상황이 열립니다.</div>
+          {previewMode && (
+            <button
+              type="button"
+              className="dark full-width sp"
+              data-rolego="host"
+              onClick={() => onSwitchRole('host')}
+            >
+              강사 화면에서 게임 시작하기
+            </button>
+          )}
+          <div className="sp">
+            <BingoBoard
+              state={state}
+              chosenTileId={chosenTileId}
+              remainingSec={remainingSec}
+              busy={busy}
+              hasPendingSubmission={Boolean(pendingSubmission)}
+              onSelectTile={onSelectTile}
+            />
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  if (state.phase === 'FINISHED') {
+    return (
+      <div className="phone">
+        <section className="card">
+          <div className="player-meta-row">
+            <span className="kicker">COMPLETE</span>
+            <span aria-hidden="true">·</span>
+            <span className="participant-name">{me.name}</span>
+          </div>
+          <h1 className="sp">
+            오늘의 실천을
+            <br />
+            하나 더 기억해요.
+          </h1>
+          <div className="sp">
+            <BingoBoard
+              state={state}
+              chosenTileId={chosenTileId}
+              remainingSec={remainingSec}
+              busy={busy}
+              hasPendingSubmission={Boolean(pendingSubmission)}
+              onSelectTile={onSelectTile}
+            />
+          </div>
+          <h3 className="sp">다음 업무에서 기억할 행동 한 가지</h3>
+          <div
+            className="practice-list"
+            role="group"
+            aria-label="다음 업무 실천 행동 선택"
+          >
+            {me.board.map(tile => {
+              const isChosen = me.practice === tile.id;
+              return (
+                <button
+                  key={tile.id}
+                  type="button"
+                  data-practice={tile.id}
+                  aria-pressed={isChosen}
+                  className={isChosen ? 'practice-btn chosen' : 'practice-btn'}
+                  disabled={busy}
+                  onClick={() => void onChoosePractice(tile.id)}
+                >
+                  <span>{tile.label}</span>
+                  {isChosen && <span className="practice-check">선택됨 ✓</span>}
+                </button>
+              );
+            })}
+          </div>
+          <p className="muted sp" role="status">
+            {me.practice ? '선택이 저장됐어요.' : '행동을 하나 선택해 주세요.'}
+          </p>
+          <button
+            type="button"
+            className="primary full-width sp"
+            data-action={previewMode ? 'preview-reset' : 'leave'}
+            disabled={busy}
+            onClick={() => (previewMode ? onResetPreview() : void onLeaveSession())}
+          >
+            {previewMode ? '새 모의 세션' : '마무리'}
+          </button>
+        </section>
+      </div>
+    );
+  }
+
+  const timeExpired = remainingSec !== null && remainingSec <= 0;
+  const canSubmitOrPass =
+    state.phase === 'ROUND_OPEN' && !me.receipt && !busy && !timeExpired;
+
+  const statusText =
+    state.phase === 'ROUND_OPEN'
+      ? me.receipt
+        ? '응답 접수 완료 · 공개를 기다려요.'
+        : pendingSubmission
+          ? '접수 상태를 확인 중입니다. 필요하면 접수 재확인을 눌러 주세요.'
+          : timeExpired
+            ? '응답 시간이 종료되었습니다. 마감 상태를 확인 중입니다.'
+            : chosenTileId
+              ? '선택한 행동을 제출하거나 다른 칸을 고를 수 있어요.'
+              : '관련 실천 행동 한 가지를 선택하세요.'
+      : state.phase === 'ROUND_CLOSED'
+        ? '마감됐어요. 해설 공개를 기다려요.'
+        : '강사의 다음 상황을 기다립니다.';
+
+  return (
+    <div className="phone">
+      <section className="card">
+        <div className="player-meta-row">
+          <span className="participant-name">{me.name}</span>
+          <span aria-hidden="true">·</span>
+          <span className="muted">
+            {state.previewOnly ? '모의 미리보기' : state.pack.title}
+          </span>
+        </div>
+
+        <div className="sp">
+          <RoundProgress
+            roundIndex={state.round?.index ?? 0}
+            roundCount={state.settings.roundCount}
+            phase={state.phase}
+            remainingSec={remainingSec}
+            isLowTime={isLowTime}
+          />
+        </div>
+
+        {state.round && <ScenarioCard scenarioText={state.round.scenario} />}
+
+        <BingoBoard
+          state={state}
+          chosenTileId={chosenTileId}
+          remainingSec={remainingSec}
+          busy={busy}
+          hasPendingSubmission={Boolean(pendingSubmission)}
+          onSelectTile={onSelectTile}
+        />
+
+        <div className="actions">
+          <button
+            type="button"
+            data-action="pass"
+            disabled={!canSubmitOrPass || Boolean(pendingSubmission)}
+            onClick={() => void onSubmitPass()}
+          >
+            이번에는 패스
+          </button>
+          <button
+            type="button"
+            className="primary"
+            data-action="submit"
+            disabled={!canSubmitOrPass || (!chosenTileId && !pendingSubmission)}
+            onClick={() => void onSubmitSelection()}
+          >
+            {pendingSubmission ? '접수 재확인' : '선택 제출'}
+          </button>
+        </div>
+
+        <div className="status" role="status" aria-live="polite">
+          {statusText}
+        </div>
+
+        <RevealFeedback state={state} />
+      </section>
+    </div>
+  );
+}
