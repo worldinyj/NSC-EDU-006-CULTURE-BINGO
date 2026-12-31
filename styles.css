@@ -1454,3 +1454,8 @@ label {
 .review-queue-blockers h5 { margin:.15rem 0; }
 .review-queue-blockers ul { padding-left:1.3rem; margin:.3rem 0; }
 @media(max-width:520px){ .review-queue-actions button { flex:1 1 100%; } }
+
+/* Fixed facilitation prompts; no new controls or overlay in active rounds. */
+.learning-guide { min-width: 0; overflow-wrap: anywhere; }
+.learning-guide p + p { margin-top: 4px; }
+.projector .learning-guide .muted { font-size: clamp(14px, 1.7vw, 20px); line-height: 1.4; }
