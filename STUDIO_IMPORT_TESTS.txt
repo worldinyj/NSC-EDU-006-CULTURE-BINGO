@@ -1,0 +1,24 @@
+
+> culture-bingo-studio-import@0.2.1 test
+> node --test *.test.mjs
+
+✔ client render contract for player/host/projector; escaped data; reveal only after close (DOM stub, not browser) (19.450586ms)
+✔ 100 HTTP clients with atomic persistent snapshot, restart and exact aggregation (700.315257ms)
+ℹ Durable 100 guests: 100/100 submissions before and after restart, 100 accepted after reveal; P95=127ms (local loopback, simulated clock).
+✔ all eight bingo lines recognized; distinct board IDs (3.281328ms)
+✔ server time, immutable submissions, guarded reveal, stable board (9.472431ms)
+✔ draft pack data references all valid (1.933231ms)
+✔ HTTP real 100-client round, duplicate, privacy, eight rounds and practice (845.447845ms)
+ℹ 100 independent HTTP guests submitted 100/100; unique=100; elapsed=92ms; p95 submission=68ms (local loopback, simulated clock).
+ℹ QR server generated SVG via ReportLab (visual camera scan not verified).
+✔ durable snapshot restart, token hash, stable board, idempotency, host recovery and revoke (143.648623ms)
+✔ corrupted data fails closed instead of overwriting (1.951395ms)
+✔ rejects cross-origin command and untrusted authorization; no content static publication (77.308183ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1065.085683

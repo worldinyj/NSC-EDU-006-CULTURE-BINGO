@@ -1,0 +1,10 @@
+.env
+node_modules/
+data/
+.local-data/
+*.state.json
+*.state.json.lock
+*.state.json.tmp-*
+*.log
+__pycache__/
+test-results/
