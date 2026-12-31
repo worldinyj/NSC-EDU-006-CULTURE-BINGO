@@ -1,0 +1,966 @@
+diff --git a/client/src/App.tsx b/client/src/App.tsx
+index f8b6a418aa7a2252e4fa133fbcea87737954ed72..83dcf40971e36898c096b06ad895c4734edeb717 100644
+--- a/client/src/App.tsx
++++ b/client/src/App.tsx
+@@ -33,12 +33,22 @@ export function App(props: AppProps = {}) {
+     transport: controller.transport,
+   });
+ 
++  const isPlayerRoundOpen = Boolean(
++    controller.role === 'player' &&
++      controller.state?.phase === 'ROUND_OPEN' &&
++      controller.state.me,
++  );
++
+   return (
+-    <main className="shell">
++    <main
++      className={isPlayerRoundOpen ? 'shell shell-player-open' : 'shell'}
++      data-player-round-open={isPlayerRoundOpen ? 'true' : 'false'}
++    >
+       <AppHeader
+         role={controller.role}
+         authMode={controller.authMode}
+         previewMode={controller.previewMode}
++        compact={isPlayerRoundOpen}
+         onSelectRole={controller.switchRole}
+       />
+ 
+@@ -58,6 +68,7 @@ export function App(props: AppProps = {}) {
+       {controller.previewMode && (
+         <PreviewBanner
+           busy={controller.busy}
++          compact={isPlayerRoundOpen}
+           onReset={controller.resetPreview}
+           onExit={() => void controller.exitPreview()}
+         />
+diff --git a/client/src/components/AppHeader.tsx b/client/src/components/AppHeader.tsx
+index 50c63e1d064c90a3fb1970109b07455d268f9fd7..2d80f6304272a63a09c424bdd0ed973e72828584 100644
+--- a/client/src/components/AppHeader.tsx
++++ b/client/src/components/AppHeader.tsx
+@@ -5,6 +5,7 @@ interface AppHeaderProps {
+   role: Role;
+   authMode: AuthMode;
+   previewMode: boolean;
++  compact?: boolean;
+   onSelectRole: (role: Role) => void;
+ }
+ 
+@@ -14,7 +15,13 @@ const ROLE_TABS: readonly { id: Role; label: string }[] = [
+   { id: 'projector', label: '프로젝터' },
+ ];
+ 
+-export function AppHeader({ role, authMode, previewMode, onSelectRole }: AppHeaderProps) {
++export function AppHeader({
++  role,
++  authMode,
++  previewMode,
++  compact = false,
++  onSelectRole,
++}: AppHeaderProps) {
+   const modeDescriptor = previewMode
+     ? '비공개 모의 데이터 미리보기 전용 · 실제 참여자 수집 및 영구 저장 차단'
+     : authMode === 'firebase_emulator'
+@@ -22,7 +29,7 @@ export function AppHeader({ role, authMode, previewMode, onSelectRole }: AppHead
+       : '개발용 로컬 세션 · 가상 교육 데이터 · 실제 인증/영구 저장 및 운영 배포 전';
+ 
+   return (
+-    <header className="app-header">
++    <header className={compact ? 'app-header app-header-compact' : 'app-header'}>
+       <div className="top">
+         <div className="brand">
+           <div className="symbol" aria-hidden="true">
+diff --git a/client/src/components/BingoBoard.tsx b/client/src/components/BingoBoard.tsx
+index 21bcd00078e3247c8f29ef4464692deee48b1878..22019918f2d125d9f00f6054c03521c8ba398c5c 100644
+--- a/client/src/components/BingoBoard.tsx
++++ b/client/src/components/BingoBoard.tsx
+@@ -62,8 +62,8 @@ export function BingoBoard({
+               ? '관련 행동'
+               : isPicked
+                 ? isReceipt
+-                  ? '접수됨'
+-                  : '선택됨'
++                  ? '접수됨 ✓'
++                  : '선택됨 ✓'
+                 : '';
+ 
+           const isDisabled = !canPick || isMarked;
+diff --git a/client/src/components/PlayerScreen.tsx b/client/src/components/PlayerScreen.tsx
+index 90afc5852ed5ead3c910fb75e0ed5da30d644927..c4aaca22e6e79e3e54ea1baa19ca0d7f82f67523 100644
+--- a/client/src/components/PlayerScreen.tsx
++++ b/client/src/components/PlayerScreen.tsx
+@@ -4,7 +4,12 @@ import { PreviewEntryCard } from './PreviewEntryCard';
+ import { RevealFeedback } from './RevealFeedback';
+ import { RoundProgress } from './RoundProgress';
+ import { ScenarioCard } from './ScenarioCard';
+-import type { PublicGameState, PendingSubmission, Role } from '../types/api';
++import {
++  getTimeStatusLabel,
++  type PublicGameState,
++  type PendingSubmission,
++  type Role,
++} from '../types/api';
+ 
+ interface PlayerScreenProps {
+   state: PublicGameState | null;
+@@ -261,12 +266,39 @@ export function PlayerScreen({
+     );
+   }
+ 
++  const isRoundOpen = state.phase === 'ROUND_OPEN';
+   const timeExpired = remainingSec !== null && remainingSec <= 0;
+   const canSubmitOrPass =
+-    state.phase === 'ROUND_OPEN' && !me.receipt && !busy && !timeExpired;
++    isRoundOpen && !me.receipt && !busy && !timeExpired;
++
++  const selectedTile = chosenTileId
++    ? me.board.find(tile => tile.id === chosenTileId) ?? null
++    : null;
++  const receiptTile = me.receipt?.tileId
++    ? me.board.find(tile => tile.id === me.receipt?.tileId) ?? null
++    : null;
++
++  const dockTimeText = getTimeStatusLabel(state.phase, remainingSec);
++  const dockSelectionText = me.receipt
++    ? me.receipt.type === 'pass'
++      ? '✓ 패스 접수 완료'
++      : `✓ 접수됨 · ${receiptTile?.label ?? ''}`
++    : pendingSubmission
++      ? '재확인 필요 · 서버 상태 확인'
++      : timeExpired
++        ? '시간 종료 · 마감 확인 중'
++        : selectedTile
++          ? `✓ 선택됨 · ${selectedTile.label}`
++          : '행동 1개를 선택하세요';
++
++  const submitButtonLabel = pendingSubmission
++    ? '접수 재확인'
++    : me.receipt
++      ? '접수 완료 ✓'
++      : '선택 제출';
+ 
+   const statusText =
+-    state.phase === 'ROUND_OPEN'
++    isRoundOpen
+       ? me.receipt
+         ? '응답 접수 완료 · 공개를 기다려요.'
+         : pendingSubmission
+@@ -280,9 +312,34 @@ export function PlayerScreen({
+         ? '마감됐어요. 해설 공개를 기다려요.'
+         : '강사의 다음 상황을 기다립니다.';
+ 
++  const actionButtons = (
++    <div className="actions">
++      <button
++        type="button"
++        data-action="pass"
++        disabled={!canSubmitOrPass || Boolean(pendingSubmission)}
++        onClick={() => void onSubmitPass()}
++      >
++        이번에는 패스
++      </button>
++      <button
++        type="button"
++        className="primary"
++        data-action="submit"
++        disabled={!canSubmitOrPass || (!chosenTileId && !pendingSubmission)}
++        onClick={() => void onSubmitSelection()}
++      >
++        {submitButtonLabel}
++      </button>
++    </div>
++  );
++
+   return (
+-    <div className="phone">
+-      <section className="card">
++    <div
++      className={isRoundOpen ? 'phone player-round-open' : 'phone'}
++      data-phase={state.phase}
++    >
++      <section className={isRoundOpen ? 'card player-round-card' : 'card'}>
+         <div className="player-meta-row">
+           <span className="participant-name">{me.name}</span>
+           <span aria-hidden="true">·</span>
+@@ -291,7 +348,7 @@ export function PlayerScreen({
+           </span>
+         </div>
+ 
+-        <div className="sp">
++        <div className="player-progress-wrap">
+           <RoundProgress
+             roundIndex={state.round?.index ?? 0}
+             roundCount={state.settings.roundCount}
+@@ -312,25 +369,43 @@ export function PlayerScreen({
+           onSelectTile={onSelectTile}
+         />
+ 
+-        <div className="actions">
+-          <button
+-            type="button"
+-            data-action="pass"
+-            disabled={!canSubmitOrPass || Boolean(pendingSubmission)}
+-            onClick={() => void onSubmitPass()}
+-          >
+-            이번에는 패스
+-          </button>
+-          <button
+-            type="button"
+-            className="primary"
+-            data-action="submit"
+-            disabled={!canSubmitOrPass || (!chosenTileId && !pendingSubmission)}
+-            onClick={() => void onSubmitSelection()}
++        {isRoundOpen ? (
++          <div
++            className="player-action-dock"
++            data-round-action-bar="sticky"
++            role="region"
++            aria-label="라운드 남은 시간 및 제출 조작"
+           >
+-            {pendingSubmission ? '접수 재확인' : '선택 제출'}
+-          </button>
+-        </div>
++            <div className="dock-summary">
++              <span
++                className={
++                  me.receipt
++                    ? 'dock-selection received'
++                    : pendingSubmission
++                      ? 'dock-selection pending'
++                      : selectedTile
++                        ? 'dock-selection picked'
++                        : 'dock-selection'
++                }
++                data-dock-selection
++              >
++                {dockSelectionText}
++              </span>
++              <span
++                className={isLowTime ? 'dock-timer low' : 'dock-timer'}
++                data-dock-timer
++                aria-live="off"
++                data-low-time={isLowTime ? 'true' : 'false'}
++              >
++                R{state.round?.index ?? 0}/{state.settings.roundCount} ·{' '}
++                {isLowTime ? `마감 임박 ${dockTimeText}` : dockTimeText}
++              </span>
++            </div>
++            {actionButtons}
++          </div>
++        ) : (
++          <div data-round-action-bar="static">{actionButtons}</div>
++        )}
+ 
+         <div className="status" role="status" aria-live="polite">
+           {statusText}
+diff --git a/client/src/components/PreviewBanner.tsx b/client/src/components/PreviewBanner.tsx
+index d8fefdc277560c365f71ac825dc5c19817aa66d8..f522a8c3d4380aecc4089ebe498f76db45470c79 100644
+--- a/client/src/components/PreviewBanner.tsx
++++ b/client/src/components/PreviewBanner.tsx
+@@ -1,12 +1,17 @@
+ interface PreviewBannerProps {
+   busy: boolean;
++  compact?: boolean;
+   onReset: () => void;
+   onExit: () => void;
+ }
+ 
+-export function PreviewBanner({ busy, onReset, onExit }: PreviewBannerProps) {
++export function PreviewBanner({ busy, compact = false, onReset, onExit }: PreviewBannerProps) {
+   return (
+-    <div className="demo-banner" role="region" aria-label="모의 데이터 미리보기 안내">
++    <div
++      className={compact ? 'demo-banner demo-banner-compact' : 'demo-banner'}
++      role="region"
++      aria-label="모의 데이터 미리보기 안내"
++    >
+       <div className="demo-banner-copy">
+         <strong>모의 데이터 미리보기 전용 모드</strong>
+         <span>
+diff --git a/client/src/types/api.ts b/client/src/types/api.ts
+index e484bd77d00fdd42384a5a9a4d90624beca71c3a..a005bb4ce83242186556773e0c17c54c26a19bfa 100644
+--- a/client/src/types/api.ts
++++ b/client/src/types/api.ts
+@@ -192,7 +192,7 @@ export const BINGO_LINES: readonly (readonly [number, number, number])[] = [
+   [2, 4, 6],
+ ];
+ 
+-export const APP_UI_VERSION = 'v0.4.0-dev';
++export const APP_UI_VERSION = 'v0.4.1-dev';
+ 
+ export function formatCountdown(totalSeconds: number): string {
+   const safe = Math.max(0, Math.floor(totalSeconds));
+diff --git a/docs/MOBILE_UI_v0.4.1-dev.md b/docs/MOBILE_UI_v0.4.1-dev.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ecdf1b9f8e3b0d19730b55605853c2f20ea8cbf3
+--- /dev/null
++++ b/docs/MOBILE_UI_v0.4.1-dev.md
+@@ -0,0 +1,69 @@
++# NSC-EDU-006 CULTURE BINGO — 모바일 ROUND_OPEN UI 개선 보고서 (v0.4.1-dev)
++
++## 1. 작업 배경 및 범위
++
++- **동기화 베이스라인**: 공개 GitHub `dev/count-optimization-v0.4.0` 커밋 `63285c04d64955c0f0f847d67c6e24db8477257c` (101개 추적 파일, Git tree `5d200883e7483ebbcdfa4745b9515c2da481eb1e`, 동기화 직후 SHA-256 101/101 일치 확인).
++- **문제 출처**: `MOBILE_CLASSROOM_REHEARSAL_v0.4.0-dev.md`의 375×667 모바일 검증에서 교육생 `ROUND_OPEN` 화면의 세로 길이가 약 1,206px에 달해, 3×3 빙고 칸을 선택한 뒤 남은 시간 확인과 `선택 제출` / `패스` 조작을 위해 추가 스크롤이 필요했던 UX 병목.
++- **변경 범위 제한**:
++  - 교육생 `ROUND_OPEN` 화면과 모바일 레이아웃/스타일, 버전 표기(`v0.4.1-dev`), 관련 React UI 테스트 및 문서만 수정.
++  - 서버·게임 엔진·QR·스냅샷·인증 어댑터·Firestore 핵심 코드 및 테스트(`server.mjs`, `game.mjs`, `qr-encoder.mjs`, `snapshot-store.mjs`, `firestore-repository.mjs`, `firebase-*.mjs`, `client/firebase-auth.ts`, `app.js`, `legacy.html`)는 일체 변경하지 않음.
++  - 패키지 의존성 추가/변경 없음(`bun.lock` 무변경, `package.json`/`package-lock.json` 루트 버전 메타만 `0.4.1-dev`로 갱신).
++
++## 2. 모바일 ROUND_OPEN UI 개선 내용
++
++### 2.1 `ROUND_OPEN` 전용 컴팩트 상단 구조
++- `client/src/App.tsx`: 교육생이 세션에 참여 중이고 `phase === 'ROUND_OPEN'`일 때만 `shell-player-open` 클래스와 `data-player-round-open` 속성을 적용하고, `AppHeader` 및 `PreviewBanner`에 `compact={isPlayerRoundOpen}` 전달.
++- `client/src/components/AppHeader.tsx` / `PreviewBanner.tsx`: `ROUND_OPEN` 시 여백과 줄 간격을 압축하되 **교육생/강사/프로젝터 3개 역할 탭, 버전 표기(`v0.4.1-dev`), 데모 전용/실제 참여자 수집 불가 고지, 세션 초기화·미리보기 종료 버튼**은 그대로 유지.
++
++### 2.2 하단 고정 액션 독 (`player-action-dock`) 및 상태·타이머 동기화
++- `client/src/components/PlayerScreen.tsx`:
++  - `ROUND_OPEN` 상태에서만 `data-round-action-bar="sticky"` 영역(`role="region"`, `aria-label="라운드 남은 시간 및 제출 조작"`)을 활성화.
++  - 서버 기준 남은 시간(`[data-dock-timer]`)은 `aria-live="off"`로 유지하여 1초 단위 틱이 스크린 리더를 방해하지 않도록 설계.
++  - `[data-dock-selection]`에 선택 상태(미선택/선택 타일 번호·라벨/접수 완료/패스 접수/전송 재확인/응답 마감)를 텍스트로 명확히 표기.
++  - `패스`(`data-action="pass"`)와 `선택 제출`(`data-action="submit"`, 접수 시 `접수 완료 ✓`, 재확인 대기 시 `접수 재확인`) 버튼은 모두 최소 `44px` 터치 영역 유지.
++  - `ROUND_CLOSED` 및 `ROUND_REVEALED`에서는 고정 독을 해제하고 정적 영역(`data-round-action-bar="static"`)으로 복귀하여 기존 재연결·접수 재확인 계약(TRD T09/T16)과 프로젝터/강사 화면 영향을 최소화.
++- `client/src/components/BingoBoard.tsx`:
++  - 색상만으로 상태를 구분하지 않도록 타일 메타 표기에 체크 기호(`접수됨 ✓`, `선택됨 ✓`)를 병행 표시.
++
++### 2.3 안전 영역·가림 방지·폴백·좁은 폭 대응 (`styles.css`)
++- **하단 안전 영역 & 마지막 행 가림 방지**:
++  - `@media (max-width: 780px) and (min-height: 540px)`에서 `.player-action-dock`을 `position: sticky; bottom: 0`으로 배치하고 `padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px))` 적용.
++  - `.shell-player-open`에 `scroll-padding-bottom: 132px`, `.player-round-open .tile`에 `scroll-margin-bottom: 132px`을 지정해 3행 타일(`07`–`09`) 클릭·키보드 포커스 시 하단 독에 가리지 않도록 보장.
++- **짧은 화면 / 가로 모드 / 200% 확대 폴백**:
++  - `@media (max-height: 539px)`에서는 `.player-action-dock`을 `position: static`으로 자동 전환해 세로 공간이 좁을 때 빙고판이 가리는 현상을 방지.
++- **320px–430px 가로 오버플로우 방지 & 터치 타겟**:
++  - `@media (max-width: 375px)` 및 `@media (max-width: 340px)`에서 3×3 그리드 간격·패딩·폰트 크기 조정 및 `min-width: 0` 적용, 모든 주요 조작 버튼 `min-height: 44px` 유지.
++
++## 3. 변경 파일 목록
++
++1. `client/src/types/api.ts` — `APP_UI_VERSION = 'v0.4.1-dev'`
++2. `client/src/App.tsx` — `isPlayerRoundOpen` 판별 및 컴팩트 레이아웃 연계
++3. `client/src/components/AppHeader.tsx` — `compact` 옵션 추가
++4. `client/src/components/PreviewBanner.tsx` — `compact` 옵션 추가
++5. `client/src/components/BingoBoard.tsx` — 비색상 이중 표기(`접수됨 ✓`, `선택됨 ✓`)
++6. `client/src/components/PlayerScreen.tsx` — `ROUND_OPEN` 하단 액션 독(`sticky`) / 종료 후 `static` 분기
++7. `styles.css` — 모바일 `ROUND_OPEN` 컴팩트 스타일, sticky 독, safe-area, `scroll-padding-bottom`/`scroll-margin-bottom`, 짧은 높이 `static` 폴백, 320–430px 반응형 규칙
++8. `index.html` — 버전 메타(`0.4.1-dev`) 갱신
++9. `package.json`, `package-lock.json` — 루트 버전 `0.4.1-dev` 갱신(의존성 변경 없음)
++10. `react-ui.test.mjs` — 버전 검증 갱신 + 모바일 `ROUND_OPEN` UI 동작/상태/CSS 계약 테스트 2건 추가
++11. `docs/MOBILE_UI_v0.4.1-dev.md` — 본 보고서
++
++## 4. 검증 결과 (실측)
++
++| 항목 | 명령 / 대상 | 결과 |
++| --- | --- | --- |
++| 빌드 | `npm run build` | 통과 (`client/app.js`, `client/firebase-auth.js` 생성) |
++| 린트 / 타입검사 | `npm run lint` (`node --check` 9개 + `tsc -p client/tsconfig.json`) | 통과 (오류 0) |
++| 순차 회귀 테스트 | `node --test --test-concurrency=1 *.test.mjs` | **32/32 통과** (기존 30건 보존 + 모바일 UI 신규 2건, 15,157ms) |
++| 실제 Auth 에뮬레이터 | `npm run test:auth-emulator` (`127.0.0.1:9099`, `demo-nsc-edu-006`) | **1/1 통과** (2,320ms) |
++| 패키지 감사 | `bun audit` | 취약점 0건 (`268 packages` 점검) |
++| 라이브 미리보기 HTTP | `http://127.0.0.1:3000` (`PREVIEW_DEMO_MODE=1`) | `/`, `/join`, `/host`, `/projector`, `/legacy`, `/client/app.js`, `/styles.css` 200 + CSP 확인; 내부 파일 404, 비인증 `/api/v1/sessions` 401, 타 출처 POST 403, 프리뷰 QR 404, 6명 전체 라운드(선택·제출 6/6·마감 비공개·공개·종료·실천·로그아웃) 통과 |
++
++## 5. 미검증 항목 (솔직한 분리 표기)
++
++1. **실제 모바일 브라우저 렌더링 및 실기기 테스트 미실행**:
++   - 본 컨테이너에는 Chromium/Playwright 등 헤드리스 브라우저 바이너리가 없어, React UI 테스트는 `happy-dom` + `react-dom/client` DOM 검증과 CSS 계약 검증, 라이브 프리뷰 HTTP 검증으로 수행함.
++   - 실제 320/360/375/390/430px 브라우저 뷰포트 스크롤 높이, 실기기 iOS Safari(주소창 수축·`safe-area-inset-bottom`) 및 Android Chrome 터치 조작·200% 브라우저 확대는 **사용자 직접 미리보기 클릭 검증이 필요함**.
++2. **실제 Firestore Emulator 통합 테스트 미실행**:
++   - 본 컨테이너에는 JVM(`java`)이 설치되어 있지 않아 `test:emulator`, `test:load-emulator`, `test:client-emulator`, `firebase-classroom-rehearsal.integration.mjs` 등 Firestore Emulator 실행 테스트는 수행할 수 없음(`firebase-auth-emulator.integration.mjs` 1건만 실제 Auth Emulator로 검증).
++   - Firestore 핵심 코드 및 테스트는 베이스라인 `63285c0`에서 일절 수정하지 않음.
+diff --git a/index.html b/index.html
+index af5721879cd15de4321185cb2ef01d8259ca6b82..d21d536996e5c4e3864efb238e99272ec700bf2c 100644
+--- a/index.html
++++ b/index.html
+@@ -3,12 +3,12 @@
+   <head>
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+-    <title>CULTURE BINGO · v0.4.0-dev</title>
++    <title>CULTURE BINGO · v0.4.1-dev</title>
+     <meta
+       name="description"
+-      content="NSC-EDU-006 CULTURE BINGO 개발용 로컬 세션 및 비공개 모의 미리보기 (React + TypeScript v0.4.0-dev)"
++      content="NSC-EDU-006 CULTURE BINGO 개발용 로컬 세션 및 비공개 모의 미리보기 (React + TypeScript v0.4.1-dev)"
+     />
+-    <meta property="og:title" content="CULTURE BINGO · v0.4.0-dev" />
++    <meta property="og:title" content="CULTURE BINGO · v0.4.1-dev" />
+     <meta
+       property="og:description"
+       content="NSC-EDU-006 CULTURE BINGO 안전문화 3×3 실천 빙고 (비운영 개발용)"
+@@ -28,7 +28,7 @@
+               <div class="title">CULTURE BINGO</div>
+             </div>
+           </div>
+-          <div class="version-meta">v0.4.0-dev · 비운영 개발용</div>
++          <div class="version-meta">v0.4.1-dev · 비운영 개발용</div>
+         </header>
+         <p class="notice">화면을 불러오는 중입니다...</p>
+       </main>
+diff --git a/package-lock.json b/package-lock.json
+index 221bba2d470cc3a79e778d44f6dd401653745799..7e7cdf9461b7b2e2dc3c6e9446e533a4806b51aa 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "culture-bingo-studio-import",
+-  "version": "0.4.0-dev",
++  "version": "0.4.1-dev",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "culture-bingo-studio-import",
+-      "version": "0.4.0-dev",
++      "version": "0.4.1-dev",
+       "dependencies": {
+         "esbuild": "0.28.2",
+         "firebase": "13.5.1",
+diff --git a/package.json b/package.json
+index 630cb5ab696bbdba047265ca512305c4a5616fe8..82d1d5c94b036ffd7f3ce3ae1cb04414011e46ed 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "culture-bingo-studio-import",
+-  "version": "0.4.0-dev",
++  "version": "0.4.1-dev",
+   "private": true,
+   "type": "module",
+   "engines": {
+diff --git a/react-ui.test.mjs b/react-ui.test.mjs
+index 2a2251b7261622c0a1a520b640a66961c8048dc3..ae8f02709b78d06c77befe8bf6221e1fa5052435 100644
+--- a/react-ui.test.mjs
++++ b/react-ui.test.mjs
+@@ -258,7 +258,7 @@ test('React UI full 6-participant preview lifecycle: board selection, immutabili
+ 
+   // Version & preview entry rendered
+   await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
+-  assert.match(env.container.textContent, /v0\.4\.0-dev/);
++  assert.match(env.container.textContent, /v0\.4\.1-dev/);
+   assert.match(env.container.textContent, /비운영 개발용/);
+ 
+   // 1. Start isolated 6-participant preview session
+@@ -940,3 +940,204 @@ test('React reconnect recovery: committed response lost versus request never del
+     assert.equal((await guestState(second)).me.receipt,null);
+   }finally{await b.cleanup();}
+ });
++
++test('React mobile ROUND_OPEN UI: compact sticky dock, last-row tile selection/focus, server timer aria-live=off, immutability, demo notice & phase exit', async t => {
++  const { server } = createServer({
++    hostKey: 'mobile-open-test-key',
++    previewDemoMode: true,
++  });
++  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
++  t.after(() => new Promise(resolve => server.close(resolve)));
++
++  const baseUrl = 'http://127.0.0.1:' + server.address().port;
++  const transport = makeServerTransport(baseUrl);
++  const env = setupDomEnvironment(baseUrl + '/');
++  t.after(() => env.cleanup());
++
++  await env.mount(
++    React.createElement(App, {
++      initialRole: 'player',
++      pollIntervalMs: 0,
++      transport,
++      storage: env.storage,
++    }),
++  );
++
++  // Start preview session -> host lobby (NOT player ROUND_OPEN)
++  await waitFor(() => Boolean(env.container.querySelector('[data-action="preview-start"]')));
++  await clickEl(env.container.querySelector('[data-action="preview-start"]'));
++  await waitFor(() => env.container.querySelector('[data-metric="participants"]')?.textContent === '6');
++  assert.equal(env.container.querySelector('main').dataset.playerRoundOpen, 'false');
++  assert.equal(env.container.querySelector('[data-round-action-bar="sticky"]'), null);
++
++  // Open round 1 and switch to player view
++  await clickEl(env.container.querySelector('[data-command="start"]'));
++  await waitFor(() => Boolean(env.container.querySelector('[data-preview="simulate-bots"]')));
++  await clickEl(env.container.querySelector('[data-role="player"]'));
++  await waitFor(() => env.container.querySelectorAll('[data-tile]').length === 9);
++
++  // Compact mobile ROUND_OPEN shell & demo-only/no-collection notices preserved
++  const mainEl = env.container.querySelector('main');
++  assert.equal(mainEl.dataset.playerRoundOpen, 'true');
++  assert.ok(mainEl.classList.contains('shell-player-open'));
++  assert.ok(env.container.querySelector('.app-header-compact'));
++  const demoBanner = env.container.querySelector('.demo-banner-compact');
++  assert.ok(demoBanner);
++  assert.match(demoBanner.textContent, /모의 데이터 미리보기 전용 모드/);
++  assert.match(demoBanner.textContent, /실제 참여자 수집 불가/);
++  assert.ok(env.container.querySelector('[data-action="preview-reset"]'));
++  assert.ok(env.container.querySelector('[data-action="preview-exit"]'));
++  assert.equal(env.container.querySelectorAll('[role="tab"]').length, 3);
++
++  // Sticky dock present ONLY on ROUND_OPEN with server timer aria-live=off
++  const stickyDock = env.container.querySelector('[data-round-action-bar="sticky"]');
++  assert.ok(stickyDock);
++  const dockTimer = stickyDock.querySelector('[data-dock-timer]');
++  assert.ok(dockTimer);
++  assert.equal(dockTimer.getAttribute('aria-live'), 'off');
++  assert.match(dockTimer.textContent, /R1\/8 · \d{2}:\d{2}/);
++  assert.match(stickyDock.querySelector('[data-dock-selection]').textContent, /행동 1개를 선택하세요/);
++
++  // Focus & select the last-row 9th tile (index 8)
++  const tiles = [...env.container.querySelectorAll('[data-tile]')];
++  const lastTile = tiles[8];
++  lastTile.focus();
++  await clickEl(lastTile);
++  assert.equal(lastTile.getAttribute('aria-pressed'), 'true');
++  assert.match(lastTile.textContent, /선택됨 ✓/, 'Selection must include non-color text/check marker');
++  assert.match(stickyDock.querySelector('[data-dock-selection]').textContent, /✓ 선택됨 ·/);
++  assert.equal(stickyDock.querySelector('[data-action="submit"]').disabled, false);
++
++  // Submit & verify immutability + dual-coded receipt markers
++  await clickEl(stickyDock.querySelector('[data-action="submit"]'));
++  await waitFor(() => /응답 접수 완료/.test(env.container.textContent));
++  assert.match(lastTile.textContent, /접수됨 ✓/);
++  assert.match(stickyDock.querySelector('[data-dock-selection]').textContent, /✓ 접수됨 ·/);
++  assert.equal(stickyDock.querySelector('[data-action="submit"]').textContent, '접수 완료 ✓');
++  assert.equal(stickyDock.querySelector('[data-action="submit"]').disabled, true);
++  assert.equal(stickyDock.querySelector('[data-action="pass"]').disabled, true);
++  assert.ok([...env.container.querySelectorAll('[data-tile]')].every(b => b.disabled));
++
++  // Switch to host -> compact player ROUND_OPEN mode turns off immediately
++  await clickEl(env.container.querySelector('[data-role="host"]'));
++  await waitFor(() => Boolean(env.container.querySelector('[data-command="close"]')));
++  assert.equal(env.container.querySelector('main').dataset.playerRoundOpen, 'false');
++
++  // Close round -> back to player: sticky dock MUST be replaced by static action bar (no sticky on ROUND_CLOSED)
++  await clickEl(env.container.querySelector('[data-command="close"]'));
++  await waitFor(() => Boolean(env.container.querySelector('[data-command="reveal"]')));
++  await clickEl(env.container.querySelector('[data-role="player"]'));
++  await waitFor(() => env.container.querySelector('[data-phase="ROUND_CLOSED"]'));
++  assert.equal(env.container.querySelector('main').dataset.playerRoundOpen, 'false');
++  assert.equal(env.container.querySelector('[data-round-action-bar="sticky"]'), null);
++  assert.ok(env.container.querySelector('[data-round-action-bar="static"]'));
++  assert.doesNotMatch(env.container.textContent, /관련 행동을 찾았어요/);
++});
++
++test('React mobile ROUND_OPEN state judgment (low-time, expired, pass, retry) and CSS safe-area/fallback contract', async t => {
++  const board = Array.from({ length: 9 }, (_, i) => ({
++    id: `B0${i + 1}`,
++    label: `현장 안전 실천 행동 항목 0${i + 1}`,
++  }));
++
++  let now = Date.now();
++  let mode = 'low_time';
++  let passAccepted = false;
++
++  const mockTransport = {
++    async getRuntime() {
++      return { previewDemoAvailable: false };
++    },
++    async api(apiPath, req = {}) {
++      if (apiPath === '/sessions/sid-mob/state') {
++        const deadlineAt = mode === 'low_time' ? now + 4000 : mode === 'expired' ? now - 1000 : now + 25000;
++        return {
++          sid: 'sid-mob',
++          role: 'guest',
++          code: '321654',
++          phase: 'ROUND_OPEN',
++          revision: 2,
++          serverNow: now,
++          pack: { id: 'PACK-MOB', title: '모바일 검증 팩', version: 1, draft: true },
++          settings: { roundCount: 5, durationSec: 30, manualClose: false },
++          participants: 6,
++          round: {
++            rid: 'r-mob-1',
++            index: 1,
++            deadlineAt,
++            scenario: '좁은 모바일 화면에서의 시간 임박 및 상태 판정 확인',
++            submittedCount: passAccepted ? 1 : 0,
++          },
++          me: {
++            name: '초록별 01',
++            board,
++            marked: [],
++            lines: [],
++            practice: null,
++            receipt: passAccepted ? { type: 'pass', tileId: null, receivedAt: now } : null,
++          },
++        };
++      }
++      if (apiPath === '/sessions/sid-mob/rounds/r-mob-1/submit') {
++        assert.equal(req.data.type, 'pass');
++        passAccepted = true;
++        return { status: 'accepted', roundId: 'r-mob-1', tileId: null, type: 'pass', receivedAt: now };
++      }
++      throw new Error('Unexpected: ' + apiPath);
++    },
++    async previewApi() {
++      throw new Error('Not used');
++    },
++    async fetchQrBlob() {
++      throw new Error('Not used');
++    },
++  };
++
++  const env = setupDomEnvironment('http://127.0.0.1:3000/join');
++  t.after(() => env.cleanup());
++  env.storage.setItem('nsc006:guest:token', 'mob-token');
++  env.storage.setItem('nsc006:guest:sid', 'sid-mob');
++
++  await env.mount(
++    React.createElement(App, {
++      initialRole: 'player',
++      pollIntervalMs: 0,
++      transport: mockTransport,
++      storage: env.storage,
++    }),
++  );
++
++  // 1. Low-time state (<=5s): dual-coded low-time text without aria-live spam
++  await waitFor(() => Boolean(env.container.querySelector('[data-dock-timer]')));
++  const timerEl = env.container.querySelector('[data-dock-timer]');
++  assert.equal(timerEl.dataset.lowTime, 'true');
++  assert.equal(timerEl.getAttribute('aria-live'), 'off');
++  assert.match(timerEl.textContent, /마감 임박/);
++
++  // 2. Pass submission updates dock selection text and locks actions
++  await clickEl(env.container.querySelector('[data-action="pass"]'));
++  await waitFor(() => /✓ 패스 접수 완료/.test(env.container.querySelector('[data-dock-selection]').textContent));
++  assert.equal(env.container.querySelector('[data-action="submit"]').disabled, true);
++  assert.equal(env.container.querySelector('[data-action="pass"]').disabled, true);
++
++  // 3. Expired deadline without receipt disables submit/pass and reports timeout waiting for close
++  passAccepted = false;
++  mode = 'expired';
++  await clickEl(env.container.querySelector('[data-role="host"]'));
++  await clickEl(env.container.querySelector('[data-role="player"]'));
++  await waitFor(() => /시간 종료 · 마감 확인 중/.test(env.container.querySelector('[data-dock-selection]')?.textContent || ''));
++  assert.equal(env.container.querySelector('[data-action="submit"]').disabled, true);
++  assert.equal(env.container.querySelector('[data-action="pass"]').disabled, true);
++
++  // 4. CSS contract: sticky only on portrait mobile with min-height fallback, safe-area, scroll-padding/margin, 320~375px & >=44px targets
++  const css = fs.readFileSync(path.resolve('styles.css'), 'utf8');
++  assert.match(css, /@media \(max-width: 780px\) and \(min-height: 540px\)/);
++  assert.match(css, /@media \(max-height: 539px\)/);
++  assert.match(css, /scroll-padding-bottom:\s*132px/);
++  assert.match(css, /scroll-margin-bottom:\s*132px/);
++  assert.match(css, /env\(safe-area-inset-bottom/);
++  assert.match(css, /@media \(max-width: 375px\)/);
++  assert.match(css, /@media \(max-width: 340px\)/);
++  assert.match(css, /\.actions button[\s\S]*min-height:\s*44px/);
++});
++
+diff --git a/styles.css b/styles.css
+index 5883d19ce43f63b6586800d23ed88b439a11cc3c..784edda88483e79989baa3309c7468f23731088f 100644
+--- a/styles.css
++++ b/styles.css
+@@ -972,11 +972,135 @@ label {
+   min-height: 420px;
+ }
+ 
++/* Active-round player action dock (static on desktop/short viewports, sticky on mobile portrait ROUND_OPEN) */
++.player-progress-wrap {
++  margin-top: 10px;
++}
++
++.player-action-dock {
++  margin-top: 12px;
++  padding-top: 10px;
++  border-top: 1px solid var(--border);
++}
++
++.dock-summary {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++  min-width: 0;
++  margin-bottom: 8px;
++}
++
++.dock-selection {
++  font-size: 13px;
++  font-weight: 700;
++  color: var(--sub);
++  min-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.dock-selection.picked {
++  color: var(--dark);
++}
++
++.dock-selection.received {
++  color: var(--dark);
++  font-weight: 800;
++}
++
++.dock-selection.pending {
++  color: var(--warning);
++}
++
++.dock-timer {
++  flex-shrink: 0;
++  font-size: 13px;
++  font-weight: 900;
++  color: var(--dark);
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++}
++
++.dock-timer.low {
++  color: var(--warning);
++}
++
++.player-action-dock .actions {
++  margin: 0;
++}
++
++.actions button {
++  min-width: 0;
++  min-height: 44px;
++  white-space: nowrap;
++}
++
++.demo-actions button {
++  min-height: 44px;
++}
++
+ @media (max-width: 780px) {
+   .shell {
+     padding: 14px 12px 32px;
+   }
+ 
++  .shell-player-open {
++    padding: 10px 10px 24px;
++  }
++
++  .app-header-compact {
++    margin-bottom: 8px;
++  }
++
++  .app-header-compact .symbol {
++    padding: 8px;
++  }
++
++  .app-header-compact .title {
++    font-size: 18px;
++  }
++
++  .app-header-compact .tabs {
++    margin: 8px 0 4px;
++    padding: 3px;
++  }
++
++  .app-header-compact .notice {
++    font-size: 11px;
++    line-height: 1.35;
++    margin-top: 4px;
++  }
++
++  .demo-banner-compact {
++    padding: 8px 11px;
++    margin-bottom: 8px;
++    gap: 8px;
++    font-size: 12px;
++    border-radius: 13px;
++  }
++
++  .demo-banner-compact strong {
++    font-size: 12.5px;
++    margin-bottom: 1px;
++  }
++
++  .demo-banner-compact .demo-actions {
++    width: 100%;
++    display: grid;
++    grid-template-columns: 1fr 1fr;
++    gap: 6px;
++  }
++
++  .demo-banner-compact .demo-actions button {
++    min-height: 44px;
++    padding: 6px 8px;
++    font-size: 12px;
++    white-space: nowrap;
++  }
++
+   .layout {
+     grid-template-columns: 1fr;
+     gap: 0;
+@@ -987,6 +1111,55 @@ label {
+     border-radius: 18px;
+   }
+ 
++  .player-round-card {
++    padding: 13px 12px 14px;
++    margin-bottom: 10px;
++  }
++
++  .player-round-open .player-progress-wrap {
++    margin-top: 6px;
++  }
++
++  .player-round-open .round-progress-block {
++    margin-bottom: 8px;
++  }
++
++  .player-round-open .progress {
++    margin-top: 6px;
++  }
++
++  .player-round-open .timer {
++    font-size: 19px;
++  }
++
++  .player-round-open .scenario {
++    padding: 11px 13px;
++    border-radius: 14px;
++    margin-bottom: 10px;
++    min-height: auto;
++  }
++
++  .player-round-open .scenario .kicker {
++    font-size: 11px;
++    margin-bottom: 4px;
++  }
++
++  .player-round-open .scenario h2 {
++    font-size: 16px;
++    line-height: 1.38;
++  }
++
++  .player-round-open .board-head {
++    margin: 4px 0 7px;
++  }
++
++  .player-round-open .tile {
++    min-height: 86px;
++    padding: 8px 5px;
++    gap: 4px;
++    scroll-margin-bottom: 132px;
++  }
++
+   .title {
+     font-size: 20px;
+   }
+@@ -1023,6 +1196,124 @@ label {
+   }
+ }
+ 
++/* Sticky ROUND_OPEN action dock on portrait mobile only; falls back to static scroll on short height / landscape / 200% zoom */
++@media (max-width: 780px) and (min-height: 540px) {
++  html {
++    scroll-padding-bottom: 132px;
++  }
++
++  .player-round-open .board-section {
++    padding-bottom: 8px;
++  }
++
++  .player-action-dock {
++    position: sticky;
++    bottom: 0;
++    z-index: 20;
++    margin: 10px -12px -14px;
++    padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
++    background: rgba(255, 255, 255, 0.96);
++    backdrop-filter: blur(8px);
++    border-top: 1px solid var(--border-strong);
++    border-radius: 0 0 18px 18px;
++    box-shadow: 0 -6px 16px rgba(21, 45, 41, 0.08);
++  }
++
++  .player-round-open .status {
++    margin-top: 18px;
++  }
++}
++
++@media (max-height: 539px) {
++  .player-action-dock {
++    position: static;
++    margin: 10px 0 0;
++    padding: 10px 0 0;
++    background: transparent;
++    backdrop-filter: none;
++    box-shadow: none;
++    border-radius: 0;
++  }
++}
++
++/* Narrow mobile widths (320px ~ 360px): prevent horizontal overflow while keeping >= 44px touch targets */
++@media (max-width: 375px) {
++  .shell {
++    padding-left: 10px;
++    padding-right: 10px;
++  }
++
++  .tabs button {
++    font-size: 13px;
++    padding: 8px 4px;
++    min-width: 0;
++  }
++
++  .board {
++    gap: 6px;
++  }
++
++  .tile {
++    font-size: 12.5px;
++    line-height: 1.3;
++    padding: 8px 4px;
++    min-height: 84px;
++  }
++
++  .actions button {
++    padding: 10px 8px;
++    font-size: 14px;
++    min-height: 46px;
++  }
++
++  .dock-summary {
++    gap: 6px;
++  }
++
++  .dock-selection,
++  .dock-timer {
++    font-size: 12px;
++  }
++}
++
++@media (max-width: 340px) {
++  .brand {
++    gap: 8px;
++  }
++
++  .title {
++    font-size: 17px;
++  }
++
++  .version-meta {
++    font-size: 11px;
++  }
++
++  .tabs button {
++    font-size: 12px;
++    padding: 8px 2px;
++  }
++
++  .board {
++    gap: 5px;
++  }
++
++  .tile {
++    font-size: 12px;
++    padding: 7px 3px;
++    min-height: 82px;
++  }
++
++  .actions {
++    gap: 6px;
++  }
++
++  .actions button {
++    font-size: 13px;
++    padding: 10px 6px;
++  }
++}
++
+ @media (prefers-reduced-motion: reduce) {
+   * {
+     scroll-behavior: auto !important;
