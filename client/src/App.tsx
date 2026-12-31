@@ -1,6 +1,8 @@
 import { AppHeader } from './components/AppHeader';
 import { HostScreen } from './components/HostScreen';
 import { ContentWorkbench } from './components/ContentWorkbench';
+import { CandidateRevision } from './components/CandidateRevision';
+import { LearnerReview } from './components/LearnerReview';
 import { PlayerScreen } from './components/PlayerScreen';
 import { PreviewBanner } from './components/PreviewBanner';
 import { ProjectorScreen } from './components/ProjectorScreen';
@@ -105,6 +107,8 @@ export function App(props: AppProps = {}) {
           />
         )}
 
+        {controller.role === 'player' && !controller.state && <LearnerReview />}
+
         {controller.role === 'host' && (
           <HostScreen
             authMode={controller.authMode}
@@ -143,6 +147,10 @@ export function App(props: AppProps = {}) {
             : controller.previewAvailable
               ? <ContentWorkbench key="demo-workbench" transport={controller.transport} getToken={controller.getHostBearerToken} demoOnly={true} />
               : null
+        )}
+
+        {controller.role === 'host' && !controller.state && controller.contentWorkbenchAvailable && controller.contentRevisionAvailable && controller.authMode === 'local' && controller.authSignedIn && !controller.previewMode && (
+          <CandidateRevision transport={controller.transport} getToken={controller.getHostBearerToken} />
         )}
 
         {controller.role === 'projector' && (
