@@ -1,18 +1,17 @@
 # CULTURE BINGO | 개발 진행 현황
-2026-12-31 · NSC-EDU-006 · 기획·설계 단계
+2026-12-31 · NSC-EDU-006 · 로컬 MVP v0.1
 
 | 단계 | 상태 | 산출물 |
 |---|---|---|
 | 1. PRD | 완료 | [docs/PRD.md](docs/PRD.md) |
 | 2. TRD | 완료 | [docs/TRD.md](docs/TRD.md) |
-| 3. UX/UI | 완료 | [docs/UX_UI_SPEC.md](docs/UX_UI_SPEC.md), [HTML 시안](docs/CULTURE_BINGO_ux_demo.html) |
-| 4. Task List·콘텐츠 | 완료 (초안) | [docs/TASK_LIST.md](docs/TASK_LIST.md), [검증 결과](docs/CONTENT_VALIDATION.txt), [콘텐츠 패키지](NSC-EDU-006_content_v0.1.zip) |
-| 5. MVP 소스코드 | 다음 단계 | dev/mvp-v0.1 권장 |
-| 6. Firebase/AI Studio Build 검증·배포 준비 | 미착수 | 테스트 결과 및 운영 가이드 |
+| 3. UX/UI | 완료 | [docs/UX_UI_SPEC.md](docs/UX_UI_SPEC.md), HTML 시안 |
+| 4. Task List·콘텐츠 | 완료(초안) | [docs/TASK_LIST.md](docs/TASK_LIST.md), 콘텐츠 ZIP |
+| 5. 로컬 MVP | 실행 및 HTTP 검증 완료 | [소스 ZIP](NSC-EDU-006_local_MVP_v0.1.zip), [실행 안내](MVP_README.md), [테스트 결과](MVP_TEST_RESULTS.txt) |
+| 6. React/TypeScript·Firebase 실환경·AI Studio 통합·운영 배포 | 미착수 | 실기기와 스테이징 검증 필요 |
 
-## 콘텐츠 검증 및 자료
-10원칙·40속성 사용자 제공 정의, 직급별 비기술적 행동 요약 40개, 5개 가상 팩(공통+직급별 4, 각 9타일·8라운드). 모두 draft. 5팩 구조 및 의미 참조 검사 통과, 8개 부정 입력 거부 시험 통과. 모든 타일 도달 가능하며 팩별 최대 서로 다른 8칸을 완성 가능한 데이터 계약 확인. 사람이 교육 적합성을 검토해야 운영에 사용 가능.
-UX 시안은 단일 브라우저이며 서버/QR·인증·다기기 및 실제 교육장 테스트 미실시.
-
-## 다음 단계
-[AI Studio 개발 지시문](docs/AI_STUDIO_BUILD_PROMPT.md)과 Task List Sprint 0~1 기반 실제 MVP 로컬 서버·클라이언트 구현, 테스트. 승인된 외부 계정/배포는 별도.
+## 실제 구현 및 검증
+Node native HTTP / browser JS로 서버 중심 게임 흐름, 강사 시연 키·게스트 토큰, 5개 가상팩 선택, QR/코드, 세션·빙고판, 1인 1제출, 마감·공개·재접속, 실천 선택. 4개 Node 테스트 그룹 통과. 실제 로컬 HTTP 서버 가상 참가자 100명 응답 100/100(누락·중복 0), 서버에서 ReportLab SVG QR 생성 확인. 실제 카메라 스캔, 브라우저 화면, 교육장의 100대 스마트폰, Firebase 운영 시스템은 미검증.
+원래 React/TypeScript·Firebase 계획은 유지하며 설치 환경 제한 때문에 로컬 1차는 의존성 없는 Node/JS+메모리 저장소로 구현. 운영 환경에서 사용하지 않음.
+## 다음 작업
+브라우저 및 실제 LAN 기기 시험, 데이터 영구저장 및 인증/보안 강화를 위한 Firebase adapter 구현. AI Studio Build 통합 및 외부 배포/비용 별도 승인.
