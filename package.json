@@ -9,8 +9,15 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node preview-dev.mjs",
-    "build": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check app.js && node --check preview-dev.mjs",
-    "lint": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check app.js && node --check preview-dev.mjs",
+    "build": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check app.js && node --check preview-dev.mjs",
+    "lint": "node --check server.mjs && node --check game.mjs && node --check snapshot-store.mjs && node --check qr-encoder.mjs && node --check app.js && node --check preview-dev.mjs",
     "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
   }
 }
