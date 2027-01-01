@@ -1,0 +1,16 @@
+{
+  "project": "NSC-EDU-006 CULTURE BINGO",
+  "developmentSnapshot": "v0.5.5",
+  "appVersion": "v0.5.3-dev",
+  "source": {"branch":"dev/classroom-layout-v0.5.5","remoteCommit":"7b48ec4282ace78f9d922c8a9669b0e3675c25d9","tree":"a2cd0982e491dc619099b37c5aa35f43a67f7de7","trackedFiles":235,"byteIdentical":true},
+  "commonCharacter": {"status":"reference-pinned","originalPoses":5,"generatedAdditionalPoses":1,"worldProps":1,"assetIntegrity":"PASS","masterSha256":"9cb1bb40a9d70e2818e9bc2ecc3c3d5c6c07d1a75d95d364f851ff116374ab16"},
+  "canonicalLocal": {"build":"PASS","lint":"PASS","tests":{"passed":257,"total":257,"failed":0,"skipped":0}},
+  "isolatedAckReconnect": {"build":"PASS","unitHttpReact":{"passed":45,"total":45},"firestoreEmulator":{"passed":7,"total":7},"actualHttpRestart":{"passed":3,"total":3},"productionIntegration":false},
+  "pilotSupplement":{"rows":23,"performed":0},
+  "progress":{"p0":90.9,"p1":66.7,"contentApproval":"0/5","actualConfig":"0/16","actualStaging":"0/12","physicalPilot":"0/3"},
+  "realParticipantsAllowed":false,
+  "productionDeployAllowed":false,
+  "actualCloudProvisioned":false,
+  "billingChanged":false,
+  "note":"Canonical and isolated prototype are separate. Emulator and synthetic results are not physical or production acceptance."
+}
