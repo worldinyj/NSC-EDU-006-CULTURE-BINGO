@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "identityStatus": "reference-pinned",
+  "characterId": "nsc-play-safety-otter",
+  "masterAssetSha256": "9cb1bb40a9d70e2818e9bc2ecc3c3d5c6c07d1a75d95d364f851ff116374ab16",
+  "poses": [
+    {
+      "pose": "welcome",
+      "file": "welcome.webp",
+      "sha256": "7403bd63a2ac2a4756ae22c5d9dc89c8cf5d02629a7ac403758855837ef8de4f"
+    },
+    {
+      "pose": "thinking",
+      "file": "thinking.webp",
+      "sha256": "565267afc6c5f3ea0dcb78a6bf6b27503c179058d9d1ae6c08ea987eea498fa6"
+    },
+    {
+      "pose": "explain",
+      "file": "explain.webp",
+      "sha256": "107a7b0e22effc36fe9210c76af31a25ad998fbc7dcfb1e956c874b22d0abbf7"
+    },
+    {
+      "pose": "celebrate",
+      "file": "celebrate.webp",
+      "sha256": "d41d0b6e2a69a46c8d1e6afbb564a831f0c854beaa9bb0e9d0dd18131263f0d2"
+    },
+    {
+      "pose": "reflection",
+      "file": "reflection.webp",
+      "sha256": "b6a8551d155010698fcbc5ebf8a533b050973ac8b11fc869bc5768f903b5506d"
+    },
+    {
+      "pose": "encouraging",
+      "file": "encouraging.webp",
+      "sha256": "ba79fb697a3b237aa40e530b4963a5c4c42af9ff085aba280ab794493e54f778"
+    }
+  ],
+  "worldProps": {
+    "file": "world-props.webp",
+    "sha256": "e4796e63b4aefe0e4022ee06f6c3e9cf559b1a6eb84ec4060a7f8864d593751f"
+  }
+}
