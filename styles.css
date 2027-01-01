@@ -1486,3 +1486,103 @@ label {
  .player-round-open .mascot-scenario{display:block}
  .shell-player-open .connection .bingo-mascot{display:none}
 }
+
+/* v0.5.5 classroom viewing contract: actual QR artwork stays square, on pure
+   white, with no overlay or mask. Encoded image itself supplies 4-module margin. */
+.qr-block{min-width:0;max-width:100%}
+.qr.actual{
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  width:min(100%,224px);
+  height:auto;
+  aspect-ratio:1;
+  padding:8px;
+  background:#fff;
+  border-color:#d4e0da;
+  border-radius:12px;
+  overflow:visible;
+  isolation:isolate;
+}
+.qr.actual img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  max-width:100%;
+  object-fit:contain;
+  background:#fff;
+  border:0;
+  border-radius:0;
+}
+.qr-preview-placeholder{
+  width:min(100%,190px);
+  height:auto;
+  aspect-ratio:1;
+}
+.qr-demo-label{
+  display:inline-block;
+  margin:auto;
+  padding:4px 12px;
+  border:1px solid var(--border-strong);
+  border-radius:999px;
+  color:var(--dark);
+  font-size:14px;
+  font-weight:850;
+  letter-spacing:.12em;
+}
+.qr-block .code{max-width:100%;font-size:clamp(26px,8vw,38px);overflow-wrap:anywhere}
+.qr-block .link{overflow-wrap:anywhere;word-break:break-word}
+.projector .qr.actual{width:min(100%,320px);padding:12px}
+.projector .qr-preview-placeholder{width:min(100%,240px)}
+.projector .code{font-size:clamp(30px,5vw,56px);letter-spacing:.08em}
+.projector .qr-preview-placeholder .muted,
+.projector .qr-preview-placeholder small{font-size:clamp(14px,1.8vw,20px);line-height:1.5}
+.projector h1{overflow-wrap:anywhere;word-break:keep-all}
+.projector .projector-mascot-heading>h1{flex:1 1 0}
+.projector .projector-mascot-heading>.bingo-mascot{width:clamp(80px,10vw,148px)}
+.projector .projector-response-count{font-size:clamp(20px,2.3vw,30px)}
+.projector .projector-mode-label{font-size:clamp(14px,1.4vw,18px)}
+.projector .action-list span{font-size:clamp(18px,2.1vw,26px);line-height:1.4;overflow-wrap:anywhere;max-width:100%}
+.projector .link{font-size:clamp(14px,1.7vw,20px)}
+.player-action-dock .dock-selection{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
+.player-action-dock .dock-summary{align-items:flex-start}
+.player-action-dock .actions button{white-space:normal;overflow-wrap:anywhere;line-height:1.3;min-height:46px}
+.board .tile-label,.board .tile b{overflow-wrap:anywhere;max-width:100%}
+@media(min-width:1024px){
+  .projector h1{font-size:clamp(40px,4.5vw,60px)}
+  .projector h2{font-size:clamp(26px,2.7vw,36px)}
+  .projector .timer{font-size:clamp(54px,6.2vw,84px)}
+}
+@media(max-width:375px){
+  .board .tile{font-size:13.5px;line-height:1.35;min-height:86px}
+  .player-action-dock .dock-selection,.player-action-dock .dock-timer{font-size:13px}
+  .projector{padding:16px}
+  .projector .projector-mascot-heading>.bingo-mascot{width:64px}
+}
+
+/* Shared NSC PLAY clay safety-classroom world. Keep semantic colors and
+   interactive surfaces, the QR quiet zone and countdown visually unchanged. */
+body {
+  background: radial-gradient(ellipse at 5% 0%, #fae8b570 0, transparent 28%),
+              radial-gradient(ellipse at 98% 12%, #c9e4d880 0, transparent 25%),
+              var(--canvas);
+}
+.bingo-mascot--welcome,.bingo-mascot--thinking {
+  background:radial-gradient(ellipse at 50% 76%,#d2eadb 0 28%,#f8eccd70 51%,transparent 72%);
+}
+.bingo-mascot--explain {
+  background:radial-gradient(ellipse at 50% 76%,#ccebe5 0 30%,#eff6ed90 52%,transparent 72%);
+}
+.bingo-mascot--celebrate {
+  background:radial-gradient(ellipse at 50% 76%,#ffe8a8 0 28%,#fdf2d180 52%,transparent 72%);
+}
+.projector .projector-mascot-heading .bingo-mascot {
+  background:radial-gradient(ellipse at 50% 75%,#e9c86b32 0 28%,transparent 68%);
+}
+.bingo-world-props {
+  display:grid;place-items:center;flex:0 0 88px;
+  width:88px;height:88px;pointer-events:none;
+}
+.bingo-world-props img {display:block;width:100%;height:100%;object-fit:contain;}
+@media (max-width:780px) {.bingo-world-props{display:none}}

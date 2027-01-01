@@ -28,7 +28,7 @@ const html=(C,p)=>renderToStaticMarkup(React.createElement(C,p));
 test('existing role screens use phase-only poses; no individual score feedback',()=>{
  const welcome=html(PlayerScreen,{...common,state:null,initialJoinCode:''});
  assert.match(welcome,/data-mascot-pose="welcome"/);
- assert.match(welcome,/id="join"/);
+ assert.match(welcome,/id="join"/);assert.doesNotMatch(welcome,/world-props/);
  const open=html(PlayerScreen,{...common,state:state('ROUND_OPEN')});
  assert.match(open,/data-mascot-pose="thinking"/);assert.match(open,/data-round-action-bar="sticky"/);assert.match(open,/data-action="submit"/);
  const submitted=state('ROUND_OPEN');submitted.me.receipt={type:'select',tileId:'B01',receivedAt:0};submitted.me.recognized=true;
@@ -46,6 +46,10 @@ test('same-origin fixed WebP routes, CSP and no traversal',async(t)=>{
   assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/webp');assert.equal(r.headers.get('x-content-type-options'),'nosniff');assert.match(r.headers.get('content-security-policy'),/img-src 'self'/);
   const b=Buffer.from(await r.arrayBuffer());assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP');assert.ok(b.length>1000&&b.length<300000);
  }
+ const prop=await fetch(origin+'/mascot/world-props.webp');
+ assert.equal(prop.status,200);assert.equal(prop.headers.get('content-type'),'image/webp');
+ assert.deepEqual(Buffer.from(await prop.arrayBuffer()),fs.readFileSync(path.join(root,'assets/mascot/world-props.webp')));
+ assert.equal((await fetch(origin+'/mascot/manifest.json')).status,404);
  assert.equal((await fetch(origin+'/mascot/not-real.webp')).status,404);
  const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
  assert.match(css,/\.player-round-open \.mascot-scenario>\.bingo-mascot\{display:none\}/);assert.match(css,/pointer-events:none/);

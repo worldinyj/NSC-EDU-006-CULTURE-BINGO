@@ -26,7 +26,7 @@ const send=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/
 const err=(code,msg,status=400)=>{throw new GameError(code,msg,status);};
 async function body(req,maxBytes=8192){if(!String(req.headers['content-type']??'').startsWith('application/json'))err('INVALID_REQUEST','JSON 요청 필요',415);let n=0,parts=[];for await(const part of req){n+=part.length;if(n>maxBytes)err('TOO_LARGE','요청이 너무 큽니다.',413);parts.push(part);}try{const out=JSON.parse(Buffer.concat(parts));if(!out||Array.isArray(out)||typeof out!=='object')throw Error();return out;}catch{err('INVALID_JSON','JSON 형식 오류');}}
 const staticFiles=new Map([['/','index.html'],['/join','index.html'],['/host','index.html'],['/projector','index.html'],['/legacy','legacy.html'],['/app.js','app.js'],['/styles.css','styles.css'],['/client/app.js','dist/app.js'],['/client/firebase-auth.js','dist/firebase-auth.js']]);
-for(const pose of ['welcome','explain','thinking','celebrate','reflection','encouraging']) staticFiles.set('/mascot/'+pose+'.webp','assets/mascot/'+pose+'.webp');
+for(const pose of ['welcome','explain','thinking','celebrate','reflection','encouraging','world-props']) staticFiles.set('/mascot/'+pose+'.webp','assets/mascot/'+pose+'.webp');
 function buildCsp(frameAncestors,authEmulatorUrl){
  const fa=typeof frameAncestors==='string'&&/^frame-ancestors [A-Za-z0-9' .:\/\-*]+;?$/.test(frameAncestors.trim())?frameAncestors.trim().replace(/;$/,''):"frame-ancestors 'none'";
  return "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' "+(authEmulatorUrl||"")+"; object-src 'none'; base-uri 'none'; "+fa;
