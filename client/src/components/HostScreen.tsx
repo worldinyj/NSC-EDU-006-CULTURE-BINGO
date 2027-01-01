@@ -1,4 +1,4 @@
-import { BingoMascot } from './BingoMascot';
+import { BingoMascot, BingoWorldProps } from './BingoMascot';
 import { LearningGuide } from './LearningGuide';
 import { PracticeDebrief } from './PracticeDebrief';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -218,7 +218,7 @@ export function HostScreen({
         <p className="kicker">
           {previewMode ? 'PREVIEW DEMO · 모의 전용' : 'SESSION SETUP · 가상 초안'}
         </p>
-        <div className="mascot-heading"><h1 className="sp">{previewMode ? '모의 교실 열기' : '교실 열기'}</h1><BingoMascot pose="welcome" /></div>
+        <div className="mascot-heading"><h1 className="sp">{previewMode ? '모의 교실 열기' : '교실 열기'}</h1><BingoWorldProps /><BingoMascot pose="welcome" /></div>
         <p className="muted sp">
           {previewMode
             ? '가상 참여자 6명(체험자 1 + 모의 5)으로 동작하며 실제 참여자 수집과 저장은 비활성화됩니다.'

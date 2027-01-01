@@ -12,11 +12,7 @@ export function QrJoinCard({ state, qrUrl, qrError, qrLoading }: QrJoinCardProps
     return (
       <div className="qr-block">
         <div className="qr qr-preview-placeholder" aria-label="미리보기 전용 참가 안내">
-          <div className="qr-grid" aria-hidden="true">
-            {Array.from({ length: 25 }, (_, i) => (
-              <i key={i} />
-            ))}
-          </div>
+          <span className="qr-demo-label" aria-hidden="true">DEMO</span>
           <p className="muted">
             <strong>미리보기 전용</strong>
             <br />
@@ -37,9 +33,9 @@ export function QrJoinCard({ state, qrUrl, qrError, qrLoading }: QrJoinCardProps
 
   return (
     <div className="qr-block">
-      <div className="qr actual">
+      <div className="qr actual" data-qr-quiet-zone="4-modules">
         {qrUrl ? (
-          <img src={qrUrl} alt="참가용 QR 코드" />
+          <img src={qrUrl} alt="참가용 QR 코드" width={240} height={240} />
         ) : qrError ? (
           <p className="muted">
             QR 생성 미지원

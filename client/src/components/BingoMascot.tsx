@@ -7,3 +7,8 @@ export function BingoMascot({pose,compact=false}:{pose:MascotPose;compact?:boole
     </span>
   );
 }
+
+/** Decorative world props, kept outside QR, game board and timed actions. */
+export function BingoWorldProps(){
+  return <span className="bingo-world-props" aria-hidden="true"><img src="/mascot/world-props.webp" alt="" width={88} height={88} decoding="async" draggable={false} onError={e=>{e.currentTarget.style.visibility='hidden';}} /></span>;
+}
