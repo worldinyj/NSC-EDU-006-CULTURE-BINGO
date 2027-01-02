@@ -62,7 +62,7 @@ jobs:
       - run: npm install --no-save playwright@1.66.1
       - run: npx playwright install --with-deps chromium
       - name: Classroom E2E in real Chromium (local mode, synthetic)
-        run: node --test e2e/classroom.e2e.mjs
+        run: node --test --test-concurrency=1 e2e/*.e2e.mjs
         env: { E2E_SCREENSHOT_DIR: e2e-artifacts }
       - uses: actions/upload-artifact@v4
         if: always()

@@ -36,7 +36,7 @@
     "staging:lifecycle-smoke": "node staging-lifecycle-smoke.mjs",
     "content:expert-worksheet": "node expert-review-worksheet.mjs",
     "test:projector-emulator": "firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \"node --test firebase-projector-emulator.integration.mjs\"",
-    "test:e2e": "node --test e2e/classroom.e2e.mjs"
+    "test:e2e": "node --test --test-concurrency=1 e2e/*.e2e.mjs"
   },
   "dependencies": {
     "esbuild": "0.28.2",
