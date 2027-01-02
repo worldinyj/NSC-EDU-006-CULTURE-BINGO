@@ -1,5 +1,5 @@
 /**
- * CULTURE BINGO retention apply (v0.5.21-dev, Firestore Emulator only).
+ * CULTURE BINGO retention apply (v0.5.22-dev, Firestore Emulator only).
  *
  * Applies the development-default retention periods from
  * RETENTION_POLICY_v0.4.3-dev.md to a local, demo-* Firestore Emulator:

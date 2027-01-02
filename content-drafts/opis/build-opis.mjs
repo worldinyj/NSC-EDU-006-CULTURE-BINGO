@@ -33,7 +33,7 @@ export function buildOpisPacks(bundle){
     const attrs=uniq(tiles.map(t=>t.attributeRefs[0]));
     const pack={schemaVersion:'1.0',packId:src.packId,version:1,status:'draft',title:src.title,sourceType:'opis_derived',
       audience:[...src.audience],frameworkVersion:fw,review:null,tiles,rounds,
-      coverageNote:'KINS OPIS 공개 사건요약 기반 교육용 초안(전문가 검토 전·비활성). 속성: '+attrs.join(', ')+'.'};
+      coverageNote:'KINS OPIS 공개 사건요약 기반 교육 팩(개발판 켜짐·소유자 승인, 전문가 검토 전). 속성: '+attrs.join(', ')+'.'};
     validateDraftPack(bundle,pack,{sourceHosts:SOURCE_HOSTS});
     return pack;
   });

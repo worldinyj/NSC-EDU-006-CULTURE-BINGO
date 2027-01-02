@@ -58,7 +58,7 @@ export function opisSourceFor(key) {
 export const OPIS_PACKS = [
   {
     packId: 'BINGO-OPIS-WORKMGMT-001',
-    title: '공개 사건보고서로 배우는 작업 관리 빙고 · OPIS 초안',
+    title: '공개 사건보고서로 배우는 작업 관리 빙고',
     audience: ['all'],
     tiles: [
       ['B01', '시작 조건을 확인하고 작업 시작하기', 'WP1'],
@@ -100,7 +100,7 @@ export const OPIS_PACKS = [
   },
   {
     packId: 'BINGO-OPIS-OPERATION-001',
-    title: '공개 사건보고서로 배우는 운전·감시 빙고 · OPIS 초안',
+    title: '공개 사건보고서로 배우는 운전·감시 빙고',
     audience: ['all'],
     tiles: [
       ['B01', '중요한 값은 넣기 전에 다시 확인하기', 'QA4'],
@@ -139,7 +139,7 @@ export const OPIS_PACKS = [
   },
   {
     packId: 'BINGO-OPIS-CHANGECHECK-001',
-    title: '공개 사건보고서로 배우는 변경·시험·점검 빙고 · OPIS 초안',
+    title: '공개 사건보고서로 배우는 변경·시험·점검 빙고',
     audience: ['all'],
     tiles: [
       ['B01', '바꾼 뒤에는 제대로 작동하는지 시험하기', 'WP2'],

@@ -37,6 +37,8 @@ export interface PackSummary {
   roundCount: number;
   audience: string[];
   draft: boolean;
+  /** Built from a public incident report (KINS OPIS), not a fictional example. */
+  publicReport?: boolean;
 }
 
 export interface SessionSummary {
@@ -122,6 +124,7 @@ export interface PublicGameState {
     title: string;
     version: number;
     draft: boolean;
+    publicReport?: boolean;
   };
   settings: {
     roundCount: number;
@@ -206,7 +209,7 @@ export const BINGO_LINES: readonly (readonly [number, number, number])[] = [
   [2, 4, 6],
 ];
 
-export const APP_UI_VERSION = 'v0.5.21-dev';
+export const APP_UI_VERSION = 'v0.5.22-dev';
 
 export function formatCountdown(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));

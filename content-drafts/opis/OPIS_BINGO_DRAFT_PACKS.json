@@ -104,7 +104,7 @@
       "packId": "BINGO-OPIS-WORKMGMT-001",
       "version": 1,
       "status": "draft",
-      "title": "공개 사건보고서로 배우는 작업 관리 빙고 · OPIS 초안",
+      "title": "공개 사건보고서로 배우는 작업 관리 빙고",
       "sourceType": "opis_derived",
       "audience": [
         "all"
@@ -433,14 +433,14 @@
           ]
         }
       ],
-      "coverageNote": "KINS OPIS 공개 사건요약 기반 교육용 초안(전문가 검토 전·비활성). 속성: WP1, WP4, QA4, QA3, QA2, PA2, PA3, PI1, DM2."
+      "coverageNote": "KINS OPIS 공개 사건요약 기반 교육 팩(개발판 켜짐·소유자 승인, 전문가 검토 전). 속성: WP1, WP4, QA4, QA3, QA2, PA2, PA3, PI1, DM2."
     },
     {
       "schemaVersion": "1.0",
       "packId": "BINGO-OPIS-OPERATION-001",
       "version": 1,
       "status": "draft",
-      "title": "공개 사건보고서로 배우는 운전·감시 빙고 · OPIS 초안",
+      "title": "공개 사건보고서로 배우는 운전·감시 빙고",
       "sourceType": "opis_derived",
       "audience": [
         "all"
@@ -745,14 +745,14 @@
           ]
         }
       ],
-      "coverageNote": "KINS OPIS 공개 사건요약 기반 교육용 초안(전문가 검토 전·비활성). 속성: QA4, DM1, QA1, WP4, LA6, LA2, DM2, CL1, CL4."
+      "coverageNote": "KINS OPIS 공개 사건요약 기반 교육 팩(개발판 켜짐·소유자 승인, 전문가 검토 전). 속성: QA4, DM1, QA1, WP4, LA6, LA2, DM2, CL1, CL4."
     },
     {
       "schemaVersion": "1.0",
       "packId": "BINGO-OPIS-CHANGECHECK-001",
       "version": 1,
       "status": "draft",
-      "title": "공개 사건보고서로 배우는 변경·시험·점검 빙고 · OPIS 초안",
+      "title": "공개 사건보고서로 배우는 변경·시험·점검 빙고",
       "sourceType": "opis_derived",
       "audience": [
         "all"
@@ -1057,7 +1057,7 @@
           ]
         }
       ],
-      "coverageNote": "KINS OPIS 공개 사건요약 기반 교육용 초안(전문가 검토 전·비활성). 속성: WP2, WP3, CO1, QA4, PA2, PI2, PI1, QA2, CL2."
+      "coverageNote": "KINS OPIS 공개 사건요약 기반 교육 팩(개발판 켜짐·소유자 승인, 전문가 검토 전). 속성: WP2, WP3, CO1, QA4, PA2, PI2, PI1, QA2, CL2."
     }
   ]
 }

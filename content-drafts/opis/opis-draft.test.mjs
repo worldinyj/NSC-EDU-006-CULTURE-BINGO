@@ -53,3 +53,12 @@ test('a revealed OPIS round shows its public report source; a fictional round sh
   assert.equal(Object.hasOwn(opis.publicSources[0],'url'),false);
   assert.equal(Object.hasOwn(play(bundle.packs[0].packId),'publicSources'),false);
 });
+test('OPIS packs are labelled as public-report packs in pack lists and session state; fictional packs are not',()=>{
+  let now=1000;const packs=loadPacks({bundlePath:ACTIVE_BUNDLE_PATH,sourceHosts:SOURCE_HOSTS});
+  const g=new MemoryGame(packs,{clock:()=>now});
+  assert.throws(()=>g.create('host',{packId:'BINGO-OPIS-OPERATION-001',durationSec:10}),{code:'BAD_SETTINGS'},'a 7-round pack rejects the 8-round default; the host screen offers at most 7');
+  const s=g.create('host',{packId:'BINGO-OPIS-OPERATION-001',durationSec:10,roundCount:7});
+  assert.equal(g.publicState(s,'host').pack.publicReport,true);
+  const f=g.create('host2',{packId:bundle.packs[0].packId,durationSec:10});
+  assert.equal(Object.hasOwn(g.publicState(f,'host2').pack,'publicReport'),false);
+});

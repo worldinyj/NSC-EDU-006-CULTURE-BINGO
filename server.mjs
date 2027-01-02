@@ -5,7 +5,7 @@ import { resolve, dirname } from 'node:path';
 import { timingSafeEqual, createHash, randomUUID, randomInt } from 'node:crypto';
 import {SnapshotStore} from './snapshot-store.mjs';
 import {encodeJoinQr} from './qr-encoder.mjs';
-import {MemoryGame,GameError,token} from './game.mjs';
+import {MemoryGame,GameError,token,publicReportOf} from './game.mjs';
 import {assertLoopbackHostPort,initEmulatorAdmin} from './firebase-emulator-guard.mjs';
 import {createFirebaseAuthVerifier} from './firebase-auth-adapter.mjs';
 import {FirestoreGameRepository} from './firestore-repository.mjs';
@@ -68,7 +68,7 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
  function limit(key,n,windowMs=60000){let x=limits.get(key);const now=clock();if(!x||now>=x.until)x={n:0,until:now+windowMs};if(++x.n>n)err('RATE_LIMITED','잠시 후 다시 시도해 주세요.',429);limits.set(key,x);}
  const getAuth=req=>{const raw=String(req.headers.authorization??'').replace(/^Bearer /,'');if(raw.length>128||!raw)err('UNAUTHENTICATED','인증이 만료되었습니다.',401);const hash=hashToken(raw),a=auth.get(hash);if(!a||a.exp<=clock())err('UNAUTHENTICATED','인증이 만료되었습니다.',401);return {tokenHash:hash,t:a.actor,role:a.role,...(a.role==='projector'?{sid:a.sid}:{})};};
  const getPreviewAuth=(req,subjectBinding)=>{const raw=String(req.headers.authorization??'').replace(/^Bearer /,'');if(raw.length>128||!raw)err('UNAUTHENTICATED','미리보기 세션이 만료되었습니다.',401);const hash=hashToken(raw),a=previewAuth.get(hash);if(!a||a.exp<=clock()||(syntheticIapBoundary&&a.subjectBinding!==subjectBinding))err('UNAUTHENTICATED','미리보기 세션이 만료되었습니다.',401);return {tokenHash:hash,...a};};
- const packMeta=()=>packs.map(p=>({id:p.packId,title:p.title,version:p.version,roundCount:p.rounds.length,audience:p.audience,draft:true}));
+ const packMeta=()=>packs.map(p=>({id:p.packId,title:p.title,version:p.version,roundCount:p.rounds.length,audience:p.audience,draft:true,...publicReportOf(p)}));
  const previewPublicState=(s,actor)=>({...previewGame.publicState(s,actor),code:'DEMO00',previewOnly:true,realParticipantsAllowed:false});
  function createPreviewSession(pa,input={}){
   const pack=packs.find(p=>p.packId===(input.packId||packs[0].packId));

@@ -95,6 +95,14 @@ export function HostScreen({
     }
   }, [activePacks, packId]);
 
+  // A pack can have fewer than 8 rounds (e.g. 7): offer only counts the chosen pack can run.
+  const selectedPack = activePacks.find(p => p.id === packId) ?? activePacks[0];
+  const maxRounds = Math.max(5, Math.min(8, selectedPack?.roundCount ?? 8));
+  const roundOptions = [8, 7, 6, 5].filter(n => n <= maxRounds);
+  useEffect(() => {
+    if (roundCount > maxRounds) setRoundCount(maxRounds);
+  }, [roundCount, maxRounds]);
+
   // 1. Unauthenticated host gate (real/emulator modes only)
   if (!previewMode && !authSignedIn) {
     if (authMode === 'pending' || authMode === 'error') {
@@ -242,7 +250,7 @@ export function HostScreen({
             >
               {activePacks.map(pack => (
                 <option key={pack.id} value={pack.id}>
-                  {pack.title} · v{pack.version}
+                  {pack.title} · v{pack.version}{pack.publicReport ? ' · 공개 사건보고서' : ''}
                 </option>
               ))}
             </select>
@@ -255,10 +263,9 @@ export function HostScreen({
                 value={roundCount}
                 onChange={e => setRoundCount(Number(e.target.value))}
               >
-                <option value={8}>8</option>
-                <option value={5}>5</option>
-                <option value={6}>6</option>
-                <option value={7}>7</option>
+                {roundOptions.map(n => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
               </select>
             </label>
             <label>
@@ -351,7 +358,7 @@ export function HostScreen({
           <br />
           편안하게 이끌어요.
         </h1><BingoMascot pose={state.phase==='FINISHED'?'reflection':state.phase==='CANCELLED'?'encouraging':state.phase==='ROUND_REVEALED'?'explain':state.phase==='LOBBY'?'welcome':'thinking'} /></div>
-        <p className="muted sp">{state.pack.title} · 가상 팩</p>
+        <p className="muted sp">{state.pack.title} · {state.pack.publicReport ? '공개 사건보고서 기반 팩' : '가상 팩'}</p>
 
         {state.round && state.phase !== 'FINISHED' && state.phase !== 'CANCELLED' && (
           <div className="sp">

@@ -176,7 +176,7 @@ export function PlayerScreen({
           <div className="player-meta-row">
             <span className="participant-name">{me.name}</span>
             <span aria-hidden="true">·</span>
-            <span className="muted">{state.pack.title} · 가상 팩</span>
+            <span className="muted">{state.pack.title} · {state.pack.publicReport ? '공개 사건보고서 기반 팩' : '가상 팩'}</span>
           </div>
           <div className="mascot-heading"><h1 className="sp">시작을 기다리고 있어요.</h1><BingoMascot pose="thinking" /></div>
           <div className="banner">강사가 게임을 시작하면 첫 번째 상황이 열립니다.</div>

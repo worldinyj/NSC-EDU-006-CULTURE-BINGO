@@ -14,7 +14,7 @@
  */
 import { randomInt, randomUUID } from 'node:crypto';
 import { ROUND_DURATION_DEFAULT_SEC, ROUND_DURATION_MIN_SEC, ROUND_DURATION_MAX_SEC } from './round-settings.mjs';
-import { bingoLines, shuffle, GameError, id, keyHash, buildPracticeSummary, discloseRoundAggregate, publicSourcesOf } from './game.mjs';
+import { bingoLines, shuffle, GameError, id, keyHash, buildPracticeSummary, discloseRoundAggregate, publicSourcesOf, publicReportOf } from './game.mjs';
 
 const fail = (code, msg, status = 409) => {
   throw new GameError(code, msg, status);
@@ -104,6 +104,7 @@ export class FirestoreGameRepository {
       roundCount: p.rounds.length,
       audience: p.audience,
       draft: true,
+      ...publicReportOf(p),
     }));
   }
 
@@ -157,6 +158,7 @@ export class FirestoreGameRepository {
             title: frozenPack.title,
             version: frozenPack.version,
             draft: true,
+            ...publicReportOf(frozenPack),
           },
           settings: { roundCount, durationSec, manualClose },
           currentRoundId: null,
@@ -763,7 +765,7 @@ export class FirestoreGameRepository {
     const unlocked = Boolean(r && r.revealedAt !== null && r.revealedAt !== undefined && ['ROUND_REVEALED', 'FINISHED'].includes(s.status) && agg);
     const out = {
       sid: 'projector', role: 'projector', code: s.status === 'LOBBY' ? s.code : '', phase: s.status, revision: s.stateRevision, serverNow: now,
-      pack: { id: s.packMeta.id, title: s.packMeta.title, version: s.packMeta.version, draft: true },
+      pack: { id: s.packMeta.id, title: s.packMeta.title, version: s.packMeta.version, draft: true, ...(s.packMeta.publicReport === true ? { publicReport: true } : {}) },
       settings: { roundCount: s.settings.roundCount, durationSec: s.settings.durationSec, manualClose: s.settings.manualClose },
       participants: s.rosterCount,
       round: r ? { rid: 'round-' + (r.index + 1), index: r.index + 1, deadlineAt: r.deadlineAt, scenario: spec.scenario, submittedCount } : null,
