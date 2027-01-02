@@ -13,10 +13,23 @@ import { ProjectorScreen } from './components/ProjectorScreen';
 import { useCultureBingo, type UseCultureBingoOptions } from './hooks/useCultureBingo';
 import { useQrObjectUrl } from './hooks/useQrObjectUrl';
 import { useServerClock } from './hooks/useServerClock';
+import { useState } from 'react';
+import { ProjectorCapabilityView } from './components/ProjectorCapabilityView';
+import { ProjectorLinkCard } from './components/ProjectorLinkCard';
+import { takeProjectorCapability } from './projectorCapability';
 
-export interface AppProps extends UseCultureBingoOptions {}
+export interface AppProps extends UseCultureBingoOptions {
+  projectorToken?: string | null;
+}
 
 export function App(props: AppProps = {}) {
+  // A separate projector device opens /projector#pt=… and uses only that read-only token.
+  const [projectorToken] = useState<string | null>(() => props.projectorToken !== undefined ? props.projectorToken : takeProjectorCapability());
+  if (projectorToken) return <ProjectorCapabilityView token={projectorToken} transport={props.transport} pollIntervalMs={props.pollIntervalMs} />;
+  return <MainApp {...props} />;
+}
+
+function MainApp(props: AppProps) {
   const controller = useCultureBingo(props);
 
   const { remainingSec, isLowTime } = useServerClock(
@@ -147,6 +160,9 @@ export function App(props: AppProps = {}) {
         )}
 
         {controller.role === 'host' && !controller.state && (controller.previewAvailable || controller.authSignedIn) && <TeamBingo />}
+        {controller.role === 'host' && controller.state?.role==='host' && controller.authMode === 'local' && !controller.previewMode && controller.state.phase !== 'CANCELLED' && (
+          <ProjectorLinkCard key={controller.state.sid} sid={controller.state.sid} transport={controller.transport} getToken={controller.getHostBearerToken} />
+        )}
         {controller.role === 'host' && controller.state?.role==='host' && controller.state.phase==='FINISHED' && controller.state.practiceCollection==='closed' && <AggregateExport state={controller.state} />}
 
         {controller.role === 'host' && !controller.state && (

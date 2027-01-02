@@ -110,7 +110,7 @@ export type PracticeSummary = { kind: 'withheld' } | {
 
 export interface PublicGameState {
   sid: string;
-  role: 'host' | 'guest';
+  role: 'host' | 'guest' | 'projector';
   code: string;
   phase: Phase;
   revision: number;

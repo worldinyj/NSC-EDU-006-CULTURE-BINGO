@@ -24,6 +24,7 @@ export interface ClientTransport {
   api<T>(path: string, options?: RequestOptions): Promise<T>;
   previewApi<T>(path: string, options?: RequestOptions): Promise<T>;
   fetchQrBlob(sid: string, token: string, format?: 'svg' | 'png', signal?: AbortSignal): Promise<Blob>;
+  fetchProjectorQrBlob?(token: string, signal?: AbortSignal): Promise<Blob>;
 }
 
 interface JsonErrorEnvelope {
@@ -99,6 +100,17 @@ export function createTransport(options: { fetchImpl?: typeof fetch } = {}): Cli
       signal?: AbortSignal,
     ): Promise<Blob> {
       const response = await fetchFn(`/api/v1/sessions/${sid}/qr?format=${format}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal,
+      });
+      if (!response.ok) {
+        throw new ApiError('QR 생성에 실패했습니다.', 'QR_UNAVAILABLE', response.status);
+      }
+      return response.blob();
+    },
+
+    async fetchProjectorQrBlob(token: string, signal?: AbortSignal): Promise<Blob> {
+      const response = await fetchFn('/api/v1/projector/qr?format=svg', {
         headers: { Authorization: `Bearer ${token}` },
         signal,
       });

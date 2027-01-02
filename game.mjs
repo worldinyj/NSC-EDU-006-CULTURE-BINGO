@@ -97,3 +97,14 @@ export class MemoryGame{
  if(p){const receipt=r?.submissions.get(actor);out.me={name:p.name,board:p.board.map(t=>publicTile(s.pack.tiles.find(x=>x.id===t))),marked:[...p.marked],lines:bingoLines(p.board,p.marked),practice:p.practice,receipt:receipt?{type:receipt.type,tileId:receipt.tileId,receivedAt:receipt.receivedAt}:null};if(unlocked&&receipt)out.me.recognized=receipt.type==='select'&&spec.acceptedTileIds.includes(receipt.tileId);}
  return out;}
 }
+// Projector view: a separate, read-only allowlist for the classroom screen. It
+// carries no player names, boards, receipts, raw submissions, owner/actor ids,
+// tokens or the session id, and no answer before the instructor reveals it.
+// The join code is shown only while the lobby is open (it is meant to be seen).
+MemoryGame.prototype.projectorState=function(s){
+ const r=this.current(s),spec=r?s.pack.rounds[r.index]:null,unlocked=Boolean(r&&r.revealedAt!==null&&r.revealedAt!==undefined&&['ROUND_REVEALED','FINISHED'].includes(s.phase));
+ const out={sid:'projector',role:'projector',code:s.phase==='LOBBY'?s.code:'',phase:s.phase,revision:s.revision,serverNow:this.clock(),pack:{id:s.pack.packId,title:s.pack.title,version:s.pack.version,draft:true},settings:{roundCount:s.settings.roundCount,durationSec:s.settings.durationSec,manualClose:s.settings.manualClose},participants:s.players.size,round:r?{rid:'round-'+(r.index+1),index:r.index+1,deadlineAt:r.deadlineAt,scenario:spec.scenario,submittedCount:r.submissions.size}:null};
+ if(unlocked){out.round.reveal={accepted:spec.acceptedTileIds.map(t=>s.pack.tiles.find(x=>x.id===t)).map(t=>({id:t.id,label:t.label,principleRefs:t.principleRefs,attributeRefs:t.attributeRefs})),explanation:spec.explanation,sourceRefs:spec.sourceRefs,aggregate:discloseRoundAggregate(r.aggregate),bingoParticipants:s.players.size>=3?[...s.players.values()].filter(p=>bingoLines(p.board,p.marked).length).length:null};}
+ if(s.phase==='FINISHED'){out.practiceCollection=s.practiceSummary!=null?'closed':'open';if(s.practiceSummary!=null)out.practiceSummary=structuredClone(s.practiceSummary);}
+ return out;
+};

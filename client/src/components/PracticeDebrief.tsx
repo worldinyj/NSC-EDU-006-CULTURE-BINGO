@@ -13,7 +13,7 @@ export function PracticeDebrief({ state, busy = false, onClose }: Props) {
   const closed = state.practiceCollection === 'closed';
   const [confirm, setConfirm] = useState(false);
   useEffect(() => { setConfirm(false); }, [state.sid, closed]);
-  const summary = state.role === 'host' && closed ? state.practiceSummary : undefined;
+  const summary = (state.role === 'host' || state.role === 'projector') && closed ? state.practiceSummary : undefined;
   const rows = summary?.kind === 'distribution' ? summary.rows : null;
   const total = rows?.reduce((n, row) => n + row.count, 0) ?? 0;
   return (

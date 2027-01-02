@@ -25,8 +25,10 @@ test('QR encoder white quiet zone remains ≥4 modules on four sides; PNG decode
  for(const url of urls){
   const count=QRCode.create(url,{errorCorrectionLevel:'M'}).modules.size;
   const png=PNG.sync.read((await encodeJoinQr(url,'png')).body);
-  assert.equal(png.width,QR_WIDTH);assert.equal(png.height,QR_WIDTH);
-  const zone=Math.floor(QR_MARGIN*png.width/(count+2*QR_MARGIN));
+  // v0.5.10: whole pixels per module (width >= QR_WIDTH) so the quiet zone is exactly 4 modules, not 3.99.
+  const side=count+2*QR_MARGIN,scale=Math.ceil(QR_WIDTH/side);
+  assert.equal(png.width,side*scale);assert.equal(png.height,side*scale);assert.ok(png.width>=QR_WIDTH);
+  const zone=QR_MARGIN*scale;
   assert.ok(zone>=8);
   let black=0;
   for(let y=0;y<png.height;y++)for(let x=0;x<png.width;x++){

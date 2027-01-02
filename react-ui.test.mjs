@@ -1348,3 +1348,44 @@ test('AI Studio preview instructor queue is example-only, never reads or uploads
  assert.equal(env.container.querySelector('.review-queue input[type="file"]'),null);
  assert.equal(requests.some(x=>x.includes('/content-admin/review-queue')),false);
 });
+
+test('React projector capability: separate read-only display, host link card, no identities, ends on revoke', async t => {
+  let now = Date.now();
+  const { server } = createServer({ hostKey: 'projector-ui-host-key', clock: () => now });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const baseUrl = 'http://127.0.0.1:' + server.address().port;
+  const transport = makeServerTransport(baseUrl);
+  transport.fetchProjectorQrBlob = async (token) => {
+    const r = await fetch(baseUrl + '/api/v1/projector/qr?format=svg', { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) { const e = new Error('qr'); e.status = r.status; throw e; }
+    return r.blob();
+  };
+  const origCreate = URL.createObjectURL, origRevoke = URL.revokeObjectURL;
+  URL.createObjectURL = () => 'blob:projector-test'; URL.revokeObjectURL = () => {};
+  t.after(() => { URL.createObjectURL = origCreate; URL.revokeObjectURL = origRevoke; });
+
+  // Host side: the link card appears for a real local session.
+  const hostToken = (await transport.api('/auth/host', { method: 'POST', data: { key: 'projector-ui-host-key' } })).token;
+  const s = await transport.api('/sessions', { method: 'POST', data: { packId: 'BINGO-DEMO-001', durationSec: 10 }, token: hostToken });
+  const guest = (await transport.api('/auth/guest', { method: 'POST', data: {} })).token;
+  await transport.api('/sessions/join', { method: 'POST', data: { code: s.code }, token: guest });
+  const pt = (await transport.api('/sessions/' + s.sid + '/projector', { method: 'POST', data: {}, token: hostToken })).projectorToken;
+
+  const env = setupDomEnvironment(baseUrl + '/projector');
+  t.after(() => env.cleanup());
+  await env.mount(React.createElement(App, { projectorToken: pt, pollIntervalMs: 50, transport }));
+  await waitFor(() => env.container.textContent.includes('함께 참여해 주세요'));
+  assert.ok(env.container.textContent.includes(s.code), 'join code shown in lobby');
+  assert.ok(env.container.textContent.includes('읽기 전용'));
+  assert.equal(env.container.querySelector('[data-rolego="host"]'), null, 'no switch into instructor screen');
+  assert.doesNotMatch(env.container.textContent, /초록별|local-instructor/);
+
+  await transport.api('/sessions/' + s.sid + '/command', { method: 'POST', data: { action: 'start', expectedRevision: s.revision }, token: hostToken });
+  await waitFor(() => env.container.querySelector('.projector-round') !== null);
+  assert.ok(!env.container.textContent.includes(s.code), 'join code hidden after start');
+  assert.equal(env.container.querySelector('.projector-reveal'), null, 'no answer before reveal');
+
+  await transport.api('/sessions/' + s.sid + '/projector/revoke', { method: 'POST', data: {}, token: hostToken });
+  await waitFor(() => env.container.textContent.includes('프로젝터 링크가 끝났어요'));
+});

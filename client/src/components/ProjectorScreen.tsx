@@ -22,6 +22,7 @@ interface ProjectorScreenProps {
   qrLoading: boolean;
   onStartPreview: () => Promise<void>;
   onSwitchRole: (role: Role) => void;
+  standalone?: boolean;
 }
 
 export function ProjectorScreen({
@@ -36,7 +37,19 @@ export function ProjectorScreen({
   qrLoading,
   onStartPreview,
   onSwitchRole,
+  standalone = false,
 }: ProjectorScreenProps) {
+  if (!state && standalone) {
+    return (
+      <div className="projector-waiting">
+        <section className="card" role="status">
+          <p className="kicker">PROJECTOR · READ ONLY</p>
+          <div className="mascot-heading"><h1 className="sp">프로젝터 연결 중</h1><BingoMascot pose="welcome" /></div>
+          <p className="muted sp">강사 화면의 세션 정보를 불러오고 있어요.</p>
+        </section>
+      </div>
+    );
+  }
   if (!state) {
     return (
       <div className="projector-waiting">
@@ -73,7 +86,7 @@ export function ProjectorScreen({
       <div className="row projector-top">
         <span className="kicker">CULTURE BINGO / CLASSROOM</span>
         <span className="projector-mode-label">
-          {state.previewOnly ? 'PREVIEW DEMO · 모의 전용' : 'LOCAL DEV · 비운영'}
+          {state.previewOnly ? 'PREVIEW DEMO · 모의 전용' : standalone ? 'PROJECTOR · 읽기 전용 · 비운영' : 'LOCAL DEV · 비운영'}
         </span>
       </div>
 

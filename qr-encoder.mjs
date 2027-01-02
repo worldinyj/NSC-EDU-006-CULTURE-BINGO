@@ -62,7 +62,11 @@ export async function encodeJoinQr(joinUrl, format = 'svg') {
     };
   }
 
-  const body = await QRCode.toBuffer(safeUrl, { ...options, type: 'png' });
+  // PNG: use a whole number of pixels per module so the 4-module quiet zone is
+  // never shaved by pixel rounding (a fixed 240 px width left 3.99 modules).
+  const size = QRCode.create(safeUrl, { errorCorrectionLevel: options.errorCorrectionLevel }).modules.size + 2 * QR_MARGIN;
+  const pngWidth = size * Math.max(1, Math.ceil(QR_WIDTH / size));
+  const body = await QRCode.toBuffer(safeUrl, { ...options, width: pngWidth, type: 'png' });
   if (!Buffer.isBuffer(body) || body.length < PNG_SIGNATURE.length || body.length > MAX_QR_BYTES) {
     throw new Error('QR_TOO_LARGE');
   }
