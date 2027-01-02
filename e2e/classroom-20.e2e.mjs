@@ -30,8 +30,9 @@ test('real Chromium: 20 separate trainee browsers join by code and answer; count
   const times = await Promise.all(trainees.map(async (p, i) => {
     await p.locator('[data-tile]').first().waitFor({ timeout: 20000 });
     const seen = Date.now() - started;
-    const tiles = p.locator('[data-tile]:not([disabled])');
-    await tiles.nth(i % 3).click();
+    // Boards are shuffled per trainee, so choose by tile id (sorted) to spread answers over 3 tiles.
+    const ids = (await p.locator('[data-tile]:not([disabled])').evaluateAll(els => els.map(e => e.dataset.tile))).sort();
+    await p.locator(`[data-tile="${ids[i % 3]}"]`).click();
     const t0 = Date.now();
     await p.locator('[data-action="submit"]').click();
     await p.getByText('접수됨').first().waitFor({ timeout: 20000 });
