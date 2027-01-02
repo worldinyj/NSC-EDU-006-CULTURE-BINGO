@@ -10,3 +10,4 @@ __pycache__/
 test-results/
 
 dist/
+e2e-artifacts/

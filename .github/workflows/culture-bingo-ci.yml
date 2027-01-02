@@ -1,0 +1,69 @@
+name: culture-bingo-ci
+# Development checks only. Synthetic data, no secrets, no deploy.
+on:
+  push:
+    branches: ['dev/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+      - run: npm test
+      - name: Acceptance (local profile)
+        run: node tools/regression-acceptance.mjs --sequential --out acceptance-local.json
+      - name: Acceptance (managed profile, synthetic K_SERVICE)
+        run: node tools/regression-acceptance.mjs --sequential --out acceptance-managed.json
+        env: { K_SERVICE: synthetic-ci-managed-probe }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: acceptance, path: 'acceptance-*.json' }
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: npm ci
+      # Pinned CLI, not a project dependency. 16.x needs Java 25.
+      - run: npm install --no-save firebase-tools@15.39.0
+      - name: Firebase Auth + Firestore Emulator suites (demo project only)
+        run: |
+          set -e
+          for f in firebase-auth-emulator firebase-full-emulator firebase-timed-deadline firebase-multi-instance firebase-classroom-rehearsal firebase-poll-load firebase-load-emulator firebase-projector-emulator; do
+            echo "::group::$f"
+            npx firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 "node --test --test-timeout=300000 $f.integration.mjs"
+            echo "::endgroup::"
+          done
+          npx firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 "node --experimental-strip-types --test firebase-client-emulator.integration.mts"
+  browser-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - run: npm run build:client
+      - run: npm install --no-save playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - name: Classroom E2E in real Chromium (local mode, synthetic)
+        run: node --test e2e/classroom.e2e.mjs
+        env: { E2E_SCREENSHOT_DIR: e2e-artifacts }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: e2e-screenshots, path: e2e-artifacts, if-no-files-found: ignore }
