@@ -20,7 +20,7 @@ test('HTTP real 100-client round, duplicate, privacy, eight rounds and practice'
  let replay=await req(dest,'POST',{type:'select',tileId:'B01',idempotencyKey:'test-submit-0'},clients[0]);assert.equal(replay.status,200);assert.equal((await req(dest,'POST',{type:'select',tileId:'B08',idempotencyKey:'otheround-key-0'},clients[0])).status,409);
  assert.equal((await st()).x.round.submittedCount,100);now+=10000;assert.equal((await st()).x.phase,'ROUND_CLOSED');assert.equal((await st()).x.round.reveal,undefined);
  assert.equal((await cmd('reveal')).status,200);
- let revealed=(await st()).x;assert.equal(revealed.round.reveal.aggregate.counts.B01,100);
+ let revealed=(await st()).x;assert.equal(revealed.round.reveal.aggregate.submitted,100);assert.equal(revealed.round.reveal.aggregate.privacySuppressed,true);assert.equal(revealed.round.reveal.aggregate.counts,undefined);
  let after=(await req(prefix+'/state','GET',undefined,clients[0])).x;assert.deepEqual(after.me.marked,['B01']);
  lat.sort((a,b)=>a-b);t.diagnostic('100 independent HTTP guests submitted 100/100; unique='+game.get(sid).rounds[0].submissions.size+'; elapsed='+Math.round(performance.now()-start)+'ms; p95 submission='+Math.round(lat[Math.ceil(lat.length*.95)-1])+'ms (local loopback, simulated clock).');
  // Exercise full session hidden/closed/revealed, pass and selection across rounds.

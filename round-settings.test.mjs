@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {MemoryGame} from './game.mjs';
+import {loadPacks,createServer} from './server.mjs';
+import {ROUND_DURATION_DEFAULT_SEC,ROUND_DURATION_MIN_SEC,ROUND_DURATION_MAX_SEC,ROUND_DURATION_PRESETS_SEC} from './round-settings.mjs';
+test('round timing: plan default 60 s, instructor can change it, range and manual close unchanged',()=>{
+ assert.equal(ROUND_DURATION_DEFAULT_SEC,60);assert.equal(ROUND_DURATION_MIN_SEC,10);assert.equal(ROUND_DURATION_MAX_SEC,60);
+ assert.deepEqual([...ROUND_DURATION_PRESETS_SEC],[60,30,15]);
+ let now=5000;const g=new MemoryGame(loadPacks(),{clock:()=>now});
+ const open=opts=>{const s=g.create('host',{packId:'BINGO-DEMO-001',...opts});g.join(s.code,'a');g.command(s,'host',{action:'start',expectedRevision:s.revision});return s.rounds[0];};
+ const r=open({});assert.equal(r.deadlineAt-r.openedAt,60000);
+ assert.equal((x=>x.deadlineAt-x.openedAt)(open({durationSec:15})),15000);
+ assert.equal((x=>x.deadlineAt-x.openedAt)(open({durationSec:10})),10000);
+ assert.equal(open({manualClose:true}).deadlineAt,null);
+ for(const bad of [9,61,0,30.5,'60'])assert.throws(()=>g.create('host',{packId:'BINGO-DEMO-001',durationSec:bad}),{code:'BAD_SETTINGS'});
+});
+test('round timing: preview default, React host form and legacy form all start at the same 60 s default',async t=>{
+ const ts=readFileSync(new URL('./client/src/roundSettings.ts',import.meta.url),'utf8');
+ const num=name=>Number(ts.match(new RegExp('export const '+name+' = (\\d+);'))?.[1]);
+ assert.equal(num('ROUND_DURATION_DEFAULT_SEC'),ROUND_DURATION_DEFAULT_SEC);assert.equal(num('ROUND_DURATION_MIN_SEC'),ROUND_DURATION_MIN_SEC);assert.equal(num('ROUND_DURATION_MAX_SEC'),ROUND_DURATION_MAX_SEC);
+ assert.deepEqual(JSON.parse(ts.match(/ROUND_DURATION_PRESETS_SEC: readonly number\[\] = (\[[^\]]*\])/)[1]),[...ROUND_DURATION_PRESETS_SEC]);
+ const host=readFileSync(new URL('./client/src/components/HostScreen.tsx',import.meta.url),'utf8');
+ assert.match(host,/useState<number>\(ROUND_DURATION_DEFAULT_SEC\)/);assert.match(host,/ROUND_DURATION_PRESETS_SEC\.map/);
+ const legacy=readFileSync(new URL('./app.js',import.meta.url),'utf8');
+ const forms=[...legacy.matchAll(/<select name="durationSec">(.*?)<\/select>/g)].map(m=>[...m[1].matchAll(/<option>(\d+)<\/option>/g)].map(x=>Number(x[1])));
+ assert.equal(forms.length,2);for(const f of forms)assert.deepEqual(f,[...ROUND_DURATION_PRESETS_SEC]);
+ let now=1000;const {server}=createServer({previewDemoMode:true,clock:()=>now});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
+ const base='http://127.0.0.1:'+server.address().port,json={'content-type':'application/json',origin:base};
+ const a=await (await fetch(base+'/api/v1/preview/start',{method:'POST',headers:json,body:'{}'})).json();
+ assert.equal(a.hostState.settings.durationSec,60);
+ const changed=await fetch(base+'/api/v1/preview/sessions',{method:'POST',headers:{...json,authorization:'Bearer '+a.token},body:JSON.stringify({durationSec:15})});
+ assert.equal(changed.status,201);assert.equal((await changed.json()).hostState.settings.durationSec,15);
+});

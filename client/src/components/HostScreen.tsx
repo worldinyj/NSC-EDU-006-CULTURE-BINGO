@@ -1,3 +1,4 @@
+import { ROUND_DURATION_DEFAULT_SEC, ROUND_DURATION_PRESETS_SEC } from '../roundSettings';
 import { BingoMascot, BingoWorldProps } from './BingoMascot';
 import { LearningGuide } from './LearningGuide';
 import { PracticeDebrief } from './PracticeDebrief';
@@ -84,7 +85,7 @@ export function HostScreen({
   const activePacks = previewMode ? previewPacks : packList;
   const [packId, setPackId] = useState<string>(() => activePacks[0]?.id ?? '');
   const [roundCount, setRoundCount] = useState<number>(8);
-  const [durationSec, setDurationSec] = useState<number>(30);
+  const [durationSec, setDurationSec] = useState<number>(ROUND_DURATION_DEFAULT_SEC);
   const [manualClose, setManualClose] = useState<boolean>(false);
 
   useEffect(() => {
@@ -266,9 +267,9 @@ export function HostScreen({
                 value={durationSec}
                 onChange={e => setDurationSec(Number(e.target.value))}
               >
-                <option value={30}>30</option>
-                <option value={15}>15</option>
-                <option value={60}>60</option>
+                {ROUND_DURATION_PRESETS_SEC.map(sec => (
+                  <option key={sec} value={sec}>{sec}</option>
+                ))}
               </select>
             </label>
             <label className="checkbox-inline">
@@ -503,7 +504,7 @@ export function HostScreen({
             </p>
             <p className="muted sp">
               {reveal.aggregate.privacySuppressed
-                ? '선택 분포 비공개 (선택 응답 3명 미만)'
+                ? '선택 분포 비공개 (소규모 보호: 선택 10명·2개 항목·항목별 3명 기준 미달)'
                 : Object.entries(reveal.aggregate.counts ?? {})
                     .map(([tileId, count]) => {
                       const label =

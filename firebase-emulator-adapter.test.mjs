@@ -233,10 +233,11 @@ test('FirestoreGameRepository adapter contract (in-memory Firestore double, NOT 
   const hostClosed = (await req(`/sessions/${sid}/state`, 'GET', undefined, 'tok-host-1')).x;
   const revealed = await req(`/sessions/${sid}/command`, 'POST', { action: 'reveal', expectedRevision: hostClosed.revision, roundId: rid }, 'tok-host-1');
   assert.equal(revealed.status, 200);
-  assert.equal(revealed.x.round.reveal.aggregate.counts.B01, 18);
-  assert.equal(revealed.x.round.reveal.aggregate.counts.B08, undefined); // <3 suppressed
-  assert.equal(revealed.x.round.reveal.aggregate.suppressed, true);
-  assert.equal(revealed.x.round.reveal.aggregate.pass, 1);
+  // v0.5.9 small-group rule: a B08 row under 3 and a pass row of 1 hide the whole distribution.
+  assert.equal(revealed.x.round.reveal.aggregate.privacySuppressed, true);
+  assert.equal(revealed.x.round.reveal.aggregate.counts, undefined);
+  assert.equal(revealed.x.round.reveal.aggregate.pass, undefined);
+  assert.ok(revealed.x.round.reveal.aggregate.submitted >= 20);
 
   const guestPost = (await req(`/sessions/${sid}/state`, 'GET', undefined, 'tok-guest-0')).x;
   assert.deepEqual(guestPost.me.marked, ['B01']);

@@ -182,7 +182,9 @@ test('isolated PREVIEW_DEMO_MODE enforces strict separation, server security, no
   });
   assert.equal(revealed.status, 200);
   assert.ok(revealed.x.hostState.round.reveal.explanation.length > 0);
-  assert.equal(revealed.x.hostState.round.reveal.aggregate.privacySuppressed, undefined);
+  // 6 simulated participants are below the v0.5.9 small-group rule: no distribution at all.
+  assert.equal(revealed.x.hostState.round.reveal.aggregate.privacySuppressed, true);
+  assert.equal(revealed.x.hostState.round.reveal.aggregate.counts, undefined);
   assert.ok(revealed.x.playerState.me.marked.includes('B01'));
 
   // Preview session MUST NOT be persisted into real SnapshotStore

@@ -40,7 +40,7 @@ test('state counts are exact without returning submission documents; frozen coun
   assert.deepEqual(replay,submitted[0]);
   await assert.rejects(repo.submit(sid,rid,guests[4],{type:'pass',idempotencyKey:'count-late-5'}),e=>e.code==='ROUND_CLOSED');
   const revealed=await repo.command(sid,host,{action:'reveal',expectedRevision:closed.result.revision,roundId:rid});
-  assert.deepEqual(revealed.round.reveal.aggregate,{submitted:4,pass:1,absent:1,counts:{B01:3},suppressed:false});
+  assert.deepEqual(revealed.round.reveal.aggregate,{submitted:4,privacySuppressed:true});
   const next=await repo.command(sid,host,{action:'next',expectedRevision:revealed.revision,roundId:rid});
   assert.equal(next.round.submittedCount,0);assert.equal(next.round.reveal,undefined);
   assert.equal((await repo.getPublicState(sid,guests[0])).me.receipt,null);

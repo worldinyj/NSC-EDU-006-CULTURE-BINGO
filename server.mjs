@@ -14,6 +14,7 @@ import {createContentWorkbench, CONTENT_WORKBENCH_MAX_BYTES} from './content-wor
 import {reviseCandidateArchive} from './content-candidate-revision.mjs';
 import {buildReviewQueue} from './content-review-queue.mjs';
 import {isSyntheticPreviewBoundary} from './synthetic-preview-boundary.mjs';
+import {ROUND_DURATION_DEFAULT_SEC} from './round-settings.mjs';
 const here=dirname(fileURLToPath(import.meta.url)),root=here;
 // Optional staged archive is a local-only development input. Approval ledger
 // verification is offline; there is intentionally still no production mode.
@@ -65,7 +66,7 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
   const pack=packs.find(p=>p.packId===(input.packId||packs[0].packId));
   if(pack&&input.packVersion!==undefined&&input.packVersion!==pack.version)err('PACK_VERSION_CHANGED','콘텐츠 판본이 변경되었습니다. 최신 목록을 확인해 주세요.',409);
   for(const old of [...previewGame.sessions.values()])if(old.owner===pa.owner){previewGame.sessions.delete(old.sid);previewGame.codes.delete(old.code);}
-  const s=previewGame.create(pa.owner,{packId:input.packId||packs[0].packId,packVersion:input.packVersion,roundCount:input.roundCount??8,durationSec:input.durationSec??30,manualClose:Boolean(input.manualClose)});
+  const s=previewGame.create(pa.owner,{packId:input.packId||packs[0].packId,packVersion:input.packVersion,roundCount:input.roundCount??8,durationSec:input.durationSec??ROUND_DURATION_DEFAULT_SEC,manualClose:Boolean(input.manualClose)});
   previewGame.join(s.code,pa.guest);s.players.get(pa.guest).name='미리보기 체험자';
   pa.bots.forEach((bot,i)=>{previewGame.join(s.code,bot);s.players.get(bot).name='모의 참여자 0'+(i+1);});
   return s;

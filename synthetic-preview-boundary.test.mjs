@@ -4,6 +4,13 @@ import http from 'node:http';
 import {generateKeyPairSync,createHash,sign} from 'node:crypto';
 import {createSyntheticPreviewBoundary} from './synthetic-preview-boundary.mjs';
 import {createServer} from './server.mjs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {managedRuntimeSignals} from './tools/runtime-profile.mjs';
+// Local positive and managed negative are separate, independently accepted results.
+// The server guard is never loosened and no environment variable is removed here.
+const managed=managedRuntimeSignals(process.env);
+const localPositiveSkip=managed.length?'not_applicable: managed runtime signal '+managed.join('+')+' present; local positive is accepted only from a local loopback run':false;
 const audience='/projects/123456789/locations/asia-northeast3/services/synthetic-bingo';
 const issuer='https://cloud.google.com/iap';
 const pair=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
@@ -20,7 +27,7 @@ test('synthetic-only branded configuration cannot coexist with default real rout
  assert.throws(()=>createSyntheticPreviewBoundary({...config,explicitSyntheticOnly:false}));
  assert.throws(()=>createSyntheticPreviewBoundary({...config,approvedBindings:[]}));
 });
-test('actual canonical app HTTP: signed preview only, separate binding, expiry and no normal game routes',async t=>{
+test('[local-positive] actual canonical app HTTP: signed preview only, separate binding, expiry and no normal game routes',{skip:localPositiveSkip},async t=>{
  const {server,game}=createServer({...opts,syntheticIapBoundary:createSyntheticPreviewBoundary(config)});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
  const base='http://127.0.0.1:'+server.address().port;
@@ -65,4 +72,21 @@ test('ordinary preview remains independent without opt-in',async t=>{
  const base='http://127.0.0.1:'+server.address().port;
  assert.equal((await fetch(base+'/api/v1/runtime')).status,200);
  assert.equal((await fetch(base+'/api/v1/preview/start',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).status,201);
+});
+const probe=fileURLToPath(new URL('./tools/managed-negative-probe.mjs',import.meta.url));
+const runProbe=extraEnv=>JSON.parse(execFileSync(process.execPath,[probe],{env:{...process.env,...extraEnv},encoding:'utf8',timeout:30000}));
+test('[managed-negative] synthetic boundary is denied when a managed runtime signal is present',()=>{
+ if(managed.length){
+  // Already inside a managed runtime (for example AI Studio Cloud Run): assert in-process.
+  assert.throws(()=>createServer({...opts,syntheticIapBoundary:createSyntheticPreviewBoundary(config)}),/SYNTHETIC_PREVIEW_CONFIGURATION_DENIED/);
+  assert.equal(createServer(opts).server.listening,false);
+ }
+ // A child process only adds a synthetic marker; it never clears the parent's variables.
+ for(const extra of [{K_SERVICE:'synthetic-managed-negative-probe'},{NODE_ENV:'production'}]){
+  const out=runProbe(extra);
+  assert.equal(out.syntheticBoundary,'SYNTHETIC_PREVIEW_CONFIGURATION_DENIED');
+  assert.equal(out.ordinaryPreview,'created');
+  assert.deepEqual(out.signals.length>0,true);
+  assert.doesNotMatch(JSON.stringify(out),/PRIVATE KEY|subjectBinding|synthetic-sub/);
+ }
 });

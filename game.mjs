@@ -1,4 +1,5 @@
 import {randomInt,randomUUID,randomBytes,createHash} from 'node:crypto';
+import {ROUND_DURATION_DEFAULT_SEC,ROUND_DURATION_MIN_SEC,ROUND_DURATION_MAX_SEC} from './round-settings.mjs';
 export const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 export const bingoLines=(board,marks)=>LINES.map((indices,index)=>({indices,index})).filter(x=>x.indices.every(i=>marks.has(board[i]))).map(x=>x.index);
 export function shuffle(ids){const a=[...ids];for(let i=a.length-1;i>0;i--){let j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -23,6 +24,18 @@ export function buildPracticeSummary(pack,choices,rosterCount){
  return {kind:'distribution',rows:pack.tiles.filter(t=>counts.has(t.id)).map(t=>({tileId:t.id,label:t.label,count:counts.get(t.id)}))};
 }
 
+// Round reveal distribution (learner, host and projector views) uses the same
+// small-group rule as the practice summary: hide the whole distribution unless
+// at least 10 tile selections, at least 2 distinct tiles, every tile row >= 3
+// and a pass row that is either 0 or >= 3. Only the submitted total stays
+// visible, because the live "n/N submitted" counter already shows it.
+export const ROUND_DISCLOSURE_MIN_SELECTIONS=10,ROUND_DISCLOSURE_MIN_ROWS=2,ROUND_DISCLOSURE_MIN_ROW=3;
+export function discloseRoundAggregate(a){
+ const counts=Object.entries(a?.counts||{}).filter(([,n])=>Number.isInteger(n)&&n>0);
+ const selected=counts.reduce((x,[,n])=>x+n,0),pass=Number.isInteger(a?.pass)?a.pass:0;
+ if(selected<ROUND_DISCLOSURE_MIN_SELECTIONS||counts.length<ROUND_DISCLOSURE_MIN_ROWS||counts.some(([,n])=>n<ROUND_DISCLOSURE_MIN_ROW)||(pass>0&&pass<ROUND_DISCLOSURE_MIN_ROW))return {submitted:a?.submitted??0,privacySuppressed:true};
+ return {submitted:a.submitted,pass,absent:a.absent,counts:Object.fromEntries(counts),suppressed:false};
+}
 export function validatePack(pack,framework,behaviors){
  const check=(x,m)=>{if(!x)throw new Error('Pack invalid: '+m);};
  const pids=new Set(framework.principles.map(p=>p.id));const attrs=new Map(framework.principles.flatMap(p=>p.attributes.map(a=>[a.id,p.id])));const bmap=new Map(behaviors.behaviors.map(b=>[b.id,b]));
@@ -42,7 +55,7 @@ export class MemoryGame{
  constructor(packs,{clock=Date.now,maxPlayers=100,ttlMs=4*60*60*1000,maxSessions=20}={}){this.clock=clock;this.packs=new Map(packs.map(p=>[p.packId,p]));this.sessions=new Map();this.codes=new Map();this.maxPlayers=maxPlayers;this.ttlMs=ttlMs;this.maxSessions=maxSessions;}
  cleanup(){for(const s of this.sessions.values()){if(this.clock()>=s.expiresAt){this.sessions.delete(s.sid);this.codes.delete(s.code);}}}
  get(sid){this.cleanup();const s=this.sessions.get(sid);if(!s)fail('SESSION_NOT_FOUND','세션이 없거나 만료되었습니다.',404);this.expireRound(s);return s;}
- create(owner,{packId,packVersion,roundCount=8,durationSec=15,manualClose=false}={}){this.cleanup();if(this.sessions.size>=this.maxSessions)fail('CAPACITY','세션 한도 도달',429);const pack=this.packs.get(packId);if(pack&&packVersion!==undefined&&packVersion!==pack.version)fail('PACK_VERSION_CHANGED','콘텐츠 판본이 변경되었습니다. 최신 목록을 확인해 주세요.');if(!pack||!validInt(roundCount,5,pack.rounds.length)||!validInt(durationSec,10,60)||typeof manualClose!=='boolean')fail('BAD_SETTINGS','팩 또는 설정 오류',400);
+ create(owner,{packId,packVersion,roundCount=8,durationSec=ROUND_DURATION_DEFAULT_SEC,manualClose=false}={}){this.cleanup();if(this.sessions.size>=this.maxSessions)fail('CAPACITY','세션 한도 도달',429);const pack=this.packs.get(packId);if(pack&&packVersion!==undefined&&packVersion!==pack.version)fail('PACK_VERSION_CHANGED','콘텐츠 판본이 변경되었습니다. 최신 목록을 확인해 주세요.');if(!pack||!validInt(roundCount,5,pack.rounds.length)||!validInt(durationSec,ROUND_DURATION_MIN_SEC,ROUND_DURATION_MAX_SEC)||typeof manualClose!=='boolean')fail('BAD_SETTINGS','팩 또는 설정 오류',400);
  let code;do{code=String(randomInt(100000,1000000));}while(this.codes.has(code));const now=this.clock();
  const s={sid:id(),code,owner,pack:structuredClone(pack),packHash:keyHash(pack),settings:{roundCount,durationSec,manualClose},phase:'LOBBY',revision:1,players:new Map(),rounds:[],roundIndex:-1,createdAt:now,expiresAt:now+this.ttlMs};
  this.sessions.set(s.sid,s);this.codes.set(code,s.sid);return s;}
@@ -80,7 +93,7 @@ export class MemoryGame{
  publicState(s,actor){const host=s.owner===actor,p=s.players.get(actor);if(!host&&!p)fail('FORBIDDEN','참여 세션이 아닙니다.',403);const r=this.current(s),spec=r?s.pack.rounds[r.index]:null,unlocked=r?.revealedAt!==null&&r?.revealedAt!==undefined&&['ROUND_REVEALED','FINISHED'].includes(s.phase);
  const out={sid:s.sid,role:host?'host':'guest',code:s.code,phase:s.phase,revision:s.revision,serverNow:this.clock(),pack:{id:s.pack.packId,title:s.pack.title,version:s.pack.version,draft:true},settings:s.settings,participants:s.players.size,round:r?{rid:r.rid,index:r.index+1,deadlineAt:r.deadlineAt,scenario:spec.scenario,submittedCount:r.submissions.size}:null};
  if(s.phase==='FINISHED'){out.practiceCollection=s.practiceSummary!=null?'closed':'open';if(host&&s.practiceSummary!=null)out.practiceSummary=structuredClone(s.practiceSummary);}
- if(unlocked){const a=r.aggregate;out.round.reveal={accepted:spec.acceptedTileIds.map(t=>s.pack.tiles.find(x=>x.id===t)).map(t=>({id:t.id,label:t.label,principleRefs:t.principleRefs,attributeRefs:t.attributeRefs,sourceRef:t.sourceRef})),explanation:spec.explanation,sourceRefs:spec.sourceRefs,aggregate:a.selected>=3?{submitted:a.submitted,pass:a.pass,absent:a.absent,counts:Object.fromEntries(Object.entries(a.counts).filter(([,n])=>n>=3)),suppressed:Object.values(a.counts).some(n=>n<3)}:{submitted:a.submitted,privacySuppressed:true},bingoParticipants:s.players.size>=3?[...s.players.values()].filter(p=>bingoLines(p.board,p.marked).length).length:null};}
+ if(unlocked){const a=r.aggregate;out.round.reveal={accepted:spec.acceptedTileIds.map(t=>s.pack.tiles.find(x=>x.id===t)).map(t=>({id:t.id,label:t.label,principleRefs:t.principleRefs,attributeRefs:t.attributeRefs,sourceRef:t.sourceRef})),explanation:spec.explanation,sourceRefs:spec.sourceRefs,aggregate:discloseRoundAggregate(a),bingoParticipants:s.players.size>=3?[...s.players.values()].filter(p=>bingoLines(p.board,p.marked).length).length:null};}
  if(p){const receipt=r?.submissions.get(actor);out.me={name:p.name,board:p.board.map(t=>publicTile(s.pack.tiles.find(x=>x.id===t))),marked:[...p.marked],lines:bingoLines(p.board,p.marked),practice:p.practice,receipt:receipt?{type:receipt.type,tileId:receipt.tileId,receivedAt:receipt.receivedAt}:null};if(unlocked&&receipt)out.me.recognized=receipt.type==='select'&&spec.acceptedTileIds.includes(receipt.tileId);}
  return out;}
 }

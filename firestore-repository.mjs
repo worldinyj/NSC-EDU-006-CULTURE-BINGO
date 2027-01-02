@@ -13,7 +13,8 @@
  *  - sessions/{sid}/events/{eventId}
  */
 import { randomInt, randomUUID } from 'node:crypto';
-import { bingoLines, shuffle, GameError, id, keyHash, buildPracticeSummary } from './game.mjs';
+import { ROUND_DURATION_DEFAULT_SEC, ROUND_DURATION_MIN_SEC, ROUND_DURATION_MAX_SEC } from './round-settings.mjs';
+import { bingoLines, shuffle, GameError, id, keyHash, buildPracticeSummary, discloseRoundAggregate } from './game.mjs';
 
 const fail = (code, msg, status = 409) => {
   throw new GameError(code, msg, status);
@@ -123,10 +124,10 @@ export class FirestoreGameRepository {
       .sort((a, b) => b.createdAt - a.createdAt);
   }
 
-  async createSession(ownerUid, { packId, packVersion, roundCount = 8, durationSec = 15, manualClose = false } = {}) {
+  async createSession(ownerUid, { packId, packVersion, roundCount = 8, durationSec = ROUND_DURATION_DEFAULT_SEC, manualClose = false } = {}) {
     const pack = this.packs.get(packId);
     if (pack && packVersion !== undefined && packVersion !== pack.version) fail('PACK_VERSION_CHANGED', '콘텐츠 판본이 변경되었습니다. 최신 목록을 확인해 주세요.', 409);
-    if (!pack || !validInt(roundCount, 5, pack.rounds.length) || !validInt(durationSec, 10, 60) || typeof manualClose !== 'boolean') {
+    if (!pack || !validInt(roundCount, 5, pack.rounds.length) || !validInt(durationSec, ROUND_DURATION_MIN_SEC, ROUND_DURATION_MAX_SEC) || typeof manualClose !== 'boolean') {
       fail('BAD_SETTINGS', '팩 또는 설정 오류', 400);
     }
 
@@ -758,16 +759,7 @@ export class FirestoreGameRepository {
           })),
         explanation: spec.explanation,
         sourceRefs: spec.sourceRefs,
-        aggregate:
-          agg.selected >= 3
-            ? {
-                submitted: agg.submitted,
-                pass: agg.pass,
-                absent: agg.absent,
-                counts: Object.fromEntries(Object.entries(agg.counts || {}).filter(([, n]) => n >= 3)),
-                suppressed: Object.values(agg.counts || {}).some(n => n < 3),
-              }
-            : { submitted: agg.submitted, privacySuppressed: true },
+        aggregate: discloseRoundAggregate(agg),
         bingoParticipants: s.rosterCount >= 3 ? agg.bingoParticipants : null,
       };
     }
