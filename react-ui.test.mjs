@@ -1450,6 +1450,8 @@ test('React preview projector pairing: host gets a 6-digit code, a separate proj
   await waitFor(() => Boolean(proj.container.querySelector('#projector-pair')));
   const input = proj.container.querySelector('#projector-pair-code');
   assert.ok(proj.container.querySelector('label[for="projector-pair-code"]'), 'code field has a label');
+  // Not a sign-in code: keep password managers and autofill overlays off the projector PC.
+  assert.equal(input.getAttribute('autocomplete'), 'off');
   await setInputValue(proj.win, input, '000000' === code ? '111111' : '000000');
   await act(async () => { proj.container.querySelector('#projector-pair').dispatchEvent(new proj.win.Event('submit', { bubbles: true, cancelable: true })); });
   await waitFor(() => proj.container.textContent.includes('연결 코드가 맞지 않거나 만료되었어요'));

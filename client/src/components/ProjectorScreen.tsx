@@ -193,7 +193,7 @@ function ProjectorPairForm({ onPairCode }: { onPairCode: (code: string) => Promi
       <p className="muted">강사 화면의 "프로젝터 전용 화면"에서 받은 6자리 코드를 입력하면 이 기기가 읽기 전용 프로젝터가 돼요.</p>
       <form id="projector-pair" onSubmit={e => void submit(e)}>
         <label htmlFor="projector-pair-code">연결 코드</label>
-        <input id="projector-pair-code" name="pairCode" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6}
+        <input id="projector-pair-code" name="pairCode" inputMode="numeric" autoComplete="off" pattern="\d{6}" maxLength={6}
           value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
         <button type="submit" className="primary" disabled={busy}>{busy ? '연결 중…' : '프로젝터로 연결'}</button>
       </form>

@@ -105,3 +105,14 @@ build PASS, lint(tsc) PASS, `npm test` 283/283, 인수 실행기 local 283 accep
 
 ## 실행 결과
 build PASS, lint(tsc) PASS, `npm test` 287/287, 인수 실행기 local 287 accepted, `K_SERVICE` managed 286 pass + 1 not_applicable accepted. 실제 Firestore Emulator·실기 브라우저는 not_run.
+
+---
+
+# v0.5.13-dev 실제 Chrome 점검 (2027-01-02)
+
+- 환경: 사용자 Windows PC의 Chrome(Claude in Chrome), AI Studio 기존 앱 비공개 미리보기(v0.5.12, 48e2fa4).
+- 강사 탭: 모의 데이터 미리보기 시작 → "프로젝터 링크 만들기" → 6자리 연결 코드 표시 확인.
+- 별도 탭: 미리보기 앱 주소의 `/projector`를 직접 열고 코드 입력 → 읽기 전용 프로젝터 대기실(PREVIEW DEMO, DEMO00, 참가 6명, 가상 참여자 이름 없음) 표시.
+- 강사 탭에서 게임 시작 → 프로젝터 탭에 ROUND 1/8, 상황 문장, 타이머(60초 기본에서 카운트다운), 0/6 응답만 표시되고 정답·분포는 없음.
+- 발견: 연결 코드 칸의 `autocomplete="one-time-code"` 때문에 브라우저 확장(비밀번호 관리자류) 오버레이가 떠서 입력을 가렸다. 로그인 코드가 아니므로 `autocomplete="off"`로 바꾸고 테스트를 추가했다.
+- 실제 휴대폰·물리 프로젝터·교육장망은 여전히 not_run.
