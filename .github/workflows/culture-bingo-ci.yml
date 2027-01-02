@@ -46,11 +46,15 @@ jobs:
       - name: Firebase Auth + Firestore Emulator suites (demo project only)
         run: |
           set -e
-          for f in firebase-auth-emulator firebase-full-emulator firebase-timed-deadline firebase-multi-instance firebase-classroom-rehearsal firebase-poll-load firebase-load-emulator firebase-projector-emulator retention-apply; do
+          for f in firebase-auth-emulator firebase-full-emulator firebase-timed-deadline firebase-multi-instance firebase-classroom-rehearsal firebase-poll-load firebase-load-emulator firebase-projector-emulator; do
             echo "::group::$f"
             npx firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 "node --test --test-timeout=300000 $f.integration.mjs"
             echo "::endgroup::"
           done
+          # Retention cleanup runs in its own isolated demo project (the test refuses any other).
+          echo "::group::retention-apply"
+          npx firebase emulators:exec --only firestore --project demo-nsc-edu-006-retention-apply "node --test --test-timeout=300000 retention-apply.integration.mjs"
+          echo "::endgroup::"
           npx firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 "node --experimental-strip-types --test firebase-client-emulator.integration.mts"
   browser-e2e:
     runs-on: ubuntu-latest
