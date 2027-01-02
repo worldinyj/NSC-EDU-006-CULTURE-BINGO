@@ -139,9 +139,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     console.error('Usage: node opis-analysis-envelope.mjs <synthetic-envelope.json>');process.exitCode=2;
   }else{
     try{
-      const file=process.argv[2],stat=fs.statSync(file);
-      if(!stat.isFile()||stat.size>MAX_BYTES)throw Error();
-      const result=validateOpisAnalysisEnvelope(JSON.parse(fs.readFileSync(file,'utf8')));
+      const fd=fs.openSync(process.argv[2],'r');let text;
+      try{const stat=fs.fstatSync(fd);if(!stat.isFile()||stat.size>MAX_BYTES)throw Error();text=fs.readFileSync(fd,'utf8');}finally{fs.closeSync(fd);}
+      const result=validateOpisAnalysisEnvelope(JSON.parse(text));
       console.log(JSON.stringify(result,null,2));process.exitCode=result.valid?0:1;
     }catch{
       // No file path, parser detail, raw source content or private data echoed.

@@ -3,7 +3,7 @@
  * The game runtime remains explicitly development-only and loads draft packs.
  */
 import { createHash, createPublicKey, sign, verify } from 'node:crypto';
-import { readFileSync, writeFileSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, openSync, fstatSync, closeSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validatePack } from './game.mjs';
@@ -177,8 +177,10 @@ export function publishedCatalog(bundle,events,trust,opts={}) {
   return [...active.values()].filter(r=>r.status==='published').map(({packId,version,title,hash,status})=>({packId,version,title,hash,status}));
 }
 export function readJsonFile(path,maxBytes=4*1024*1024) {
-  check(statSync(path).isFile()&&statSync(path).size<=maxBytes,'file must be bounded JSON');
-  return JSON.parse(readFileSync(path,'utf8'));
+  // One open file descriptor for the size check and the read, so the file cannot be swapped in between.
+  const fd=openSync(path,'r');
+  try{const st=fstatSync(fd);check(st.isFile()&&st.size<=maxBytes,'file must be bounded JSON');return JSON.parse(readFileSync(fd,'utf8'));}
+  finally{closeSync(fd);}
 }
 const writeNew=(path,data)=>writeFileSync(path,JSON.stringify(data,null,2)+'\n',{flag:'wx',mode:0o600});
 const defaultBundle=fileURLToPath(new URL('./content-bundle.json',import.meta.url));

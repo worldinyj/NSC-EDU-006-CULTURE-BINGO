@@ -1,5 +1,5 @@
 /** Offline asset contract; proves file identity and format, not artistic approval. */
-import {readFileSync,lstatSync} from 'node:fs';
+import {readFileSync,openSync,fstatSync,closeSync,constants} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -19,8 +19,9 @@ export function verifyCharacterAssets(dir=fileURLToPath(root)){
  const names=[...POSES,'world-props'];
  for(let i=0;i<names.length;i++){
   const p=all[i],pose=names[i];if(!exact(p,['pose','file','sha256'])||p.pose!==pose||p.file!==pose+'.webp'||!validHash(p.sha256)||hashes.has(p.sha256))fail();
-  const path=resolve(dir,p.file),s=lstatSync(path);if(!s.isFile()||s.isSymbolicLink()||s.size<30||s.size>100*1024)fail();
-  const b=readFileSync(path);if(b.toString('ascii',0,4)!=='RIFF'||b.readUInt32LE(4)+8!==b.length||b.toString('ascii',8,16)!=='WEBPVP8X'||b.readUInt32LE(16)!==10||(b[20]&0x10)!==0x10||(b[20]&0x02)!==0||b.readUIntLE(24,3)+1!==384||b.readUIntLE(27,3)+1!==384)fail();
+  // O_NOFOLLOW refuses a symlink; size check and read use the same descriptor.
+  const path=resolve(dir,p.file);let fd;try{fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW);}catch{fail();}
+  let b;try{const s=fstatSync(fd);if(!s.isFile()||s.size<30||s.size>100*1024)fail();b=readFileSync(fd);}finally{closeSync(fd);}if(b.toString('ascii',0,4)!=='RIFF'||b.readUInt32LE(4)+8!==b.length||b.toString('ascii',8,16)!=='WEBPVP8X'||b.readUInt32LE(16)!==10||(b[20]&0x10)!==0x10||(b[20]&0x02)!==0||b.readUIntLE(24,3)+1!==384||b.readUIntLE(27,3)+1!==384)fail();
   if(createHash('sha256').update(b).digest('hex')!==p.sha256)fail();hashes.add(p.sha256);
  }
  return {identityStatus:manifest.identityStatus,characterId:manifest.characterId,verifiedAssets:POSES.length,verifiedWorldProps:1,artisticallyVerified:false};
