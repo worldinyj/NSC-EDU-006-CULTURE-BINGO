@@ -44,11 +44,17 @@ test('real Chromium: instructor, 3 trainees and a paired projector run one round
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const errors = [];
+  let projectorRevoked = false;
   const ctx = async (name, viewport) => {
     const c = await browser.newContext({ viewport });
     const p = await c.newPage();
     p.on('pageerror', e => errors.push(name + ': ' + e.message));
-    p.on('console', m => { if (m.type() === 'error') errors.push(name + ' console: ' + m.text()); });
+    p.on('console', m => {
+      if (m.type() !== 'error') return;
+      // After the instructor ends the link, the projector's next poll is meant to get 401: that is how it learns.
+      if (name === 'projector' && projectorRevoked && /status of 401/.test(m.text())) return;
+      errors.push(name + ' console: ' + m.text());
+    });
     return p;
   };
 
@@ -123,6 +129,7 @@ test('real Chromium: instructor, 3 trainees and a paired projector run one round
   await shot(host, '07-host-reveal');
 
   // Ending the projector link stops the projector screen.
+  projectorRevoked = true;
   await host.locator('[data-action="projector-revoke"]').click();
   await proj.getByText('프로젝터 링크가 끝났어요').waitFor({ timeout: 15000 });
 
