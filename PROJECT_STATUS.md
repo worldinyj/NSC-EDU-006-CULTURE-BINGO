@@ -1,5 +1,6 @@
 # CULTURE BINGO | 개발 진행 현황
 
+> 2027-01-02 · v0.5.15-dev: GitHub Actions CI(기본 테스트·실제 Emulator 9개·실제 Chromium 교실 E2E) 추가, 3개 작업 모두 통과.
 > 2027-01-02 · v0.5.14-dev: 실제 Firebase Auth·Firestore Emulator 통합 9/9 통과(프로젝터 연결 코드 신규 포함). 소규모 보호 규칙에 맞게 통합 테스트 기대값 5개 수정. 헤드리스 브라우저 E2E는 이 환경에서 Chromium을 받을 수 없어 not_run.
 > 2027-01-02 · v0.5.13-dev: 실제 Chrome(AI Studio 미리보기)에서 강사 탭 → 별도 프로젝터 탭 6자리 코드 연결·라운드 표시 확인, 코드 칸 자동완성 오버레이 수정.
 > 2027-01-02 · v0.5.12-dev: 프로젝터 6자리 연결 코드(로컬·Firebase·AI Studio 미리보기, 1회용·10분·시도 제한), 회귀 287/287 (로컬)·286+1 not_applicable (관리형).

@@ -126,3 +126,15 @@ build PASS, lint(tsc) PASS, `npm test` 287/287, 인수 실행기 local 287 accep
 - 처음 돌렸을 때 5개 통합 테스트가 실패했다. 원인은 코드가 아니라 기대값이었다. 모두가 같은 칸(B01)을 고르는 시나리오라 v0.5.9 소규모 보호 규칙(항목 2개 이상, 항목별 3명 이상)에 따라 분포가 비공개가 되는데, 테스트가 이전처럼 `counts.B01`을 기대했다. 기대값을 `privacySuppressed: true`, `counts` 없음으로 바꿨다. 이 파일들은 `npm test` 대상이 아니라서 v0.5.9~v0.5.13 회귀에서 드러나지 않았다.
 - 신규 `firebase-projector-emulator.integration.mjs`(`npm run test:projector-emulator`): 실제 Firestore에 토큰·코드가 SHA-256 해시로만 저장되는지, 서버 두 대가 같은 코드를 동시에 쓰면 정확히 1번만 성공하는지, 읽기 전용 범위, 공개 전 정답·분포 미노출, 해지 후 두 토큰과 대기 코드 무효, 10분 만료를 확인한다.
 - 헤드리스 브라우저 E2E: not_run. Playwright 패키지는 설치했지만 이 환경이 Chromium 내려받기를 막고 있고 미리 설치된 브라우저도 없다. 대신 v0.5.13에서 사용자 Chrome으로 AI Studio 미리보기를 직접 확인했다.
+
+---
+
+# v0.5.15-dev GitHub Actions CI (2027-01-02)
+
+- `.github/workflows/culture-bingo-ci.yml`: `dev/**` 브랜치 푸시와 수동 실행에만 동작한다. 토큰 권한은 `contents: read`이고 비밀값·배포·게시 단계는 없다.
+  - unit: build, lint, `npm test`, 인수 검사(local, 합성 K_SERVICE managed).
+  - emulator: Java 21 + firebase-tools 15.39.0(`--no-save`), `demo-nsc-edu-006`로 Emulator 통합 9개.
+  - browser-e2e: Playwright 1.66.1 Chromium(`--no-save`)으로 `e2e/classroom.e2e.mjs`. 스크린샷은 CI 아티팩트 `e2e-screenshots`로 올린다.
+- `e2e/classroom.e2e.mjs`(`npm run test:e2e`): 로컬 모드, 실행마다 새로 만든 일회용 강사 키. 강사 1명(1280×900), 참가자 3명(390×844 휴대폰 크기, `/join?code=` 주소로 입장), 프로젝터 1대(1920×1080, 6자리 코드로 연결)를 서로 다른 브라우저 컨텍스트로 띄운다. QR 이미지가 실제로 그려지는지, 코드 칸 자동완성 꺼짐, 시작 후 참가코드 숨김, 제출 중·마감 후 공개 전 정답 미노출, 공개 후 표시, 링크 끊기 후 프로젝터 종료, 페이지 오류 없음(링크를 끊은 뒤 프로젝터가 받는 401 한 건만 예상된 동작으로 허용)을 확인한다.
+- 첫 CI 결과: 서버 가드가 `LOCAL_DEMO=1` 없는 실행을 막아 E2E가 시작하지 않았다(가드 정상). 두 번째는 링크 끊기 뒤 예상된 401을 오류로 잡았다. 둘 다 테스트 쪽을 고쳐 세 번째 실행(5082c9e)에서 unit·emulator·browser-e2e 모두 통과했다.
+- 여전히 not_run: 실제 휴대폰, 물리 프로젝터, 교육장망, 파일럿.
