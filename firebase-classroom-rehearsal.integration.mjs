@@ -14,6 +14,7 @@ import { initEmulatorAdmin } from './firebase-emulator-guard.mjs';
 import { createServer, loadPacks } from './server.mjs';
 import { createFirebaseAuthVerifier } from './firebase-auth-adapter.mjs';
 import { FirestoreGameRepository } from './firestore-repository.mjs';
+import { ROUND_DISCLOSURE_MIN_SELECTIONS, ROUND_DISCLOSURE_MIN_ROWS, ROUND_DISCLOSURE_MIN_ROW } from './game.mjs';
 
 if (process.argv.includes('--worker')) {
   const admin = initEmulatorAdmin();
@@ -135,8 +136,12 @@ if (process.argv.includes('--worker')) {
           if(wave<20)assert.equal(res.data.round.reveal,undefined);
           else {
             const ag=res.data.round.reveal.aggregate;
-            assert.equal(ag.submitted,98);assert.equal(ag.pass,8);assert.equal(ag.absent,2);
-            assert.deepEqual(ag.counts,Object.fromEntries(Object.entries(expectedCounts).filter(([,v])=>v>=3)));
+            assert.equal(ag.submitted,98);
+            // v0.5.9 small-group rule: the whole distribution is shown only if >=10 selections, >=2 tiles, every tile >=3 and pass is 0 or >=3.
+            const rows=Object.values(expectedCounts),selected=rows.reduce((a,b)=>a+b,0);
+            const shown=selected>=ROUND_DISCLOSURE_MIN_SELECTIONS&&rows.length>=ROUND_DISCLOSURE_MIN_ROWS&&rows.every(v=>v>=ROUND_DISCLOSURE_MIN_ROW);
+            if(shown){assert.equal(ag.pass,8);assert.equal(ag.absent,2);assert.deepEqual(ag.counts,expectedCounts);}
+            else{assert.equal(ag.privacySuppressed,true);assert.equal(ag.counts,undefined);}
           }
           if(guest){
             assert.deepEqual(res.data.me.board,boards[i]);
