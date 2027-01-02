@@ -230,6 +230,29 @@ async function setInputValue(win, input, value) {
   });
 }
 
+test('React owned preview epoch reports failed start and allows explicit retry', async t => {
+  const {server}=createServer({hostKey:'synthetic-preview-epoch-key',previewDemoMode:true});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const base='http://127.0.0.1:'+server.address().port, real=makeServerTransport(base);
+  let attempts=0;
+  const transport={...real,async previewApi(path,req){
+    if(path==='/start' && ++attempts===1)throw Error('합성 미리보기 시작 실패');
+    return real.previewApi(path,req);
+  }};
+  const env=setupDomEnvironment(base+'/');t.after(()=>env.cleanup());
+  await env.mount(React.createElement(App,{initialRole:'player',pollIntervalMs:0,transport,storage:env.storage}));
+  await waitFor(()=>env.container.querySelector('[data-action="preview-start"]'));
+  await clickEl(env.container.querySelector('[data-action="preview-start"]'));
+  await waitFor(()=>env.container.textContent.includes('합성 미리보기 시작 실패'));
+  assert.equal(env.container.querySelector('[data-action="preview-start"]').disabled,false);
+  assert.equal(attempts,1);
+  await clickEl(env.container.querySelector('[data-action="preview-start"]'));
+  await waitFor(()=>env.container.querySelector('[data-metric="participants"]')?.textContent==='6');
+  assert.doesNotMatch(env.container.textContent,/합성 미리보기 시작 실패/);
+  assert.equal(attempts,2);
+});
+
 test('React UI full 6-participant preview lifecycle: board selection, immutability, pre-reveal hide, close/reveal, projector, finish & practice', async t => {
   const { server } = createServer({
     hostKey: 'react-preview-test-key',
@@ -866,8 +889,8 @@ test('React reconnect recovery: committed response lost versus request never del
   };
   const boardIds=env=>Array.from(env.container.querySelectorAll('[data-tile]'),el=>el.dataset.tile);
   const makeFault=mode=>{
-    let offline=false;
-    const stats={attempts:0,forwarded:0};
+    let offline=false, faultInjected=false;
+    const stats={attempts:0,forwarded:0,paths:[],keys:[]};
     return {
       stats,
       reconnect(){offline=false;},
@@ -875,8 +898,10 @@ test('React reconnect recovery: committed response lost versus request never del
         ...real,
         async api(path,req={}){
           if(path.endsWith('/submit')){
-            stats.attempts++;
+            stats.attempts++;stats.paths.push(path);stats.keys.push(req.data.idempotencyKey);
             if(offline)throw new Error('synthetic transport offline');
+            if(faultInjected){stats.forwarded++;return real.api(path,req);}
+            faultInjected=true;
             if(mode==='after'){
               // Real server finishes the request before the learner loses delivery.
               await real.api(path,req);
@@ -892,10 +917,10 @@ test('React reconnect recovery: committed response lost versus request never del
       },
     };
   };
-  async function mount(env,token,transport){
+  async function mount(env,token,transport,pollIntervalMs=0){
     env.storage.setItem('nsc006:guest:token',token);
     env.storage.setItem('nsc006:guest:sid',sid);
-    await env.mount(React.createElement(App,{initialRole:'player',pollIntervalMs:0,transport,storage:env.storage}));
+    await env.mount(React.createElement(App,{initialRole:'player',pollIntervalMs,transport,storage:env.storage}));
     await waitFor(()=>boardIds(env).length===9);
   }
   await command('start');
@@ -957,11 +982,42 @@ test('React reconnect recovery: committed response lost versus request never del
     await b.mount(null);
     await mount(b,second,faultB.transport);
     assert.equal(b.container.querySelector('[data-action="submit"]').disabled,true,'No pending old-round submission in new round');
+    assert.doesNotMatch(b.container.textContent,/이전 라운드의 접수 여부는 이 화면에서 확인할 수 없습니다/,'Normal/reloaded round without unresolved in-memory attempt has no uncertainty warning');
     assert.doesNotMatch(b.container.textContent,/응답 접수 완료/);
     assert.equal(faultB.stats.attempts,1);
     assert.equal((await hostState()).round.submittedCount,0);
     assert.equal((await guestState(second)).me.receipt,null);
   }finally{await b.cleanup();}
+  // Both loss modes while the instructor advances before the existing mounted client reconnects.
+  for (const [mode,token] of [['after',first],['before',second]]) {
+    const env=setupDomEnvironment(baseUrl+'/join'), fault=makeFault(mode);
+    try{
+      await mount(env,token,fault.transport,50);
+      assert.doesNotMatch(env.container.textContent,/이전 라운드의 접수 여부는 이 화면에서 확인할 수 없습니다/);
+      const oldRid=(await hostState()).round.rid;
+      await clickEl(env.container.querySelector('[data-action="pass"]'));
+      await waitFor(()=>env.container.querySelector('[data-action="submit"]')?.textContent==='접수 재확인');
+      assert.equal((await hostState()).round.submittedCount,1);
+      assert.equal(Boolean((await guestState(token)).me.receipt),mode==='after');
+      await command('close');await command('reveal');await command('next');
+      const next=await hostState();assert.notEqual(next.round.rid,oldRid);
+      fault.reconnect();
+      await waitFor(()=>env.container.querySelector('[role="status"].status')?.textContent.includes('이전 라운드의 접수 여부는 이 화면에서 확인할 수 없습니다') && env.container.querySelector('[data-action="pass"]')?.disabled===false);
+      assert.equal(env.container.querySelector('[data-action="submit"]').disabled,true);
+      assert.doesNotMatch(env.container.querySelector('[role="status"].status').textContent,/응답 접수 완료|마감되었으며/);
+      assert.equal(fault.stats.attempts,1);assert.equal((await guestState(token)).me.receipt,null);
+      assert.equal((await guestState(token)).round.reveal,undefined);
+      await clickEl(env.container.querySelector('[data-action="pass"]'));
+      await waitFor(()=>env.container.querySelector('[role="status"].status')?.textContent.includes('응답 접수 완료'));
+      assert.match(env.container.querySelector('[role="status"].status').textContent,/이전 라운드의 접수 여부는 이 화면에서 확인할 수 없습니다/);
+      assert.equal(fault.stats.attempts,2);
+      assert.equal(fault.stats.paths[1],'/sessions/'+sid+'/rounds/'+next.round.rid+'/submit');
+      assert.notEqual(fault.stats.keys[0],fault.stats.keys[1]);
+      assert.equal((await hostState()).round.submittedCount,1);
+      assert.equal((await guestState(token)).me.receipt.type,'pass');
+    }finally{await env.cleanup();}
+
+  }
 });
 
 test('React mobile ROUND_OPEN UI: compact sticky dock, last-row tile selection/focus, server timer aria-live=off, immutability, demo notice & phase exit', async t => {
