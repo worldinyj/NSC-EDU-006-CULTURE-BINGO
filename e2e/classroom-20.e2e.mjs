@@ -28,10 +28,11 @@ test('real Chromium: 20 separate trainee browsers join by code and answer; count
   await host.locator('[data-command="start"]').click();
   const started = Date.now();
   const times = await Promise.all(trainees.map(async (p, i) => {
-    await p.locator('[data-tile]').first().waitFor({ timeout: 20000 });
+    await p.locator('[data-tile]:not([disabled])').first().waitFor({ timeout: 20000 });
     const seen = Date.now() - started;
     // Boards are shuffled per trainee, so choose by tile id (sorted) to spread answers over 3 tiles.
     const ids = (await p.locator('[data-tile]:not([disabled])').evaluateAll(els => els.map(e => e.dataset.tile))).sort();
+    assert.ok(ids.length >= 3, 'trainee ' + i + ' has ' + ids.length + ' open tiles');
     await p.locator(`[data-tile="${ids[i % 3]}"]`).click();
     const t0 = Date.now();
     await p.locator('[data-action="submit"]').click();

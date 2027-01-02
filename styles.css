@@ -1586,3 +1586,8 @@ body {
 }
 .bingo-world-props img {display:block;width:100%;height:100%;object-fit:contain;}
 @media (max-width:780px) {.bingo-world-props{display:none}}
+
+/* v0.5.17: projector readability. At 1920×1080 every label on the shared screen is at least 18px
+   (kickers, round label, participant count), checked by e2e/accessibility.e2e.mjs. */
+.projector .kicker{font-size:clamp(16px,1.2vw,22px)}
+.projector p.muted,.projector .muted.centered{font-size:clamp(16px,1.3vw,24px)}
