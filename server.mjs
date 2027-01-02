@@ -135,14 +135,25 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
   if(emulatorAdapter){
    if(!path.startsWith('/api/v1/'))err('NOT_FOUND','페이지 없음',404);
    if(path.startsWith('/api/v1/auth/'))err('EMULATOR_AUTH_REQUIRED','Firebase 에뮬레이터 모드에서는 ID Token 인증을 사용합니다.',409);
-   const a=await emulatorAdapter.verifyBearerToken(req);limit('api:'+a.tokenHash,180,60000);
    const repo=emulatorAdapter.repo;
+   if(path.startsWith('/api/v1/projector/')){
+    // Read-only projector capability (opaque random token, stored hashed in Firestore), not a Firebase ID token.
+    const raw=String(req.headers.authorization??'').replace(/^Bearer /,'');if(!/^[A-Za-z0-9_-]{43}$/.test(raw))err('UNAUTHENTICATED','프로젝터 링크가 만료되었습니다.',401);
+    const th=hashToken(raw);limit('projector:'+th,180,60000);const cap=await repo.resolveProjectorCapability(th);
+    const st=await repo.getProjectorState(cap.sid);
+    if(path==='/api/v1/projector/state'&&method==='GET'){send(res,200,{...st,...(st.phase==='LOBBY'?{joinUrl:new URL('/join?code='+st.code,base).href}:{})});return;}
+    if(path==='/api/v1/projector/qr'&&method==='GET'){if(st.phase!=='LOBBY')err('BAD_STATE','참가 QR은 대기실에서만 표시합니다.',409);const fmtParam=reqUrl.searchParams.get('format')||'svg';if(fmtParam!=='svg'&&fmtParam!=='png')err('INVALID_REQUEST','지원하지 않는 QR 형식입니다.',400);let encoded;try{encoded=await qrEncoder(new URL('/join?code='+st.code,base).href,fmtParam);}catch{err('QR_UNAVAILABLE','QR을 만들 수 없습니다. 참가코드를 안내해 주세요.',503);}if(!encoded||!Buffer.isBuffer(encoded.body))err('QR_UNAVAILABLE','QR을 만들 수 없습니다. 참가코드를 안내해 주세요.',503);res.writeHead(200,{'Content-Type':encoded.contentType,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(encoded.headers||{})});res.end(encoded.body);return;}
+    err('FORBIDDEN','프로젝터 화면 권한으로는 할 수 없습니다.',403);
+   }
+   const a=await emulatorAdapter.verifyBearerToken(req);limit('api:'+a.tokenHash,180,60000);
    if(path==='/api/v1/packs'&&method==='GET'){if(a.role!=='host')err('FORBIDDEN','강사 권한 필요',403);send(res,200,repo.listPacks());return;}
    if(path==='/api/v1/sessions'&&method==='GET'){if(a.role!=='host')err('FORBIDDEN','강사 권한 필요',403);send(res,200,await repo.listHostSessions(a.t));return;}
    if(path==='/api/v1/sessions'&&method==='POST'){if(a.role!=='host')err('FORBIDDEN','강사 권한 필요',403);const st=await repo.createSession(a.t,await body(req));send(res,201,{...st,joinUrl:new URL('/join?code='+st.code,base).href});return;}
    if(path==='/api/v1/sessions/join'&&method==='POST'){if(a.role!=='guest')err('FORBIDDEN','교육생 인증 필요',403);limit('join:'+ip,250);const b=await body(req);send(res,200,await repo.joinSession(b.code,a.t));return;}
-   const m=path.match(/^\/api\/v1\/sessions\/([a-f0-9-]{36})\/(state|command|practice|qr|rounds\/([a-f0-9-]{36})\/submit)$/);if(!m)err('NOT_FOUND','경로 없음',404);
+   const m=path.match(/^\/api\/v1\/sessions\/([a-f0-9-]{36})\/(state|command|practice|qr|projector|projector\/revoke|rounds\/([a-f0-9-]{36})\/submit)$/);if(!m)err('NOT_FOUND','경로 없음',404);
    const sid=m[1],route=m[2];
+   if(route==='projector'&&method==='POST'){if(a.role!=='host')err('FORBIDDEN','강사 권한 필요',403);await body(req);limit('projector-issue:'+sid,20);const t=token();const out=await repo.issueProjectorCapability(sid,a.t,hashToken(t));send(res,201,{projectorToken:t,expiresAt:out.expiresAt,projectorPath:'/projector',readOnly:true});return;}
+   if(route==='projector/revoke'&&method==='POST'){if(a.role!=='host')err('FORBIDDEN','강사 권한 필요',403);await body(req);send(res,200,{revoked:await repo.revokeProjectorCapabilities(sid,a.t)});return;}
    if(route==='state'&&method==='GET'){const st=await repo.getPublicState(sid,a.t);send(res,200,{...st,...(st.role==='host'?{joinUrl:new URL('/join?code='+st.code,base).href}:{})});return;}
    if(route==='command'&&method==='POST'){const b=await body(req);send(res,200,await repo.command(sid,a.t,b));return;}
    if(route==='practice'&&method==='PUT'){const b=await body(req);send(res,200,{tileId:await repo.practice(sid,a.t,b.tileId)});return;}

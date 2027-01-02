@@ -73,3 +73,21 @@ not_run: Firebase Auth/Firestore Emulator 통합(Java/Firebase CLI 미설치), �
 
 ## 실행 결과
 build PASS, lint(tsc) PASS, `npm test` 281/281, 인수 실행기 local 281 pass accepted, `K_SERVICE` managed 280 pass + 1 not_applicable accepted.
+
+---
+
+# v0.5.11-dev 추가 (2027-01-02)
+
+## Firebase(Firestore) 모드 프로젝터 권한
+- 강사(허용 목록에 있는 Firebase 로그인)가 `POST /api/v1/sessions/:sid/projector`로 발급, `…/projector/revoke`로 폐기. 다른 강사·교육생은 403.
+- 토큰 원문은 저장하지 않고 SHA-256 해시를 문서 id로 `projectorCapabilities/{hash}`에 서버 전용으로 저장(세션 id, 소유자 uid, 생성·만료·폐기 시각). Firestore 규칙은 기존 deny-all 그대로라 브라우저는 읽을 수 없다.
+- 서버 인스턴스가 여러 대여도 같은 Firestore를 보므로 한 인스턴스에서 발급·폐기한 것이 다른 인스턴스에 바로 적용된다.
+- 프로젝터 토큰은 Firebase ID 토큰이 아니어서 다른 API는 401, Firebase 토큰으로는 프로젝터 API가 401.
+- 상태 허용 목록은 로컬 모드와 같다. 강사 화면의 프로젝터 링크 카드가 Firebase 모드에서도 보인다.
+- 검증은 메모리 Firestore 대역(test-firestore-double.mjs)으로만 했다. 실제 Firestore Emulator·규칙 엔진 실행은 not_run(이 환경에 Firebase CLI·Java 없음).
+
+## 강사 링크 카드 UI 테스트
+React(happy-dom) + 실제 로컬 HTTP 서버: 로그인 → 세션 생성 → 링크 만들기(`/projector#pt=…`, 라벨 있는 입력칸) → 그 토큰으로 프로젝터 상태 200 → 모든 요청 주소에 토큰이 없음 → 링크 끊기 → 401.
+
+## 실행 결과
+build PASS, lint(tsc) PASS, `npm test` 283/283, 인수 실행기 local 283 accepted, `K_SERVICE` managed 282 pass + 1 not_applicable accepted.

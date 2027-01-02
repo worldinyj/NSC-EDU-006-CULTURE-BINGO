@@ -85,6 +85,7 @@ Google AI Studio Build의 Node.js 서버 및 Firebase 연결 지원은 공식 �
 | sessions/{sid}/rounds/{rid} | index, scenarioId, state, openedAt, deadlineAt, closedAt, revealAt, settingsVersion, aggregateReady | 상태 전이와 마감 이력 |
 | sessions/{sid}/rounds/{rid}/submissions/{uid} | type(select/pass), tileId 또는 null, receivedAt, idempotencyKey | 문서 ID로 1인 1제출 보장, 승인 여부는 공개 이전 반환 금지 |
 | sessions/{sid}/rounds/{rid}/results/aggregate | submittedCount, validCount, passCount, absentCount, tileCounts, cumulativeBingoCount, resultHash, generatedAt | 마감 후 계산, 공개 전 서버 전용, 3명 미만 분포 비공개 |
+| projectorCapabilities/{sha256(token)} | sid, ownerUid, createdAt, expiresAt, revokedAt | v0.5.11-dev 프로젝터 읽기 전용 권한. 원문 토큰 미저장, 서버 전용(규칙 deny-all), 세션당 최대 3개, 최대 4시간 |
 | sessions/{sid}/practice/{uid} | tileId, selectedAt | 개인 선택, 집단별 최소 인원 충족할 때 집계만 |
 | sessions/{sid}/events/{eventId} | command, actorRole, at, revision, outcome | 이름/자유서술/토큰·답변 기록 금지, 관리 이벤트 간단 기록 |
 

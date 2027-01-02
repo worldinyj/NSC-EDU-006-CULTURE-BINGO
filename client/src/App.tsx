@@ -160,7 +160,7 @@ function MainApp(props: AppProps) {
         )}
 
         {controller.role === 'host' && !controller.state && (controller.previewAvailable || controller.authSignedIn) && <TeamBingo />}
-        {controller.role === 'host' && controller.state?.role==='host' && controller.authMode === 'local' && !controller.previewMode && controller.state.phase !== 'CANCELLED' && (
+        {controller.role === 'host' && controller.state?.role==='host' && (controller.authMode === 'local' || controller.authMode === 'firebase_emulator') && !controller.previewMode && controller.state.phase !== 'CANCELLED' && (
           <ProjectorLinkCard key={controller.state.sid} sid={controller.state.sid} transport={controller.transport} getToken={controller.getHostBearerToken} />
         )}
         {controller.role === 'host' && controller.state?.role==='host' && controller.state.phase==='FINISHED' && controller.state.practiceCollection==='closed' && <AggregateExport state={controller.state} />}

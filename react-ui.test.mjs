@@ -1389,3 +1389,38 @@ test('React projector capability: separate read-only display, host link card, no
   await transport.api('/sessions/' + s.sid + '/projector/revoke', { method: 'POST', data: {}, token: hostToken });
   await waitFor(() => env.container.textContent.includes('프로젝터 링크가 끝났어요'));
 });
+
+test('React host projector link card: issue read-only link, then revoke it', async t => {
+  const { server } = createServer({ hostKey: 'link-card-host-key', previewDemoMode: false });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const baseUrl = 'http://127.0.0.1:' + server.address().port;
+  const requests = [];
+  const transport = makeServerTransport(baseUrl, { onRequest: (url, init) => requests.push([init?.method ?? 'GET', url]) });
+  const origCreate = URL.createObjectURL, origRevoke = URL.revokeObjectURL;
+  URL.createObjectURL = () => 'blob:link-card-test'; URL.revokeObjectURL = () => {};
+  t.after(() => { URL.createObjectURL = origCreate; URL.revokeObjectURL = origRevoke; });
+  const env = setupDomEnvironment(baseUrl + '/host');
+  t.after(() => env.cleanup());
+  await env.mount(React.createElement(App, { initialRole: 'host', pollIntervalMs: 0, transport, storage: env.storage, projectorToken: null }));
+  await waitFor(() => Boolean(env.container.querySelector('#login')));
+  await setInputValue(env.win, env.container.querySelector('input[name="key"]'), 'link-card-host-key');
+  await act(async () => { env.container.querySelector('#login').dispatchEvent(new env.win.Event('submit', { bubbles: true, cancelable: true })); });
+  await waitFor(() => Boolean(env.container.querySelector('#create')));
+  await act(async () => { env.container.querySelector('#create').dispatchEvent(new env.win.Event('submit', { bubbles: true, cancelable: true })); });
+  await waitFor(() => Boolean(env.container.querySelector('[data-action="projector-link"]')));
+  const card = env.container.querySelector('.projector-link-card');
+  assert.ok(card.textContent.includes('읽기 전용'));
+  await clickEl(env.container.querySelector('[data-action="projector-link"]'));
+  await waitFor(() => Boolean(env.container.querySelector('#projector-link-input')));
+  const link = env.container.querySelector('#projector-link-input').value;
+  assert.match(link, /^http:\/\/127\.0\.0\.1:\d+\/projector#pt=[A-Za-z0-9_-]{43}$/);
+  assert.ok(env.container.querySelector('label[for="projector-link-input"]'), 'link field has a label');
+  const pt = link.split('#pt=')[1];
+  assert.equal((await fetch(baseUrl + '/api/v1/projector/state', { headers: { Authorization: 'Bearer ' + pt } })).status, 200);
+  assert.ok(!requests.some(([, url]) => url.includes(pt)), 'projector token never appears in a request URL');
+  await clickEl(env.container.querySelector('[data-action="projector-revoke"]'));
+  await waitFor(() => env.container.textContent.includes('프로젝터 링크를 모두 끊었어요'));
+  assert.equal(env.container.querySelector('#projector-link-input'), null);
+  assert.equal((await fetch(baseUrl + '/api/v1/projector/state', { headers: { Authorization: 'Bearer ' + pt } })).status, 401);
+});

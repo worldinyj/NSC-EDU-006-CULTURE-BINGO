@@ -663,6 +663,90 @@ export class FirestoreGameRepository {
     return { sid: s.sid, code: s.code };
   }
 
+  // ---- Read-only projector capability (v0.5.11-dev) -------------------------
+  // Stored server-only as projectorCapabilities/{sha256(token)}; the raw token is
+  // never written. Firestore rules stay deny-all for browsers.
+  _projectorCapRef(tokenHash) {
+    return this.db.collection('projectorCapabilities').doc(tokenHash);
+  }
+
+  async issueProjectorCapability(sid, hostUid, tokenHash) {
+    if (!/^[a-f0-9]{64}$/.test(String(tokenHash))) fail('INVALID_REQUEST', '요청 형식 오류', 400);
+    const now = this.clock();
+    const sSnap = await this._sessionRef(sid).get();
+    if (!sSnap.exists || sSnap.data().expiresAt <= now) fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+    const s = sSnap.data();
+    if (s.ownerUid !== hostUid) fail('FORBIDDEN', '강사 권한이 필요합니다.', 403);
+    if (s.status === 'CANCELLED') fail('BAD_STATE', '종료된 세션입니다.', 409);
+    const existing = await this.db.collection('projectorCapabilities').where('sid', '==', sid).get();
+    const live = existing.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(c => !c.revokedAt && c.expiresAt > now).sort((a, b) => a.createdAt - b.createdAt);
+    while (live.length >= 3) { const old = live.shift(); await this._projectorCapRef(old.id).update({ revokedAt: now }); }
+    const expiresAt = Math.min(s.expiresAt, now + 4 * 60 * 60 * 1000);
+    await this._projectorCapRef(tokenHash).set({ sid, ownerUid: hostUid, createdAt: now, expiresAt, revokedAt: null });
+    return { expiresAt };
+  }
+
+  async revokeProjectorCapabilities(sid, hostUid) {
+    const now = this.clock();
+    const sSnap = await this._sessionRef(sid).get();
+    if (!sSnap.exists) fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+    if (sSnap.data().ownerUid !== hostUid) fail('FORBIDDEN', '강사 권한이 필요합니다.', 403);
+    const existing = await this.db.collection('projectorCapabilities').where('sid', '==', sid).get();
+    let revoked = 0;
+    for (const d of existing.docs) { const c = d.data(); if (!c.revokedAt && c.expiresAt > now) { await this._projectorCapRef(d.id).update({ revokedAt: now }); revoked++; } }
+    return revoked;
+  }
+
+  async resolveProjectorCapability(tokenHash) {
+    if (!/^[a-f0-9]{64}$/.test(String(tokenHash))) fail('UNAUTHENTICATED', '프로젝터 링크가 만료되었습니다.', 401);
+    const snap = await this._projectorCapRef(tokenHash).get();
+    const c = snap.exists ? snap.data() : null;
+    if (!c || c.revokedAt || c.expiresAt <= this.clock()) fail('UNAUTHENTICATED', '프로젝터 링크가 만료되었습니다.', 401);
+    return { sid: c.sid };
+  }
+
+  // Same allowlist as MemoryGame.projectorState: no names, boards, receipts,
+  // owner/actor ids, session id, real round id, or answers before reveal.
+  async getProjectorState(sid) {
+    await this.expireRoundIfNeeded(sid);
+    const now = this.clock();
+    const [sSnap, cSnap] = await Promise.all([this._sessionRef(sid).get(), this._privateContentRef(sid).get()]);
+    if (!sSnap.exists || sSnap.data().expiresAt <= now) fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+    const s = sSnap.data(), pack = cSnap.data().pack;
+    let r = null, agg = null, submittedCount = 0;
+    if (s.currentRoundId) {
+      const frozen = ['ROUND_CLOSED', 'ROUND_REVEALED', 'FINISHED'].includes(s.status);
+      const [rSnap, second] = await Promise.all([
+        this._roundRef(sid, s.currentRoundId).get(),
+        frozen ? this._aggregateRef(sid, s.currentRoundId).get() : this._submissionsCol(sid, s.currentRoundId).count().get(),
+      ]);
+      if (rSnap.exists) {
+        r = rSnap.data();
+        if (frozen) { if (second.exists) { agg = second.data(); submittedCount = agg.submitted; } }
+        else submittedCount = second.data().count;
+      }
+    }
+    const spec = r ? pack.rounds[r.index] : null;
+    const unlocked = Boolean(r && r.revealedAt !== null && r.revealedAt !== undefined && ['ROUND_REVEALED', 'FINISHED'].includes(s.status) && agg);
+    const out = {
+      sid: 'projector', role: 'projector', code: s.status === 'LOBBY' ? s.code : '', phase: s.status, revision: s.stateRevision, serverNow: now,
+      pack: { id: s.packMeta.id, title: s.packMeta.title, version: s.packMeta.version, draft: true },
+      settings: { roundCount: s.settings.roundCount, durationSec: s.settings.durationSec, manualClose: s.settings.manualClose },
+      participants: s.rosterCount,
+      round: r ? { rid: 'round-' + (r.index + 1), index: r.index + 1, deadlineAt: r.deadlineAt, scenario: spec.scenario, submittedCount } : null,
+    };
+    if (unlocked) {
+      out.round.reveal = {
+        accepted: spec.acceptedTileIds.map(tid => pack.tiles.find(x => x.id === tid)).map(t => ({ id: t.id, label: t.label, principleRefs: t.principleRefs, attributeRefs: t.attributeRefs })),
+        explanation: spec.explanation, sourceRefs: spec.sourceRefs, aggregate: discloseRoundAggregate(agg),
+        bingoParticipants: s.rosterCount >= 3 ? agg.bingoParticipants : null,
+      };
+    }
+    if (s.status === 'FINISHED') { out.practiceCollection = s.practiceSummary != null ? 'closed' : 'open'; if (s.practiceSummary != null) out.practiceSummary = s.practiceSummary; }
+    return out;
+  }
+
   async getPublicState(sid, actorUid) {
     await this.expireRoundIfNeeded(sid);
     const now = this.clock();
