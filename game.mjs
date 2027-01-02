@@ -29,6 +29,7 @@ export function buildPracticeSummary(pack,choices,rosterCount){
 // at least 10 tile selections, at least 2 distinct tiles, every tile row >= 3
 // and a pass row that is either 0 or >= 3. Only the submitted total stays
 // visible, because the live "n/N submitted" counter already shows it.
+const ENDED_PHASES=new Set(['FINISHED','CANCELLED']);
 export const ROUND_DISCLOSURE_MIN_SELECTIONS=10,ROUND_DISCLOSURE_MIN_ROWS=2,ROUND_DISCLOSURE_MIN_ROW=3;
 export function discloseRoundAggregate(a){
  const counts=Object.entries(a?.counts||{}).filter(([,n])=>Number.isInteger(n)&&n>0);
@@ -53,9 +54,13 @@ export function validatePack(pack,framework,behaviors){
 }
 export class MemoryGame{
  constructor(packs,{clock=Date.now,maxPlayers=100,ttlMs=4*60*60*1000,maxSessions=20}={}){this.clock=clock;this.packs=new Map(packs.map(p=>[p.packId,p]));this.sessions=new Map();this.codes=new Map();this.maxPlayers=maxPlayers;this.ttlMs=ttlMs;this.maxSessions=maxSessions;}
+ // Ended (finished or cancelled) sessions no longer hold one of the live places. They stay readable for
+ // the practice debrief and export until their normal expiry, but the oldest ones are released once
+ // ended sessions alone would exceed the live limit, so a busy training day cannot fill the server.
+ releaseEnded(){const ended=[...this.sessions.values()].filter(x=>ENDED_PHASES.has(x.phase)).sort((a,b)=>a.expiresAt-b.expiresAt);while(ended.length>this.maxSessions){const s=ended.shift();this.sessions.delete(s.sid);this.codes.delete(s.code);}}
  cleanup(){for(const s of this.sessions.values()){if(this.clock()>=s.expiresAt){this.sessions.delete(s.sid);this.codes.delete(s.code);}}}
  get(sid){this.cleanup();const s=this.sessions.get(sid);if(!s)fail('SESSION_NOT_FOUND','세션이 없거나 만료되었습니다.',404);this.expireRound(s);return s;}
- create(owner,{packId,packVersion,roundCount=8,durationSec=ROUND_DURATION_DEFAULT_SEC,manualClose=false}={}){this.cleanup();if(this.sessions.size>=this.maxSessions)fail('CAPACITY','세션 한도 도달',429);const pack=this.packs.get(packId);if(pack&&packVersion!==undefined&&packVersion!==pack.version)fail('PACK_VERSION_CHANGED','콘텐츠 판본이 변경되었습니다. 최신 목록을 확인해 주세요.');if(!pack||!validInt(roundCount,5,pack.rounds.length)||!validInt(durationSec,ROUND_DURATION_MIN_SEC,ROUND_DURATION_MAX_SEC)||typeof manualClose!=='boolean')fail('BAD_SETTINGS','팩 또는 설정 오류',400);
+ create(owner,{packId,packVersion,roundCount=8,durationSec=ROUND_DURATION_DEFAULT_SEC,manualClose=false}={}){this.cleanup();this.releaseEnded();if([...this.sessions.values()].filter(x=>!ENDED_PHASES.has(x.phase)).length>=this.maxSessions)fail('CAPACITY','세션 한도 도달',429);const pack=this.packs.get(packId);if(pack&&packVersion!==undefined&&packVersion!==pack.version)fail('PACK_VERSION_CHANGED','콘텐츠 판본이 변경되었습니다. 최신 목록을 확인해 주세요.');if(!pack||!validInt(roundCount,5,pack.rounds.length)||!validInt(durationSec,ROUND_DURATION_MIN_SEC,ROUND_DURATION_MAX_SEC)||typeof manualClose!=='boolean')fail('BAD_SETTINGS','팩 또는 설정 오류',400);
  let code;do{code=String(randomInt(100000,1000000));}while(this.codes.has(code));const now=this.clock();
  const s={sid:id(),code,owner,pack:structuredClone(pack),packHash:keyHash(pack),settings:{roundCount,durationSec,manualClose},phase:'LOBBY',revision:1,players:new Map(),rounds:[],roundIndex:-1,createdAt:now,expiresAt:now+this.ttlMs};
  this.sessions.set(s.sid,s);this.codes.set(code,s.sid);return s;}

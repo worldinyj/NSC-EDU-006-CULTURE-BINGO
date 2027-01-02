@@ -587,10 +587,20 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
     });
   }, [runMutation, transport]);
 
+  // A fast tap (e.g. a QR-opened join form with the code already filled) can arrive before the
+  // runtime check has said which sign-in mode the server uses. Wait for it briefly instead of failing.
+  const waitForAuthMode = useCallback(async (maxMs = 10000) => {
+    const until = Date.now() + maxMs;
+    while (authRef.current.mode === 'pending' && Date.now() < until) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  }, []);
+
   const hostLoginLocal = useCallback(
     async (key: string) => {
       await runMutation(
         async () => {
+          await waitForAuthMode();
           if (authRef.current.mode !== 'local') {
             throw new Error('인증 설정을 확인한 후 다시 시도해 주세요.');
           }
@@ -611,7 +621,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
         },
       );
     },
-    [runMutation, transport, bumpAuthTick, loadHostCatalog],
+    [runMutation, transport, bumpAuthTick, loadHostCatalog, waitForAuthMode],
   );
 
   const hostLoginEmulator = useCallback(
@@ -720,6 +730,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
     async (code: string) => {
       await runMutation(
         async () => {
+          await waitForAuthMode();
           if (authRef.current.mode !== 'local' && authRef.current.mode !== 'firebase_emulator') {
             throw new Error('인증 설정을 확인한 후 다시 시도해 주세요.');
           }
@@ -753,7 +764,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
         },
       );
     },
-    [runMutation, transport, bumpAuthTick, applyIncomingState],
+    [runMutation, transport, bumpAuthTick, applyIncomingState, waitForAuthMode],
   );
 
   const selectTile = useCallback((tileId: string) => {

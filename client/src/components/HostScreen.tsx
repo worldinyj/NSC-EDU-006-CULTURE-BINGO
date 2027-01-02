@@ -543,11 +543,19 @@ export function HostScreen({
             <h2 className="sp">함께 이야기하기</h2>
             <p className="muted sp">개인에게 선택을 강요하거나 이유를 확인하지 마세요. 다음 업무에서 시도할 행동을 각자 생각하고, 원하는 경우에만 공유하도록 안내해 주세요.</p>
           </>
-        ) : (
+        ) : state.phase === 'LOBBY' ? (
           <>
             <p className="kicker">JOIN THE GAME</p>
             <h2 className="sp">참여 화면</h2>
             <QrJoinCard state={state} qrUrl={qrUrl} qrError={qrError} qrLoading={qrLoading} />
+          </>
+        ) : (
+          <>
+            <p className="kicker">JOIN CLOSED</p>
+            <h2 className="sp">참가 마감</h2>
+            <p className="muted sp" data-join-closed>
+              게임이 시작되어 새로 들어올 수 없어요. 지금 참가 인원 {state.participants}명으로 진행해요.
+            </p>
           </>
         )}
         {previewMode && (

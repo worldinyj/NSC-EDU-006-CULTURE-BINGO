@@ -306,3 +306,13 @@ UI·서버·domain을 분리. 테스트용 clock/repository 주입으로 타임�
 - Firestore Rules emulator: https://firebase.google.com/docs/firestore/security/test-rules-emulator — 로컬 보안 규칙 검증.
 
 > 본 TRD는 개발 설계 문서이며 실제 AI Studio 빌드, Firebase 연결, GitHub 운영 반영, 동시접속·모바일 테스트는 구현 및 검증 이후의 일이다.
+
+---
+
+## v0.5.18-dev 정정 (2027-01-02, 코드 기준)
+
+- 연장 명령: `{action:'extend', seconds}`로 1~60초를 받고, 남은 시간은 최대 60초로 제한한다(`durationSec` 아님).
+- 프로젝터: 같은 브라우저 표시가 아니라 별도 읽기 전용 토큰과 6자리 연결 코드(1회용, 10분, 분당 10회 제한)를 쓴다. 해지 시 연결된 토큰과 대기 중 코드가 모두 무효가 된다. 앞의 "추후 설계" 설명은 이 내용으로 대체한다.
+- 소규모 보호 규칙은 §137(분포 전체 비공개 기준)이 맞고, §87의 "항목별 3명 미만만 숨김"은 옛 설명이다.
+- 세션 자리: 메모리 저장소는 진행 중 세션만 동시 20개로 센다. 끝나거나 취소된 세션은 만료 전까지 읽을 수 있지만 자리를 차지하지 않고, 끝난 세션이 20개를 넘으면 오래된 것부터 정리한다(v0.5.18).
+- 응답 헤더: 모든 응답에 `Referrer-Policy: no-referrer`, `Permissions-Policy`(카메라·마이크·위치·결제·USB 끔), `X-Content-Type-Options: nosniff`, API는 `Cache-Control: no-store`.

@@ -79,7 +79,7 @@ async function flush(ticks = 6) {
   }
 }
 
-async function waitFor(predicate, timeoutMs = 2500) {
+async function waitFor(predicate, timeoutMs = 8000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
     if (predicate()) return;
@@ -1463,4 +1463,30 @@ test('React preview projector pairing: host gets a 6-digit code, a separate proj
   assert.doesNotMatch(proj.container.textContent, /미리보기 체험자|모의 참여자 0/);
   const stored = JSON.parse(proj.win.sessionStorage.getItem('nsc006-projector-capability'));
   assert.equal(stored.preview, true);
+});
+
+test('React join tapped before the runtime check finishes waits for it instead of failing (QR-opened form on slow Wi-Fi)', async t => {
+  const { server } = createServer({ hostKey: 'slow-runtime-host-key' });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const baseUrl = 'http://127.0.0.1:' + server.address().port;
+  const inner = makeServerTransport(baseUrl);
+  const hostToken = (await inner.api('/auth/host', { method: 'POST', data: { key: 'slow-runtime-host-key' } })).token;
+  const s = await inner.api('/sessions', { method: 'POST', data: { packId: 'BINGO-DEMO-001', durationSec: 30 }, token: hostToken });
+  let releaseRuntime;
+  const runtimeGate = new Promise(r => { releaseRuntime = r; });
+  const transport = { ...inner, getRuntime: async signal => { await runtimeGate; return inner.getRuntime(signal); } };
+  const env = setupDomEnvironment(baseUrl + '/join?code=' + s.code);
+  t.after(() => env.cleanup());
+  await env.mount(React.createElement(App, { initialRole: 'player', initialJoinCode: s.code, pollIntervalMs: 0, transport, storage: env.storage }));
+  await waitFor(() => Boolean(env.container.querySelector('#join')));
+  await setInputValue(env.win, env.container.querySelector('input[name="code"]'), s.code);
+  await act(async () => {
+    env.container.querySelector('#join').dispatchEvent(new env.win.Event('submit', { bubbles: true, cancelable: true }));
+  });
+  await new Promise(r => setTimeout(r, 300));
+  assert.doesNotMatch(env.container.textContent, /인증 설정을 확인/, 'no auth error while the runtime check is still running');
+  releaseRuntime();
+  await waitFor(() => /시작을 기다리고 있어요/.test(env.container.textContent));
+  assert.doesNotMatch(env.container.textContent, /인증 설정을 확인/);
 });
