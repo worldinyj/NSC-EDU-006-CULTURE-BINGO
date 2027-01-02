@@ -20,6 +20,7 @@ interface PlayerScreenProps {
   initialJoinCode: string;
   chosenTileId: string | null;
   pendingSubmission: PendingSubmission | null;
+  priorReceiptUnknown?: boolean;
   busy: boolean;
   remainingSec: number | null;
   isLowTime: boolean;
@@ -41,6 +42,7 @@ export function PlayerScreen({
   initialJoinCode,
   chosenTileId,
   pendingSubmission,
+  priorReceiptUnknown = false,
   busy,
   remainingSec,
   isLowTime,
@@ -315,7 +317,7 @@ export function PlayerScreen({
                 ? '선택한 행동을 제출하거나 다른 칸을 고를 수 있어요.'
                 : '관련 실천 행동 한 가지를 선택하세요.'
       : state.phase === 'ROUND_CLOSED'
-        ? '마감됐어요. 해설 공개를 기다려요.'
+        ? (me.receipt ? '응답 접수 완료 · 마감됐어요. 해설 공개를 기다려요.' : '현재 라운드는 마감됐어요. 서버에 저장된 응답이 없습니다. 접수 완료가 아닙니다.')
         : '강사의 다음 상황을 기다립니다.';
 
   const actionButtons = (
@@ -414,7 +416,7 @@ export function PlayerScreen({
         )}
 
         <div className="status" role="status" aria-live="polite">
-          {statusText}
+          {statusText}{priorReceiptUnknown && ' 이전 라운드의 접수 여부는 이 화면에서 확인할 수 없습니다.'}
         </div>
 
         <RevealFeedback state={state} />
