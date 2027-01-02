@@ -19,7 +19,7 @@ async function startServer(t) {
   const hostKey = 'e2e-' + randomBytes(12).toString('hex'); // throwaway, per run
   const child = spawn(process.execPath, ['server.mjs'], {
     cwd: root,
-    env: { PATH: process.env.PATH, HOST: '127.0.0.1', PORT: String(port), HOST_KEY: hostKey, DATA_FILE: join(dir, 'state.json') },
+    env: { PATH: process.env.PATH, LOCAL_DEMO: '1', HOST: '127.0.0.1', PORT: String(port), HOST_KEY: hostKey, DATA_FILE: join(dir, 'state.json') },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let out = '';
