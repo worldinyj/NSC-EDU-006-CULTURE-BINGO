@@ -47,6 +47,7 @@ export interface CultureBingoController {
   previewPacks: PackSummary[];
   chosenTileId: string | null;
   pendingSubmission: PendingSubmission | null;
+  priorReceiptUnknown: boolean;
   confirmCancel: boolean;
   busy: boolean;
   errorMessage: string;
@@ -131,6 +132,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const [sessionList, setSessionList] = useState<SessionSummary[]>([]);
   const [chosenTileId, setChosenTileId] = useState<string | null>(null);
   const [pendingSubmission, setPendingSubmission] = useState<PendingSubmission | null>(null);
+  const [priorReceiptUnknown, setPriorReceiptUnknown] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState<boolean>(false);
   const [busy, setBusy] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
@@ -144,6 +146,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const stateRef = useRef<PublicGameState | null>(null);
   const chosenRef = useRef<string | null>(null);
   const pendingRef = useRef<PendingSubmission | null>(null);
+  const pendingScopeRef = useRef<{sid:string;rid:string;epoch:number} | null>(null);
   const confirmCancelRef = useRef<boolean>(false);
   const busyRef = useRef<boolean>(false);
   const pollingRef = useRef<boolean>(false);
@@ -167,23 +170,34 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
 
   const applyIncomingState = useCallback((next: PublicGameState) => {
     const prevRoundId = stateRef.current?.round?.rid;
+    const prevSid = stateRef.current?.sid;
     const nextRoundId = next.round?.rid;
     stateRef.current = next;
     setState(next);
     setServerOffsetMs(next.serverNow - Date.now());
 
-    if (prevRoundId !== nextRoundId) {
+    if (prevSid !== next.sid || prevRoundId !== nextRoundId) {
+      const pendingScope = pendingScopeRef.current;
+      setPriorReceiptUnknown(Boolean(roleRef.current === 'player' && prevSid === next.sid &&
+        prevRoundId && nextRoundId && pendingRef.current && pendingScope?.sid === prevSid &&
+        pendingScope.rid === prevRoundId && pendingScope.epoch === viewEpochRef.current));
       chosenRef.current = null;
       pendingRef.current = null;
+      pendingScopeRef.current = null;
       confirmCancelRef.current = false;
       setChosenTileId(null);
       setPendingSubmission(null);
       setConfirmCancel(false);
     }
 
+    if (next.phase !== 'ROUND_OPEN' && pendingRef.current) {
+      pendingRef.current = null; pendingScopeRef.current = null; setPendingSubmission(null);
+      if (!next.me?.receipt) { chosenRef.current = null; setChosenTileId(null); }
+    }
     if (next.me?.receipt) {
       chosenRef.current = next.me.receipt.tileId;
       pendingRef.current = null;
+      pendingScopeRef.current = null;
       setChosenTileId(next.me.receipt.tileId);
       setPendingSubmission(null);
     }
@@ -231,6 +245,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
         bumpAuthTick();
         stateRef.current = null;
         setState(null);
+      setPriorReceiptUnknown(false);
       }
       setErrorMessage(err instanceof Error ? err.message : '목록을 불러올 수 없습니다.');
     }
@@ -272,8 +287,10 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
           previewTokenRef.current = null;
           previewSidRef.current = null;
           setPreviewMode(false);
+          pendingRef.current=null; pendingScopeRef.current=null; setPendingSubmission(null);
           stateRef.current = null;
           setState(null);
+      setPriorReceiptUnknown(false);
         }
         setErrorMessage(apiErr?.code ? apiErr.message : '미리보기 연결을 확인 중입니다.');
       } finally {
@@ -317,9 +334,11 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
           bumpAuthTick();
         }
         authRef.current.clearStoredSid(authRole);
+        pendingRef.current=null; pendingScopeRef.current=null; setPendingSubmission(null);
         if (!mountedRef.current) return;
         stateRef.current = null;
         setState(null);
+      setPriorReceiptUnknown(false);
       }
       setErrorMessage(
         apiErr?.code
@@ -334,11 +353,13 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const switchRole = useCallback(
     (nextRole: Role) => {
       viewEpochRef.current += 1;
+      setPriorReceiptUnknown(false);
       cancelInFlightReads();
       roleRef.current = nextRole;
       setRole(nextRole);
       chosenRef.current = null;
       pendingRef.current = null;
+      pendingScopeRef.current = null;
       confirmCancelRef.current = false;
       setChosenTileId(null);
       setPendingSubmission(null);
@@ -346,6 +367,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
       setErrorMessage('');
       stateRef.current = null;
       setState(null);
+      setPriorReceiptUnknown(false);
 
       if (previewModeRef.current) {
         if (previewSidRef.current && previewTokenRef.current) {
@@ -419,8 +441,10 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
     async (
       task: () => Promise<{ skipRefresh?: boolean } | void>,
       onError?: (err: unknown) => Promise<void> | void,
+      guardViewEpoch = false,
     ) => {
       if (busyRef.current) return;
+      const mutationEpoch = viewEpochRef.current;
       busyRef.current = true;
       setBusy(true);
       // Abort any in-flight poll so stale pre-mutation state cannot overwrite mutation outcome
@@ -432,14 +456,14 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
         if (result && result.skipRefresh) {
           skipRefresh = true;
         }
-        if (mountedRef.current) {
+        if (mountedRef.current && (!guardViewEpoch || mutationEpoch === viewEpochRef.current)) {
           setErrorMessage('');
         }
       } catch (err) {
-        if (onError) {
+        if (onError && (!guardViewEpoch || mutationEpoch === viewEpochRef.current)) {
           await onError(err);
         }
-        if (mountedRef.current) {
+        if (mountedRef.current && (!guardViewEpoch || mutationEpoch === viewEpochRef.current)) {
           setErrorMessage(err instanceof Error ? err.message : '요청을 처리하지 못했습니다.');
         }
       } finally {
@@ -458,6 +482,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const startPreview = useCallback(async () => {
     await runMutation(async () => {
       viewEpochRef.current += 1;
+      setPriorReceiptUnknown(false);
       const res = await transport.previewApi<PreviewStartResponse>('/start', {
         method: 'POST',
         data: {},
@@ -478,14 +503,17 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const resetPreview = useCallback(() => {
     if (busyRef.current) return;
     viewEpochRef.current += 1;
+      setPriorReceiptUnknown(false);
     cancelInFlightReads();
     previewSidRef.current = null;
     stateRef.current = null;
     chosenRef.current = null;
     pendingRef.current = null;
+      pendingScopeRef.current = null;
     confirmCancelRef.current = false;
     roleRef.current = 'host';
     setState(null);
+      setPriorReceiptUnknown(false);
     setChosenTileId(null);
     setPendingSubmission(null);
     setConfirmCancel(false);
@@ -496,6 +524,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const exitPreview = useCallback(async () => {
     await runMutation(async () => {
       viewEpochRef.current += 1;
+      setPriorReceiptUnknown(false);
       const token = previewTokenRef.current;
       try {
         if (token) {
@@ -511,9 +540,11 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
       stateRef.current = null;
       chosenRef.current = null;
       pendingRef.current = null;
+      pendingScopeRef.current = null;
       confirmCancelRef.current = false;
       setPreviewMode(false);
       setState(null);
+      setPriorReceiptUnknown(false);
       setChosenTileId(null);
       setPendingSubmission(null);
       setConfirmCancel(false);
@@ -605,6 +636,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const hostLogout = useCallback(async () => {
     await runMutation(async () => {
       viewEpochRef.current += 1;
+      setPriorReceiptUnknown(false);
       if (authRef.current.mode === 'local') {
         const token = await authRef.current.getBearerToken('host');
         if (token) {
@@ -620,6 +652,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
       bumpAuthTick();
       stateRef.current = null;
       setState(null);
+      setPriorReceiptUnknown(false);
       setPackList([]);
       setSessionList([]);
       return { skipRefresh: true };
@@ -646,10 +679,12 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
   const resumeSession = useCallback(
     async (targetSid: string) => {
       viewEpochRef.current += 1;
+      setPriorReceiptUnknown(false);
       cancelInFlightReads();
       authRef.current.setStoredSid('host', targetSid);
       stateRef.current = null;
       setState(null);
+      setPriorReceiptUnknown(false);
       setErrorMessage('');
       await refreshNow();
     },
@@ -658,14 +693,17 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
 
   const leaveSession = useCallback(async () => {
     viewEpochRef.current += 1;
+      setPriorReceiptUnknown(false);
     cancelInFlightReads();
     const authRole = mapUiRoleToAuthRole(roleRef.current);
     authRef.current.clearStoredSid(authRole);
     stateRef.current = null;
     chosenRef.current = null;
     pendingRef.current = null;
+      pendingScopeRef.current = null;
     confirmCancelRef.current = false;
     setState(null);
+      setPriorReceiptUnknown(false);
     setChosenTileId(null);
     setPendingSubmission(null);
     setConfirmCancel(false);
@@ -728,7 +766,12 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
     async (mode: 'select' | 'pass') => {
       const current = stateRef.current;
       const rid = current?.round?.rid;
-      if (!current || !rid || current.phase !== 'ROUND_OPEN' || current.me?.receipt) return;
+      if (busyRef.current || !current || !rid || current.phase !== 'ROUND_OPEN' || current.me?.receipt) return;
+      const scope = {sid:current.sid,rid,epoch:viewEpochRef.current};
+      const prior = pendingScopeRef.current;
+      if (pendingRef.current && (!prior || prior.sid!==scope.sid || prior.rid!==rid || prior.epoch!==scope.epoch)) {
+        pendingRef.current=null; pendingScopeRef.current=null; chosenRef.current=null; setPendingSubmission(null); setChosenTileId(null); return;
+      }
       if (mode === 'select' && !chosenRef.current && !pendingRef.current) return;
 
       const payload: PendingSubmission =
@@ -738,6 +781,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
           idempotencyKey: generateIdempotencyKey(),
         };
       pendingRef.current = payload;
+      pendingScopeRef.current = scope;
       setPendingSubmission(payload);
 
       await runMutation(
@@ -745,7 +789,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
           if (previewModeRef.current) {
             const pSid = previewSidRef.current;
             const pToken = previewTokenRef.current;
-            if (!pSid || !pToken) return;
+            if (pSid!==scope.sid || !pToken || viewEpochRef.current!==scope.epoch) return;
             await transport.previewApi<SubmitResponse>(
               `/sessions/${pSid}/rounds/${rid}/submit`,
               { method: 'POST', data: payload, token: pToken },
@@ -753,27 +797,26 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
           } else {
             const guestSid = authRef.current.getStoredSid('guest');
             const token = await authRef.current.getBearerToken('guest');
-            if (!guestSid || !token) return;
+            if (guestSid!==scope.sid || !token || viewEpochRef.current!==scope.epoch) return;
             await transport.api<SubmitResponse>(
               `/sessions/${guestSid}/rounds/${rid}/submit`,
               { method: 'POST', data: payload, token },
             );
           }
-          pendingRef.current = null;
-          if (mountedRef.current) {
-            setPendingSubmission(null);
-          }
+          // Even delivered ACK requires an authoritative state refresh before clearing the attempt.
         },
         err => {
           const apiErr = err instanceof ApiError ? err : null;
           // Preserve pendingSubmission (with same idempotencyKey) on network or 500 error so retry is safe!
-          if (apiErr?.code && apiErr.code !== 'INTERNAL') {
+          if (pendingScopeRef.current===scope && apiErr?.code && apiErr.code !== 'INTERNAL') {
             pendingRef.current = null;
+            pendingScopeRef.current = null;
             if (mountedRef.current) {
               setPendingSubmission(null);
             }
           }
         },
+        true, // Only submissions must discard completion from a different view epoch.
       );
     },
     [runMutation, transport],
@@ -881,6 +924,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
     previewPacks,
     chosenTileId,
     pendingSubmission,
+    priorReceiptUnknown,
     confirmCancel,
     busy,
     errorMessage,
