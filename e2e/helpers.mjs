@@ -83,3 +83,93 @@ export async function phoneLayoutProblems(page, label) {
     return out;
   }, label);
 }
+
+// Accessibility basics on the current page: lang, names for controls, alt text, text contrast (WCAG AA).
+export async function a11yProblems(page, label) {
+  return page.evaluate(label => {
+    const out = [];
+    if (document.documentElement.lang !== 'ko') out.push(`${label}: html lang is "${document.documentElement.lang}"`);
+    const visible = el => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none' && !el.closest('[hidden]') && !el.closest('[aria-hidden="true"]'); };
+    const nameOf = el => {
+      const lb = el.getAttribute('aria-labelledby');
+      const byId = lb ? lb.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ') : '';
+      const forLabel = el.id ? [...document.querySelectorAll('label')].find(l => l.htmlFor === el.id)?.textContent || '' : '';
+      const wrap = el.closest('label')?.textContent || '';
+      return (el.getAttribute('aria-label') || byId || forLabel || wrap || (el.tagName === 'INPUT' ? '' : el.textContent) || el.getAttribute('title') || '').trim();
+    };
+    for (const el of document.querySelectorAll('button, input:not([type=hidden]), select, textarea, a[href], [role=tab], [role=button]')) {
+      if (!visible(el)) continue;
+      if (!nameOf(el)) out.push(`${label}: ${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} has no accessible name`);
+    }
+    for (const img of document.querySelectorAll('img')) if (visible(img) && !img.hasAttribute('alt')) out.push(`${label}: image without alt (${(img.getAttribute('src') || '').slice(0, 30)})`);
+    const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r, g, b, a }; };
+    const lum = ({ r, g, b }) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const blend = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+    const bgOf = el => {
+      const layers = [];
+      for (let n = el; n; n = n.parentElement) {
+        const st = getComputedStyle(n);
+        if (st.backgroundImage && st.backgroundImage !== 'none') return null; // gradient or picture: not judged here
+        const c = parse(st.backgroundColor);
+        if (c && c.a > 0) { layers.push(c); if (c.a >= 1) break; }
+      }
+      let base = { r: 255, g: 255, b: 255, a: 1 };
+      for (const c of layers.reverse()) base = blend(c, base);
+      return base;
+    };
+    const seen = new Set();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const t = walker.currentNode; const el = t.parentElement;
+      if (!el || !t.textContent.trim() || seen.has(el) || !visible(el)) continue;
+      seen.add(el);
+      if (el.closest('button:disabled, input:disabled, select:disabled, [aria-disabled="true"]')) continue; // WCAG exempts inactive controls
+      const st = getComputedStyle(el);
+      if (st.clip === 'rect(0px, 0px, 0px, 0px)' || st.clipPath === 'inset(50%)') continue; // screen-reader-only text
+      const fg = parse(st.color); const bg = bgOf(el);
+      if (!fg || !bg) continue;
+      const fgc = blend(fg, bg);
+      const L1 = lum(fgc), L2 = lum(bg); const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      const size = parseFloat(st.fontSize), bold = Number(st.fontWeight) >= 700;
+      const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
+      if (ratio + 0.01 < need) out.push(`${label}: "${t.textContent.trim().slice(0, 30)}" contrast ${ratio.toFixed(2)} < ${need}`);
+    }
+    return out;
+  }, label);
+}
+
+// Projector readability at 1920×1080: no visible text under minPx.
+export async function smallTextProblems(page, label, minPx = 18) {
+  return page.evaluate(({ label, minPx }) => {
+    const out = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const seen = new Set();
+    while (walker.nextNode()) {
+      const el = walker.currentNode.parentElement;
+      if (!el || seen.has(el) || !walker.currentNode.textContent.trim()) continue;
+      seen.add(el);
+      const r = el.getBoundingClientRect(); const st = getComputedStyle(el);
+      if (!r.width || !r.height || st.visibility === 'hidden' || el.closest('[hidden]') || st.clip === 'rect(0px, 0px, 0px, 0px)') continue;
+      const size = parseFloat(st.fontSize);
+      if (size < minPx) out.push(`${label}: "${walker.currentNode.textContent.trim().slice(0, 30)}" is ${size}px`);
+    }
+    return out;
+  }, { label, minPx });
+}
+
+// Press Tab until the focused element matches selector; returns false if not reached.
+export async function tabTo(page, selector, max = 40) {
+  for (let i = 0; i < max; i++) {
+    if (await page.evaluate(s => document.activeElement?.matches(s) ?? false, selector)) return true;
+    await page.keyboard.press('Tab');
+  }
+  return page.evaluate(s => document.activeElement?.matches(s) ?? false, selector);
+}
+
+export async function focusVisible(page) {
+  return page.evaluate(() => {
+    const el = document.activeElement; if (!el || el === document.body) return false;
+    const st = getComputedStyle(el);
+    return (st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) > 0) || (st.boxShadow && st.boxShadow !== 'none');
+  });
+}
