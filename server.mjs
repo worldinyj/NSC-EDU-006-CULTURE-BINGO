@@ -13,6 +13,7 @@ import {allowedHosts, newestDraftPacks, readJsonFile} from './content-review.mjs
 import {createContentWorkbench, CONTENT_WORKBENCH_MAX_BYTES} from './content-workbench.mjs';
 import {reviseCandidateArchive} from './content-candidate-revision.mjs';
 import {buildReviewQueue} from './content-review-queue.mjs';
+import {isSyntheticPreviewBoundary} from './synthetic-preview-boundary.mjs';
 const here=dirname(fileURLToPath(import.meta.url)),root=here;
 // Optional staged archive is a local-only development input. Approval ledger
 // verification is offline; there is intentionally still no production mode.
@@ -31,8 +32,14 @@ function buildCsp(frameAncestors,authEmulatorUrl){
  const fa=typeof frameAncestors==='string'&&/^frame-ancestors [A-Za-z0-9' .:\/\-*]+;?$/.test(frameAncestors.trim())?frameAncestors.trim().replace(/;$/,''):"frame-ancestors 'none'";
  return "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' "+(authEmulatorUrl||"")+"; object-src 'none'; base-uri 'none'; "+fa;
 }
-export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',clock=Date.now,packs=loadPacks(),maxPlayers=100,dataFile=null,previewDemoMode=false,frameAncestors=process.env.CSP_HEADER_VALUE,qrEncoder=encodeJoinQr,emulatorAdapter=null,contentWorkbench=null,contentRevision=null,contentReviewQueue=null}={}){
+export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',clock=Date.now,packs=loadPacks(),maxPlayers=100,dataFile=null,previewDemoMode=false,frameAncestors=process.env.CSP_HEADER_VALUE,qrEncoder=encodeJoinQr,emulatorAdapter=null,contentWorkbench=null,contentRevision=null,contentReviewQueue=null,syntheticIapBoundary=null}={}){
  const base=new URL(baseUrl);if(!['http:','https:'].includes(base.protocol)||base.username||base.password||base.pathname!=='/'||base.search||base.hash)throw Error('PUBLIC_BASE_URL must be a base http(s) URL');
+ if(syntheticIapBoundary!==null){
+  if(!isSyntheticPreviewBoundary(syntheticIapBoundary)||previewDemoMode!==true||dataFile!==null||emulatorAdapter!==null||contentWorkbench!==null||contentRevision!==null||contentReviewQueue!==null||base.protocol!=='http:'||base.hostname!=='127.0.0.1'||process.env.NODE_ENV==='production'||process.env.K_SERVICE)throw Error('SYNTHETIC_PREVIEW_CONFIGURATION_DENIED');
+  const bundled=loadPacks({bundlePath:resolve(root,'content-bundle.json'),sourceHosts:new Set()});
+  if(JSON.stringify(packs)!==JSON.stringify(bundled)||bundled.some(p=>p.sourceType!=='user_guidelines_fictional_example'))throw Error('SYNTHETIC_PREVIEW_CONTENT_DENIED');
+  packs=bundled; // Detached canonical fictional packs only.
+ }
  const authEmulatorUrl=emulatorAdapter?.authEmulatorHost?'http://'+assertLoopbackHostPort(emulatorAdapter.authEmulatorHost,'FIREBASE_AUTH_EMULATOR_HOST'):null;
  const csp=buildCsp(frameAncestors,authEmulatorUrl);
  const loopback=x=>['127.0.0.1','::1','::ffff:127.0.0.1','localhost','[::1]'].includes(x);
@@ -47,11 +54,11 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
  function persist(){if(!store)return;try{store.save({sessions:game.sessions,codes:game.codes,auth});}catch(e){storageFailed=true;console.error('Local snapshot write failed; server locked until restart.',e.code||'storage');err('STORAGE_UNAVAILABLE','저장에 실패했습니다. 서버를 재시작하기 전에는 진행할 수 없습니다.',503);}}
  const reply=(res,status,obj)=>{persist();send(res,status,obj);};
  const issue=role=>{if(auth.size>=3000)err('AUTH_CAPACITY','인증 세션 한도',429);const t=token();auth.set(hashToken(t),{role,actor:role==='host'?'local-instructor':randomUUID(),exp:clock()+4*60*60*1000});return t;};
- const issuePreview=()=>{if(previewAuth.size>=200)err('AUTH_CAPACITY','미리보기 세션 한도',429);const t=token();previewAuth.set(hashToken(t),{role:'preview_demo',owner:'preview-host-'+randomUUID(),guest:'preview-guest-'+randomUUID(),bots:Array.from({length:5},()=>'preview-bot-'+randomUUID()),exp:clock()+2*60*60*1000});return t;};
+ const issuePreview=subjectBinding=>{if(previewAuth.size>=200)err('AUTH_CAPACITY','미리보기 세션 한도',429);const t=token();previewAuth.set(hashToken(t),{role:'preview_demo',...(subjectBinding?{subjectBinding}:{}),owner:'preview-host-'+randomUUID(),guest:'preview-guest-'+randomUUID(),bots:Array.from({length:5},()=>'preview-bot-'+randomUUID()),exp:clock()+2*60*60*1000});return t;};
  function clean(){const previous=auth.size+game.sessions.size;for(const [t,a] of auth)if(a.exp<=clock())auth.delete(t);for(const [k,a] of limits)if(a.until<=clock())limits.delete(k);game.cleanup();for(const k of qrCache.keys())if(!game.sessions.has(k.split(':')[0]))qrCache.delete(k);if(previewAuth){for(const [t,a] of previewAuth)if(a.exp<=clock())previewAuth.delete(t);previewGame.cleanup();}if(previous!==auth.size+game.sessions.size)persist();}
  function limit(key,n,windowMs=60000){let x=limits.get(key);const now=clock();if(!x||now>=x.until)x={n:0,until:now+windowMs};if(++x.n>n)err('RATE_LIMITED','잠시 후 다시 시도해 주세요.',429);limits.set(key,x);}
  const getAuth=req=>{const raw=String(req.headers.authorization??'').replace(/^Bearer /,'');if(raw.length>128||!raw)err('UNAUTHENTICATED','인증이 만료되었습니다.',401);const hash=hashToken(raw),a=auth.get(hash);if(!a||a.exp<=clock())err('UNAUTHENTICATED','인증이 만료되었습니다.',401);return {tokenHash:hash,t:a.actor,role:a.role};};
- const getPreviewAuth=req=>{const raw=String(req.headers.authorization??'').replace(/^Bearer /,'');if(raw.length>128||!raw)err('UNAUTHENTICATED','미리보기 세션이 만료되었습니다.',401);const hash=hashToken(raw),a=previewAuth.get(hash);if(!a||a.exp<=clock())err('UNAUTHENTICATED','미리보기 세션이 만료되었습니다.',401);return {tokenHash:hash,...a};};
+ const getPreviewAuth=(req,subjectBinding)=>{const raw=String(req.headers.authorization??'').replace(/^Bearer /,'');if(raw.length>128||!raw)err('UNAUTHENTICATED','미리보기 세션이 만료되었습니다.',401);const hash=hashToken(raw),a=previewAuth.get(hash);if(!a||a.exp<=clock()||(syntheticIapBoundary&&a.subjectBinding!==subjectBinding))err('UNAUTHENTICATED','미리보기 세션이 만료되었습니다.',401);return {tokenHash:hash,...a};};
  const packMeta=()=>packs.map(p=>({id:p.packId,title:p.title,version:p.version,roundCount:p.rounds.length,audience:p.audience,draft:true}));
  const previewPublicState=(s,actor)=>({...previewGame.publicState(s,actor),code:'DEMO00',previewOnly:true,realParticipantsAllowed:false});
  function createPreviewSession(pa,input={}){
@@ -82,10 +89,16 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
   return {simulated,submittedCount:r.submissions.size};
  }
  const server=http.createServer(async(req,res)=>{try{
+  let syntheticSubject;
+  if(syntheticIapBoundary){
+   try{syntheticSubject=syntheticIapBoundary.verifyRequest(req,server.address());}catch{err('UNAUTHENTICATED','합성 접근 검증에 실패했습니다.',401);}
+   const path=new URL(req.url,'http://local').pathname;
+   if(!(req.method==='GET'&&(staticFiles.has(path)||path==='/api/v1/runtime')||path.startsWith('/api/v1/preview/')))err('NOT_FOUND','페이지 없음',404);
+  }
   if(storageFailed)err('STORAGE_UNAVAILABLE','서버 저장장치 오류. 재시작 필요.',503);clean();const reqUrl=new URL(req.url,'http://local'),path=reqUrl.pathname,method=req.method,ip=req.socket.remoteAddress??'local';
   if(method==='GET'&&staticFiles.has(path)){let f=staticFiles.get(path),ext=f.split('.').at(-1);if(ext==='webp'){const bytes=readFileSync(resolve(root,f));res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':csp});res.end(bytes);return;}res.writeHead(200,{'Content-Type':({html:'text/html',js:'text/javascript',css:'text/css'})[ext]+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':csp});res.end(readFileSync(resolve(root,f)));return;}
   if(method!=='GET'&&req.headers.origin){let origin;try{origin=new URL(req.headers.origin);}catch{err('ORIGIN','다른 출처 요청 차단',403);}if(origin.origin!==base.origin&&origin.host!==req.headers.host)err('ORIGIN','다른 출처 요청 차단',403);}
-  if(path==='/api/v1/runtime'&&method==='GET'){send(res,200,emulatorAdapter?{previewDemoAvailable:Boolean(previewDemoMode),authMode:'firebase_emulator',projectId:emulatorAdapter.projectId,...(authEmulatorUrl?{authEmulatorUrl}:{})}:{previewDemoAvailable:Boolean(previewDemoMode),...(workbenchLocal(req)?{contentWorkbenchAvailable:true,...(typeof contentRevision==='function'?{contentRevisionAvailable:true}:{}),...(contentReviewQueue?{contentReviewQueueAvailable:true}:{})}:{})});return;}
+  if(path==='/api/v1/runtime'&&method==='GET'){send(res,200,emulatorAdapter?{previewDemoAvailable:Boolean(previewDemoMode),authMode:'firebase_emulator',projectId:emulatorAdapter.projectId,...(authEmulatorUrl?{authEmulatorUrl}:{})}:{previewDemoAvailable:Boolean(previewDemoMode),...(syntheticIapBoundary?{syntheticIapPreviewOnly:true,realParticipantsAllowed:false,approvedForProduction:false}:{}),...(workbenchLocal(req)?{contentWorkbenchAvailable:true,...(typeof contentRevision==='function'?{contentRevisionAvailable:true}:{}),...(contentReviewQueue?{contentReviewQueueAvailable:true}:{})}:{})});return;}
   // Dev-only workbench: no preview/emulator/LAN access, game mutations, write or content activation.
   if(path.startsWith('/api/v1/content-admin/')){
    if(!workbenchLocal(req))err('NOT_FOUND','페이지 없음',404);
@@ -102,8 +115,8 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
   }
   if(path.startsWith('/api/v1/preview/')){
    if(!previewDemoMode)err('NOT_FOUND','페이지 없음',404);
-   if(path==='/api/v1/preview/start'&&method==='POST'){limit('preview-start:'+ip,40);const b=await body(req);const t=issuePreview();const pa=previewAuth.get(hashToken(t));const s=createPreviewSession(pa,b);send(res,201,{token:t,previewOnly:true,realParticipantsAllowed:false,packs:packMeta(),hostState:previewPublicState(s,pa.owner),playerState:previewPublicState(s,pa.guest)});return;}
-   const pa=getPreviewAuth(req);limit('preview-api:'+pa.tokenHash,180,60000);
+   if(path==='/api/v1/preview/start'&&method==='POST'){limit('preview-start:'+ip,40);const b=await body(req);const t=issuePreview(syntheticSubject);const pa=previewAuth.get(hashToken(t));const s=createPreviewSession(pa,b);send(res,201,{token:t,previewOnly:true,realParticipantsAllowed:false,packs:packMeta(),hostState:previewPublicState(s,pa.owner),playerState:previewPublicState(s,pa.guest)});return;}
+   const pa=getPreviewAuth(req,syntheticSubject);limit('preview-api:'+pa.tokenHash,180,60000);
    if(path==='/api/v1/preview/logout'&&method==='POST'){await body(req);for(const old of [...previewGame.sessions.values()])if(old.owner===pa.owner){previewGame.sessions.delete(old.sid);previewGame.codes.delete(old.code);}previewAuth.delete(pa.tokenHash);send(res,200,{status:'logged_out'});return;}
    if(path==='/api/v1/preview/sessions'&&method==='POST'){const b=await body(req);const s=createPreviewSession(pa,b);send(res,201,{previewOnly:true,realParticipantsAllowed:false,hostState:previewPublicState(s,pa.owner),playerState:previewPublicState(s,pa.guest)});return;}
    const pm=path.match(/^\/api\/v1\/preview\/sessions\/([a-f0-9-]{36})\/(state|command|practice|rounds\/([a-f0-9-]{36})\/(submit|simulate-bots))$/);if(!pm)err('NOT_FOUND','경로 없음',404);
