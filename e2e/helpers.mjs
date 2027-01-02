@@ -4,6 +4,11 @@ import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
+import { chromium, webkit } from 'playwright';
+
+// E2E_BROWSER=webkit runs the same scenario on Safari's engine.
+export const engine = process.env.E2E_BROWSER === 'webkit' ? 'webkit' : 'chromium';
+export const launch = () => (engine === 'webkit' ? webkit : chromium).launch();
 
 export const root = resolve(import.meta.dirname, '..');
 const shots = process.env.E2E_SCREENSHOT_DIR || join(root, 'e2e-artifacts');
@@ -172,4 +177,19 @@ export async function focusVisible(page) {
     const st = getComputedStyle(el);
     return (st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) > 0) || (st.boxShadow && st.boxShadow !== 'none');
   });
+}
+
+// With reduced motion on, nothing on the page should keep animating or slide for more than a blink.
+export async function motionProblems(page, label) {
+  return page.evaluate(label => {
+    const out = [];
+    const secs = v => Math.max(...v.split(',').map(x => parseFloat(x) * (x.trim().endsWith('ms') ? 0.001 : 1)));
+    for (const el of document.querySelectorAll('body *')) {
+      const st = getComputedStyle(el);
+      const a = st.animationName !== 'none' ? secs(st.animationDuration) * (st.animationIterationCount === 'infinite' ? 1000 : 1) : 0;
+      const t = secs(st.transitionDuration || '0s');
+      if (a > 0.05 || t > 0.05) out.push(`${label}: ${el.tagName.toLowerCase()}.${[...el.classList].join('.')} animation ${a}s transition ${t}s`);
+    }
+    return [...new Set(out)].slice(0, 20);
+  }, label);
 }

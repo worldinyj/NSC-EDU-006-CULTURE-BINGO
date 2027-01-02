@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { chromium } from 'playwright';
+import { launch, engine } from './helpers.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const shots = process.env.E2E_SCREENSHOT_DIR || join(root, 'e2e-artifacts');
@@ -39,9 +39,9 @@ async function shot(page, name) {
   await page.screenshot({ path: join(shots, name + '.png'), fullPage: true });
 }
 
-test('real Chromium: instructor, 3 trainees and a paired projector run one round', { timeout: 180000 }, async t => {
+test(`[${engine}] instructor, 3 trainees and a paired projector run one round`, { timeout: 180000 }, async t => {
   const { base, hostKey } = await startServer(t);
-  const browser = await chromium.launch();
+  const browser = await launch();
   t.after(() => browser.close());
   const errors = [];
   let projectorRevoked = false;

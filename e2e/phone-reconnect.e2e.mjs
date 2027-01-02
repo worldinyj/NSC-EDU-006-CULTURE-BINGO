@@ -1,17 +1,16 @@
 // Real Chromium: small-phone layout, reload and network loss mid-round. Local mode, synthetic data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { startServer, shot, contexts, hostCreateSession, traineeJoin, phoneLayoutProblems } from './helpers.mjs';
+import { startServer, shot, contexts, hostCreateSession, traineeJoin, phoneLayoutProblems, launch, engine } from './helpers.mjs';
 
 const phones = [
   { name: 'small', viewport: { width: 360, height: 640 } },
   { name: 'iphone', viewport: { width: 390, height: 844 } },
 ];
 
-test('real Chromium: phone layout, reload keeps the receipt, network loss recovers', { timeout: 240000 }, async t => {
+test(`[${engine}] phone layout, reload keeps the receipt, network loss recovers`, { timeout: 240000 }, async t => {
   const { base, hostKey } = await startServer(t);
-  const browser = await chromium.launch();
+  const browser = await launch();
   t.after(() => browser.close());
   const errors = [];
   // While a trainee is offline, failed fetches are expected and shown to the trainee as a reconnect notice.

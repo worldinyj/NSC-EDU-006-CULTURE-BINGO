@@ -1,12 +1,11 @@
 // Real Chromium: the AI Studio-style mock preview (PREVIEW_DEMO_MODE=1) with a projector paired by code.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { startServer, shot, contexts } from './helpers.mjs';
+import { startServer, shot, contexts, launch, engine } from './helpers.mjs';
 
-test('real Chromium: mock preview, separate projector by 6-digit code, reveal only after instructor reveals', { timeout: 180000 }, async t => {
+test(`[${engine}] mock preview, separate projector by 6-digit code, reveal only after instructor reveals`, { timeout: 180000 }, async t => {
   const { base } = await startServer(t, { PREVIEW_DEMO_MODE: '1' });
-  const browser = await chromium.launch();
+  const browser = await launch();
   t.after(() => browser.close());
   const errors = [];
   const ctx = contexts(browser, errors);

@@ -1,12 +1,11 @@
 // Real Chromium: 20 trainees, each in its own browser context, answer one round. Local mode, synthetic.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { startServer, shot, contexts, hostCreateSession, traineeJoin } from './helpers.mjs';
+import { startServer, shot, contexts, hostCreateSession, traineeJoin, launch, engine } from './helpers.mjs';
 
-test('real Chromium: 20 separate trainee browsers join by code and answer; counts match everywhere', { timeout: 300000 }, async t => {
+test(`[${engine}] 20 separate trainee browsers join by code and answer; counts match everywhere`, { timeout: 300000 }, async t => {
   const { base, hostKey } = await startServer(t);
-  const browser = await chromium.launch();
+  const browser = await launch();
   t.after(() => browser.close());
   const errors = [];
   const ctx = contexts(browser, errors);

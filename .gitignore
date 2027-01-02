@@ -11,3 +11,4 @@ test-results/
 
 dist/
 e2e-artifacts/
+e2e-artifacts-webkit/

@@ -1,12 +1,11 @@
 // Real Chromium: keyboard-only trainee, accessible names, contrast, lang, projector text size. Local mode, synthetic.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { startServer, shot, contexts, a11yProblems, smallTextProblems, tabTo, focusVisible } from './helpers.mjs';
+import { startServer, shot, contexts, a11yProblems, smallTextProblems, tabTo, focusVisible, motionProblems, traineeJoin, launch, engine } from './helpers.mjs';
 
-test('real Chromium: keyboard-only trainee and basic accessibility on every screen', { timeout: 240000 }, async t => {
+test(`[${engine}] keyboard-only trainee and basic accessibility on every screen`, { timeout: 240000 }, async t => {
   const { base, hostKey } = await startServer(t);
-  const browser = await chromium.launch();
+  const browser = await launch();
   t.after(() => browser.close());
   const errors = [];
   const ctx = contexts(browser, errors);
@@ -44,11 +43,20 @@ test('real Chromium: keyboard-only trainee and basic accessibility on every scre
   await kb.getByText('시작을 기다리고 있어요.').waitFor();
   problems.push(...await a11yProblems(kb, 'trainee waiting'));
 
+  const calm = await ctx('calm', { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await traineeJoin(calm, base, code);
+  problems.push(...await motionProblems(calm, 'reduced-motion lobby'));
+
   await host.locator('[data-command="start"]').click();
   await kb.locator('[data-tile]').first().waitFor();
   problems.push(...await a11yProblems(kb, 'trainee round'));
   await proj.locator('.projector-round').waitFor();
   problems.push(...await a11yProblems(proj, 'projector round'), ...await smallTextProblems(proj, 'projector round'));
+
+  // A trainee who asked the phone for less motion sees no sliding or pulsing in the round.
+  await calm.locator('[data-tile]').first().waitFor();
+  await calm.waitForTimeout(500);
+  problems.push(...await motionProblems(calm, 'reduced-motion trainee'));
 
   assert.ok(await tabTo(kb, '[data-tile]:not([disabled])'), 'Tab reaches a tile');
   assert.ok(await focusVisible(kb), 'focus ring visible on a tile');
