@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { previewRetentionInventory, simulateSyntheticRetention, previewEmulatorRetention } from './retention-preview.mjs';
+import { previewRetentionInventory, simulateSyntheticRetention, previewEmulatorRetention, retentionAnchor, accessClass, listDescendantRefs, RETENTION_LIMITS, DEFAULT_ABANDONED_AFTER_MS } from './retention-preview.mjs';
 
 const now = 1_000_000;
 const fixture = 'SYNTHETIC_RETENTION_FIXTURE_ONLY';
@@ -25,7 +25,8 @@ test('terminal expired boundary counts all known descendant references + matchin
  assert.deepEqual(p.candidateReferenceCounts,{sessions:1,private:1,participants:1,rounds:1,submissions:1,results:1,practice:1,events:1,joinCodes:1});
  assert.equal(p.totalCandidateReferences,9);
  assert.equal(p.writes,0);assert.equal(p.deletes,0);
- assert.equal(p.approvedRetentionPolicy,false);
+ assert.equal(p.policy,'dev-default-accepted-2027-01-02');assert.equal(p.realDatabaseApproved,false);assert.equal(p.liveDeletionEnabled,false);
+ assert.ok(!('approvedRetentionPolicy' in p));
  assert.equal(p.sessionClassification.eligible,1);
  assert.deepEqual(input,original);
  const output=JSON.stringify(p);
@@ -84,6 +85,52 @@ test('synthetic no-write simulation validates freshness and refuses nonfixture i
  assert.throws(()=>simulateSyntheticRetention({planned,current,plannedAt:now,now,fixture}),/SYNTHETIC_FIXTURE_REQUIRED/);
 });
 
+test('abandoned rule: an unfinished session is a candidate only once its access closed and 7 days passed since its anchor',()=>{
+ const DAY=24*60*60*1000,t=100*DAY;
+ assert.equal(DEFAULT_ABANDONED_AFTER_MS,7*DAY);
+ const mk=(id,extra)=>({...expired,id,sid:id,code:'77'+id.slice(-4).replace('-','0'),descendants:['sessions/'+id+'/participants/fixture-p'],...extra});
+ const input={sessions:[
+  mk('fixture-ab-001',{status:'LOBBY',createdAt:t-8*DAY,expiresAt:t-8*DAY+4*60*60*1000}),
+  mk('fixture-ab-002',{status:'ROUND_OPEN',createdAt:t-6*DAY,expiresAt:t-6*DAY+4*60*60*1000}),
+  mk('fixture-ab-003',{status:'ROUND_REVEALED',expiresAt:t-7*DAY}), // no createdAt: expiresAt anchors
+  mk('fixture-ab-004',{status:'LOBBY',createdAt:t-30*DAY,expiresAt:t+1}), // still open: active
+ ],joinCodes:[]};
+ const p=previewRetentionInventory(input,{now:t});
+ assert.deepEqual(p.sessionClassification,{eligible:2,active:1,notYetExpired:0,expiredNonterminal:1,malformed:0,unknownDescendant:0,joinConflict:0});
+ assert.equal(p.abandonedCandidates,2);
+ assert.equal(p.candidateReferenceCounts.participants,2);
+ // A shorter apply policy shortens the span; an invalid span fails closed.
+ assert.equal(previewRetentionInventory(input,{now:t,abandonedAfterMs:DAY}).abandonedCandidates,3);
+ assert.throws(()=>previewRetentionInventory(input,{now:t,abandonedAfterMs:0}),/INVALID_INVENTORY/);
+ assert.equal(accessClass({...input.sessions[0]},t),'abandoned');
+ assert.equal(accessClass({...input.sessions[1]},t),'expiredNonterminal');
+ assert.equal(accessClass({...expired,sid:'x'},t),'malformed');
+});
+
+test('anchor prefers finishedAt/cancelledAt, falls back to createdAt then expiresAt, and ignores implausible values',()=>{
+ const base={status:'FINISHED',createdAt:1000,expiresAt:5000};
+ assert.equal(retentionAnchor({...base,finishedAt:3000}),3000);
+ assert.equal(retentionAnchor({...base,status:'CANCELLED',cancelledAt:2000}),2000);
+ assert.equal(retentionAnchor({...base,status:'CANCELLED',finishedAt:3000}),1000,'only the matching end field counts');
+ assert.equal(retentionAnchor({...base}),1000,'legacy document without finishedAt');
+ assert.equal(retentionAnchor({...base,finishedAt:9000}),1000,'after access expiry');
+ assert.equal(retentionAnchor({...base,finishedAt:500}),1000,'before creation');
+ assert.equal(retentionAnchor({...base,finishedAt:'3000'}),1000);
+ assert.equal(retentionAnchor({status:'LOBBY',expiresAt:5000}),5000);
+ assert.equal(retentionAnchor({status:'LOBBY',createdAt:6000,expiresAt:5000}),5000);
+ assert.equal(retentionAnchor({status:'LOBBY'}),null);
+});
+
+test('shared reference walk: returns paths, null when over budget, throws at depth and collection caps',async()=>{
+ const tree=depth=>({path:'p'+depth,async listCollections(){return depth>=8?[]:[{async listDocuments(){return [tree(depth+1)]}}]}});
+ const shallow={path:'r',async listCollections(){return [{async listDocuments(){return [{path:'r/c/a',async listCollections(){return []}},{path:'r/c/b',async listCollections(){return []}}]}}]}};
+ assert.deepEqual(await listDescendantRefs(shallow,5),['r/c/a','r/c/b']);
+ assert.equal(await listDescendantRefs(shallow,1),null);
+ await assert.rejects(listDescendantRefs(tree(0)),/DESCENDANT_DEPTH_LIMIT/);
+ const wide={async listCollections(){return Array(RETENTION_LIMITS.collectionsPerDoc+1).fill({async listDocuments(){return []}})}};
+ await assert.rejects(listDescendantRefs(wide),/DESCENDANT_LIMIT/);
+});
+
 const env={
  FIREBASE_EMULATOR_MODE:'1',FIREBASE_PROJECT_ID:'demo-nsc-edu-006-retention-fixture',
  FIRESTORE_EMULATOR_HOST:'127.0.0.1:8080',RETENTION_SYNTHETIC_TEST:'1'
@@ -112,7 +159,7 @@ test('guarded emulator scanner with synthetic adapter projects only expiry metad
  const f=fakeDB();
  const p=await previewEmulatorRetention({env,now,testDatabase:f.db});
  assert.equal(p.totalCandidateReferences,9);assert.equal(p.writes,0);assert.equal(p.deletes,0);
- assert.deepEqual(f.projected,[['sessions',['sid','code','status','expiresAt']],['joinCodes',['sessionId','expiresAt']]]);
+ assert.deepEqual(f.projected,[['sessions',['sid','code','status','expiresAt','createdAt','finishedAt','cancelledAt']],['joinCodes',['sessionId','expiresAt']]]);
  assert.equal(f.listed.length,1+descendants.length);
  for(const unsafe of [
   {...env,FIREBASE_EMULATOR_MODE:'0'},

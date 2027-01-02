@@ -1,18 +1,83 @@
 /**
  * CULTURE BINGO retention preview (development only).
  * No Firestore writes/deletes are implemented. Inventory output is aggregate-only.
+ * retention-apply.mjs reuses this module's classification, anchor, caps and
+ * reference walk (exported below) so both judge a session the same way.
  */
 import { pathToFileURL } from 'node:url';
 import { assertEmulatorConfig, initEmulatorAdmin } from './firebase-emulator-guard.mjs';
 
-const TERMINAL = new Set(['FINISHED', 'CANCELLED']);
+export const TERMINAL_STATUSES = Object.freeze(new Set(['FINISHED', 'CANCELLED']));
+const TERMINAL = TERMINAL_STATUSES;
 const KNOWN_STATUS = new Set(['LOBBY', 'ROUND_OPEN', 'ROUND_CLOSED', 'ROUND_REVEALED', ...TERMINAL]);
-const LIMITS = Object.freeze({ sessions: 250, joinCodes: 500, descendants: 5000, depth: 6 });
+export const RETENTION_LIMITS = Object.freeze({ sessions: 250, joinCodes: 500, descendants: 5000, depth: 6, collectionsPerDoc: 32 });
+const LIMITS = RETENTION_LIMITS;
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Accepted development default (2027-01-02): participant data goes 7 days after
+// the anchor. A never-finished session counts as abandoned after the same span.
+export const DEFAULT_ABANDONED_AFTER_MS = 7 * DAY_MS;
+export const RETENTION_POLICY_STATUS = 'dev-default-accepted-2027-01-02';
+// Root fields the scanners project: metadata only, never names, answers or content.
+export const SESSION_METADATA_FIELDS = Object.freeze(['sid', 'code', 'status', 'expiresAt', 'createdAt', 'finishedAt', 'cancelledAt']);
 const EMPTY_COUNTS = Object.freeze({ sessions: 0, private: 0, participants: 0, rounds: 0, submissions: 0, results: 0, practice: 0, events: 0, joinCodes: 0 });
 const codeOK = v => typeof v === 'string' && /^\d{6}$/.test(v);
 const segmentOK = v => typeof v === 'string' && v.length > 0 && v.length <= 1500 && !v.includes('/');
 const epochOK = n => Number.isSafeInteger(n) && n > 0;
-const fail = code => { throw Object.assign(new Error(code), { code }); };
+const fail = code => { throw Object.assign(new Error(code), { code, retentionPreview: true }); };
+
+/**
+ * The 7-day participant-data anchor: finishedAt (FINISHED) or cancelledAt
+ * (CANCELLED) when present and plausible, else createdAt, else expiresAt.
+ * Older documents without the end timestamps keep working unchanged.
+ */
+export function retentionAnchor(s) {
+  if (!s || !epochOK(s.expiresAt)) return null;
+  const created = epochOK(s.createdAt) && s.createdAt <= s.expiresAt ? s.createdAt : null;
+  const ended = s.status === 'FINISHED' ? s.finishedAt : s.status === 'CANCELLED' ? s.cancelledAt : undefined;
+  if (epochOK(ended) && ended <= s.expiresAt && (created === null || ended >= created)) return ended;
+  return created ?? s.expiresAt;
+}
+
+const metadataOK = s => epochOK(s.expiresAt) && KNOWN_STATUS.has(s.status) && codeOK(s.code) && s.sid === s.id && segmentOK(s.id);
+
+/**
+ * 'candidate' (terminal and access closed), 'abandoned' (never finished, access
+ * closed and anchor older than abandonedAfterMs: treated as a candidate),
+ * or the held reason: 'malformed', 'active', 'expiredNonterminal', 'notYetExpired'.
+ */
+export function accessClass(s, now, abandonedAfterMs = DEFAULT_ABANDONED_AFTER_MS) {
+  if (!metadataOK(s)) return 'malformed';
+  if (!TERMINAL.has(s.status)) {
+    if (s.expiresAt > now) return 'active';
+    return retentionAnchor(s) + abandonedAfterMs <= now ? 'abandoned' : 'expiredNonterminal';
+  }
+  return s.expiresAt > now ? 'notYetExpired' : 'candidate';
+}
+
+/**
+ * Reference-only recursive walk (listCollections/listDocuments; no document
+ * reads). Returns the descendant paths, or null when more than `budget`
+ * references would be listed. Depth and per-document collection caps throw.
+ */
+export async function listDescendantRefs(rootRef, budget = LIMITS.descendants) {
+  const paths = [];
+  async function walk(ref, depth) {
+    if (depth >= LIMITS.depth) fail('DESCENDANT_DEPTH_LIMIT');
+    const collections = await ref.listCollections();
+    if (!Array.isArray(collections) || collections.length > LIMITS.collectionsPerDoc) fail('DESCENDANT_LIMIT');
+    for (const col of collections) {
+      const docs = await col.listDocuments();
+      if (!Array.isArray(docs)) fail('DESCENDANT_LIMIT');
+      if (paths.length + docs.length > budget) return false;
+      for (const doc of docs) {
+        paths.push(doc.path);
+        if (!(await walk(doc, depth + 1))) return false;
+      }
+    }
+    return true;
+  }
+  return (await walk(rootRef, 0)) ? paths : null;
+}
 
 function kindOf(path, sid) {
   const p = path.split('/');
@@ -31,16 +96,17 @@ function kindOf(path, sid) {
 /**
  * The only inputs are root metadata and child document references. No answer,
  * UID, participant name, source text, choice, token or content fields are read.
- * Candidates require both a terminal state and expiredAt <= now.
- * An expired active session is blocked, not silently converted to terminal.
+ * Candidates require a terminal state and expiresAt <= now, or an abandoned
+ * session (never finished, expired, anchor older than abandonedAfterMs).
+ * An expired unfinished session inside that span is held as expiredNonterminal.
  */
-function evaluate({ sessions, joinCodes }, now) {
-  if (!epochOK(now) || !Array.isArray(sessions) || !Array.isArray(joinCodes)) fail('INVALID_INVENTORY');
+function evaluate({ sessions, joinCodes }, now, abandonedAfterMs = DEFAULT_ABANDONED_AFTER_MS) {
+  if (!epochOK(now) || !Array.isArray(sessions) || !Array.isArray(joinCodes) || !epochOK(abandonedAfterMs)) fail('INVALID_INVENTORY');
   if (sessions.length > LIMITS.sessions || joinCodes.length > LIMITS.joinCodes) fail('INVENTORY_LIMIT');
   const counts = { ...EMPTY_COUNTS };
   const status = { eligible: 0, active: 0, notYetExpired: 0, expiredNonterminal: 0, malformed: 0, unknownDescendant: 0, joinConflict: 0 };
   const mapping = new Map(), sids = new Set(), actions = [];
-  let seenRefs = 0, orphanJoinCodes = 0, reusedJoinCodesPreserved = 0;
+  let seenRefs = 0, orphanJoinCodes = 0, reusedJoinCodesPreserved = 0, abandonedCandidates = 0;
   for (const j of joinCodes) {
     if (!j || !codeOK(j.id) || mapping.has(j.id)) fail('INVALID_JOIN_INVENTORY');
     mapping.set(j.id, j);
@@ -53,13 +119,8 @@ function evaluate({ sessions, joinCodes }, now) {
     if (!segmentOK(j.sessionId) || !sids.has(j.sessionId)) orphanJoinCodes++;
   }
   for (const s of sessions) {
-    if (!epochOK(s.expiresAt) || !KNOWN_STATUS.has(s.status) || !codeOK(s.code) || s.sid !== s.id) {
-      status.malformed++; continue;
-    }
-    if (!TERMINAL.has(s.status)) {
-      status[s.expiresAt <= now ? 'expiredNonterminal' : 'active']++; continue;
-    }
-    if (s.expiresAt > now) { status.notYetExpired++; continue; }
+    const access = accessClass(s, now, abandonedAfterMs);
+    if (access !== 'candidate' && access !== 'abandoned') { status[access]++; continue; }
     if (!Array.isArray(s.descendants)) fail('INCOMPLETE_DESCENDANTS');
     seenRefs += s.descendants.length;
     if (seenRefs > LIMITS.descendants) fail('DESCENDANT_LIMIT');
@@ -95,6 +156,7 @@ function evaluate({ sessions, joinCodes }, now) {
     ordered.push('sessions/' + s.id);
     actions.push({ sid: s.id, expiresAt: s.expiresAt, status: s.status, paths: ordered });
     status.eligible++;
+    if (access === 'abandoned') abandonedCandidates++;
     for (const k of Object.keys(counts)) counts[k] += local[k];
   }
   return {
@@ -109,17 +171,23 @@ function evaluate({ sessions, joinCodes }, now) {
       totalCandidateReferences: Object.values(counts).reduce((a,b)=>a+b,0),
       orphanOrUnmatchedJoinCodes: orphanJoinCodes,
       reusedJoinCodesPreserved,
+      // Included in sessionClassification.eligible: never-finished sessions
+      // whose access closed more than the abandoned span ago.
+      abandonedCandidates,
       writes: 0,
       deletes: 0,
       liveDeletionEnabled: false,
-      approvedRetentionPolicy: false
+      // The draft periods were accepted as the development default only;
+      // running against a real database is still not approved.
+      policy: RETENTION_POLICY_STATUS,
+      realDatabaseApproved: false
     }
   };
 }
 
 /** Pure aggregate-only planner, useful for tests and offline synthetic previews. */
-export function previewRetentionInventory(inventory, { now = Date.now() } = {}) {
-  return evaluate(inventory, now).report;
+export function previewRetentionInventory(inventory, { now = Date.now(), abandonedAfterMs = DEFAULT_ABANDONED_AFTER_MS } = {}) {
+  return evaluate(inventory, now, abandonedAfterMs).report;
 }
 
 /**
@@ -151,27 +219,16 @@ async function inventoryFromFirestore(db, now) {
     if (!Array.isArray(snap.docs) || snap.docs.length > cap) fail('INVENTORY_LIMIT');
     return snap.docs.map(d => ({ ...d.data(), id: d.id }));
   };
-  const sessions = await scan('sessions', ['sid', 'code', 'status', 'expiresAt'], LIMITS.sessions);
+  const sessions = await scan('sessions', SESSION_METADATA_FIELDS, LIMITS.sessions);
   const joinCodes = await scan('joinCodes', ['sessionId', 'expiresAt'], LIMITS.joinCodes);
-  let refs = 0;
-  async function descend(ref, paths, depth = 0) {
-    if (depth >= LIMITS.depth) fail('DESCENDANT_DEPTH_LIMIT');
-    const collections = await ref.listCollections();
-    if (!Array.isArray(collections) || collections.length > 32) fail('DESCENDANT_LIMIT');
-    for (const col of collections) {
-      const docs = await col.listDocuments();
-      if (!Array.isArray(docs) || refs + docs.length > LIMITS.descendants) fail('DESCENDANT_LIMIT');
-      refs += docs.length;
-      for (const doc of docs) {
-        paths.push(doc.path);
-        await descend(doc, paths, depth + 1);
-      }
-    }
-  }
+  let budget = LIMITS.descendants;
   for (const s of sessions) {
-    if (TERMINAL.has(s.status) && epochOK(s.expiresAt) && s.expiresAt <= now && segmentOK(s.id) && s.sid === s.id && codeOK(s.code)) {
-      s.descendants = [];
-      await descend(db.collection('sessions').doc(s.id), s.descendants);
+    const access = accessClass(s, now);
+    if (access === 'candidate' || access === 'abandoned') {
+      const paths = await listDescendantRefs(db.collection('sessions').doc(s.id), budget);
+      if (paths === null) fail('DESCENDANT_LIMIT');
+      budget -= paths.length;
+      s.descendants = paths;
     }
   }
   return { sessions, joinCodes };

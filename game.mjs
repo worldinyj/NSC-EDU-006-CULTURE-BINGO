@@ -83,9 +83,9 @@ export class MemoryGame{
  else if(action==='close'&&s.phase==='ROUND_OPEN')this.close(s);
  else if(action==='reveal'&&s.phase==='ROUND_CLOSED')this.reveal(s);
  else if(action==='next'&&s.phase==='ROUND_REVEALED'&&s.roundIndex+1<s.settings.roundCount)this.open(s);
- else if(action==='finish'&&s.phase==='ROUND_REVEALED'){s.phase='FINISHED';s.revision++;}
+ else if(action==='finish'&&s.phase==='ROUND_REVEALED'){s.phase='FINISHED';s.finishedAt=this.clock();s.revision++;}
  else if(action==='closePractice'&&s.phase==='FINISHED'){s.practiceSummary=buildPracticeSummary(s.pack,[...s.players.values()].map(p=>p.practice),s.players.size);s.revision++;}
- else if(action==='cancel'&&!['FINISHED','CANCELLED'].includes(s.phase)){s.phase='CANCELLED';s.revision++;}
+ else if(action==='cancel'&&!['FINISHED','CANCELLED'].includes(s.phase)){s.phase='CANCELLED';s.cancelledAt=this.clock();s.revision++;}
  else fail('BAD_STATE','현재 단계에서는 이 조작을 할 수 없습니다.');
  }
  submit(s,rid,actor,input){const p=this.participant(s,actor),r=s.rounds.find(x=>x.rid===rid);if(!r)fail('ROUND_NOT_FOUND','라운드 없음',404);if(!input||!['pass','select'].includes(input.type)||typeof input.idempotencyKey!=='string'||input.idempotencyKey.length<8||input.idempotencyKey.length>100)fail('INVALID_REQUEST','요청 형식 오류',400);

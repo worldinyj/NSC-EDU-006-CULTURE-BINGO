@@ -62,11 +62,21 @@ test(`[${engine}] keyboard-only trainee and basic accessibility on every screen`
   assert.ok(await focusVisible(kb), 'focus ring visible on a tile');
   const picked = await kb.evaluate(() => document.activeElement.dataset.tile);
   await kb.keyboard.press('Enter');
+  // What a screen reader gets: the chosen tile is a pressed button whose name says its number and label.
+  const pressed = kb.getByRole('button', { pressed: true });
+  await pressed.first().waitFor();
+  assert.match(await pressed.first().getAttribute('aria-label'), /^0\d번 .+/, 'tile name has its number and label');
   assert.ok(await tabTo(kb, '[data-action="submit"]:not([disabled])'), 'Tab reaches the submit button after choosing');
   assert.ok(await focusVisible(kb), 'focus ring visible on submit');
   await kb.keyboard.press('Enter');
   await kb.getByText('접수됨').first().waitFor();
   assert.ok(picked, 'a tile was chosen by keyboard');
+  // The receipt is announced through a polite live region, not only shown.
+  const status = kb.getByRole('status');
+  await kb.waitForFunction(() => [...document.querySelectorAll('[role=status]')].some(e => /접수/.test(e.textContent)), null, { timeout: 10000 });
+  assert.ok(await status.count() >= 1, 'a status region exists');
+  const tree = await kb.locator('main').ariaSnapshot();
+  assert.match(tree, /button "0\d번 [^"]+"/, 'tiles appear as named buttons in the accessibility tree');
   await shot(kb, '30-keyboard-submitted');
 
   await host.locator('[data-command="close"]').click();

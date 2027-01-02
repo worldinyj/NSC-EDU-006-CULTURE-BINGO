@@ -547,14 +547,14 @@ export class FirestoreGameRepository {
 
       if (action === 'finish' && s.status === 'ROUND_REVEALED') {
         const nextRev = s.stateRevision + 1;
-        tx.update(this._sessionRef(sid), { status: 'FINISHED', stateRevision: nextRev });
+        tx.update(this._sessionRef(sid), { status: 'FINISHED', stateRevision: nextRev, finishedAt: now });
         tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
         return;
       }
 
       if (action === 'cancel' && !['FINISHED', 'CANCELLED'].includes(s.status)) {
         const nextRev = s.stateRevision + 1;
-        tx.update(this._sessionRef(sid), { status: 'CANCELLED', stateRevision: nextRev });
+        tx.update(this._sessionRef(sid), { status: 'CANCELLED', stateRevision: nextRev, cancelledAt: now });
         tx.set(this._eventRef(sid, id()), { command: action, actorRole: 'host', at: now, revision: nextRev, outcome: 'ok' });
         return;
       }

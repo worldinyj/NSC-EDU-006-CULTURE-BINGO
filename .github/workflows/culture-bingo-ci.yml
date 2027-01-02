@@ -46,7 +46,7 @@ jobs:
       - name: Firebase Auth + Firestore Emulator suites (demo project only)
         run: |
           set -e
-          for f in firebase-auth-emulator firebase-full-emulator firebase-timed-deadline firebase-multi-instance firebase-classroom-rehearsal firebase-poll-load firebase-load-emulator firebase-projector-emulator; do
+          for f in firebase-auth-emulator firebase-full-emulator firebase-timed-deadline firebase-multi-instance firebase-classroom-rehearsal firebase-poll-load firebase-load-emulator firebase-projector-emulator retention-apply; do
             echo "::group::$f"
             npx firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 "node --test --test-timeout=300000 $f.integration.mjs"
             echo "::endgroup::"
