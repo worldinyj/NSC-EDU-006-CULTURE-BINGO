@@ -4,6 +4,7 @@ import { LearningGuide } from './LearningGuide';
 import { PracticeDebrief } from './PracticeDebrief';
 import { useEffect, useState, type FormEvent } from 'react';
 import { PreviewEntryCard } from './PreviewEntryCard';
+import { PublicSourceNote } from './PublicSourceNote';
 import { QrJoinCard } from './QrJoinCard';
 import { RoundProgress } from './RoundProgress';
 import { ScenarioCard } from './ScenarioCard';
@@ -499,6 +500,7 @@ export function HostScreen({
           <div className="explain" aria-live="polite">
             <h3>공개 결과</h3>
             <p className="explain-body">{reveal.explanation}</p>
+            <PublicSourceNote reveal={reveal} />
             <p className="muted sp">
               {reveal.accepted.map(t => t.label).join(' · ')}
             </p>

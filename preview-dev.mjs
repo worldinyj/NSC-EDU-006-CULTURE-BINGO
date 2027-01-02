@@ -26,6 +26,12 @@ const env = {
   PUBLIC_BASE_URL: baseUrl,
   PREVIEW_DEMO_MODE: process.env.PREVIEW_DEMO_MODE === '0' ? '0' : '1',
 };
+// Development preview: KINS OPIS public-report packs are switched on (owner approval 2027-01-02).
+// OPIS_PACKS=0 or an explicit CONTENT_BUNDLE_PATH turns this off.
+if (process.env.OPIS_PACKS !== '0' && !process.env.CONTENT_BUNDLE_PATH) {
+  env.CONTENT_BUNDLE_PATH = resolve(root, 'content-drafts/opis/content-bundle.with-opis.json');
+  env.CONTENT_PUBLIC_SOURCE_HOSTS = 'opis.kins.re.kr';
+}
 
 const child = spawn(process.execPath, [resolve(root, 'server.mjs')], {
   stdio: 'inherit',

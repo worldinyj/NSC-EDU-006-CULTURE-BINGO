@@ -1,4 +1,5 @@
 import { isRevealVisible, type PublicGameState } from '../types/api';
+import { PublicSourceNote } from './PublicSourceNote';
 
 interface RevealFeedbackProps {
   state: PublicGameState;
@@ -19,6 +20,7 @@ export function RevealFeedback({ state }: RevealFeedbackProps) {
       <div className="explain">
         <h3>{state.me?.recognized ? '관련 행동을 찾았어요!' : '함께 확인해 볼 행동'}</h3>
         <p className="explain-body">{reveal.explanation}</p>
+        <PublicSourceNote reveal={reveal} />
         <p className="muted sp">
           {reveal.accepted
             .map(tile => {

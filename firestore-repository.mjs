@@ -14,7 +14,7 @@
  */
 import { randomInt, randomUUID } from 'node:crypto';
 import { ROUND_DURATION_DEFAULT_SEC, ROUND_DURATION_MIN_SEC, ROUND_DURATION_MAX_SEC } from './round-settings.mjs';
-import { bingoLines, shuffle, GameError, id, keyHash, buildPracticeSummary, discloseRoundAggregate } from './game.mjs';
+import { bingoLines, shuffle, GameError, id, keyHash, buildPracticeSummary, discloseRoundAggregate, publicSourcesOf } from './game.mjs';
 
 const fail = (code, msg, status = 409) => {
   throw new GameError(code, msg, status);
@@ -771,7 +771,7 @@ export class FirestoreGameRepository {
     if (unlocked) {
       out.round.reveal = {
         accepted: spec.acceptedTileIds.map(tid => pack.tiles.find(x => x.id === tid)).map(t => ({ id: t.id, label: t.label, principleRefs: t.principleRefs, attributeRefs: t.attributeRefs })),
-        explanation: spec.explanation, sourceRefs: spec.sourceRefs, aggregate: discloseRoundAggregate(agg),
+        explanation: spec.explanation, sourceRefs: spec.sourceRefs, ...publicSourcesOf(spec), aggregate: discloseRoundAggregate(agg),
         bingoParticipants: s.rosterCount >= 3 ? agg.bingoParticipants : null,
       };
     }
@@ -875,6 +875,7 @@ export class FirestoreGameRepository {
           })),
         explanation: spec.explanation,
         sourceRefs: spec.sourceRefs,
+        ...publicSourcesOf(spec),
         aggregate: discloseRoundAggregate(agg),
         bingoParticipants: s.rosterCount >= 3 ? agg.bingoParticipants : null,
       };

@@ -52,6 +52,8 @@ export function validatePack(pack,framework,behaviors){
  const refs=new Set(r.acceptedTileIds.flatMap(t=>[...ts.get(t).attributeRefs,...ts.get(t).behaviorRefs]));check(Array.isArray(r.sourceRefs)&&r.sourceRefs.length===refs.size&&r.sourceRefs.every(x=>refs.has(x)),'round source');r.acceptedTileIds.forEach(t=>reached.add(t));}
  check(reached.size===9,'all tiles reachable');return pack;
 }
+// Public report provenance for OPIS-derived rounds (title + management number only).
+export const publicSourcesOf=spec=>Array.isArray(spec.opisSources)&&spec.opisSources.length?{publicSources:spec.opisSources.map(q=>({eventId:q.eventId,documentTitle:q.documentTitle}))}:{};
 export class MemoryGame{
  constructor(packs,{clock=Date.now,maxPlayers=100,ttlMs=4*60*60*1000,maxSessions=20}={}){this.clock=clock;this.packs=new Map(packs.map(p=>[p.packId,p]));this.sessions=new Map();this.codes=new Map();this.maxPlayers=maxPlayers;this.ttlMs=ttlMs;this.maxSessions=maxSessions;}
  // Ended (finished or cancelled) sessions no longer hold one of the live places. They stay readable for
@@ -98,7 +100,7 @@ export class MemoryGame{
  publicState(s,actor){const host=s.owner===actor,p=s.players.get(actor);if(!host&&!p)fail('FORBIDDEN','참여 세션이 아닙니다.',403);const r=this.current(s),spec=r?s.pack.rounds[r.index]:null,unlocked=r?.revealedAt!==null&&r?.revealedAt!==undefined&&['ROUND_REVEALED','FINISHED'].includes(s.phase);
  const out={sid:s.sid,role:host?'host':'guest',code:s.code,phase:s.phase,revision:s.revision,serverNow:this.clock(),pack:{id:s.pack.packId,title:s.pack.title,version:s.pack.version,draft:true},settings:s.settings,participants:s.players.size,round:r?{rid:r.rid,index:r.index+1,deadlineAt:r.deadlineAt,scenario:spec.scenario,submittedCount:r.submissions.size}:null};
  if(s.phase==='FINISHED'){out.practiceCollection=s.practiceSummary!=null?'closed':'open';if(host&&s.practiceSummary!=null)out.practiceSummary=structuredClone(s.practiceSummary);}
- if(unlocked){const a=r.aggregate;out.round.reveal={accepted:spec.acceptedTileIds.map(t=>s.pack.tiles.find(x=>x.id===t)).map(t=>({id:t.id,label:t.label,principleRefs:t.principleRefs,attributeRefs:t.attributeRefs,sourceRef:t.sourceRef})),explanation:spec.explanation,sourceRefs:spec.sourceRefs,aggregate:discloseRoundAggregate(a),bingoParticipants:s.players.size>=3?[...s.players.values()].filter(p=>bingoLines(p.board,p.marked).length).length:null};}
+ if(unlocked){const a=r.aggregate;out.round.reveal={accepted:spec.acceptedTileIds.map(t=>s.pack.tiles.find(x=>x.id===t)).map(t=>({id:t.id,label:t.label,principleRefs:t.principleRefs,attributeRefs:t.attributeRefs,sourceRef:t.sourceRef})),explanation:spec.explanation,sourceRefs:spec.sourceRefs,...publicSourcesOf(spec),aggregate:discloseRoundAggregate(a),bingoParticipants:s.players.size>=3?[...s.players.values()].filter(p=>bingoLines(p.board,p.marked).length).length:null};}
  if(p){const receipt=r?.submissions.get(actor);out.me={name:p.name,board:p.board.map(t=>publicTile(s.pack.tiles.find(x=>x.id===t))),marked:[...p.marked],lines:bingoLines(p.board,p.marked),practice:p.practice,receipt:receipt?{type:receipt.type,tileId:receipt.tileId,receivedAt:receipt.receivedAt}:null};if(unlocked&&receipt)out.me.recognized=receipt.type==='select'&&spec.acceptedTileIds.includes(receipt.tileId);}
  return out;}
 }
@@ -109,7 +111,7 @@ export class MemoryGame{
 MemoryGame.prototype.projectorState=function(s){
  const r=this.current(s),spec=r?s.pack.rounds[r.index]:null,unlocked=Boolean(r&&r.revealedAt!==null&&r.revealedAt!==undefined&&['ROUND_REVEALED','FINISHED'].includes(s.phase));
  const out={sid:'projector',role:'projector',code:s.phase==='LOBBY'?s.code:'',phase:s.phase,revision:s.revision,serverNow:this.clock(),pack:{id:s.pack.packId,title:s.pack.title,version:s.pack.version,draft:true},settings:{roundCount:s.settings.roundCount,durationSec:s.settings.durationSec,manualClose:s.settings.manualClose},participants:s.players.size,round:r?{rid:'round-'+(r.index+1),index:r.index+1,deadlineAt:r.deadlineAt,scenario:spec.scenario,submittedCount:r.submissions.size}:null};
- if(unlocked){out.round.reveal={accepted:spec.acceptedTileIds.map(t=>s.pack.tiles.find(x=>x.id===t)).map(t=>({id:t.id,label:t.label,principleRefs:t.principleRefs,attributeRefs:t.attributeRefs})),explanation:spec.explanation,sourceRefs:spec.sourceRefs,aggregate:discloseRoundAggregate(r.aggregate),bingoParticipants:s.players.size>=3?[...s.players.values()].filter(p=>bingoLines(p.board,p.marked).length).length:null};}
+ if(unlocked){out.round.reveal={accepted:spec.acceptedTileIds.map(t=>s.pack.tiles.find(x=>x.id===t)).map(t=>({id:t.id,label:t.label,principleRefs:t.principleRefs,attributeRefs:t.attributeRefs})),explanation:spec.explanation,sourceRefs:spec.sourceRefs,...publicSourcesOf(spec),aggregate:discloseRoundAggregate(r.aggregate),bingoParticipants:s.players.size>=3?[...s.players.values()].filter(p=>bingoLines(p.board,p.marked).length).length:null};}
  if(s.phase==='FINISHED'){out.practiceCollection=s.practiceSummary!=null?'closed':'open';if(s.practiceSummary!=null)out.practiceSummary=structuredClone(s.practiceSummary);}
  return out;
 };

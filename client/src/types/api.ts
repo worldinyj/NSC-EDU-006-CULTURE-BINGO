@@ -80,6 +80,8 @@ export interface RoundReveal {
   accepted: AcceptedTileReveal[];
   explanation: string;
   sourceRefs: string[];
+  /** Only for rounds built from a public incident report (KINS OPIS). */
+  publicSources?: { eventId: string; documentTitle: string }[];
   aggregate: RoundAggregate;
   bingoParticipants: number | null;
 }
@@ -204,7 +206,7 @@ export const BINGO_LINES: readonly (readonly [number, number, number])[] = [
   [2, 4, 6],
 ];
 
-export const APP_UI_VERSION = 'v0.5.20-dev';
+export const APP_UI_VERSION = 'v0.5.21-dev';
 
 export function formatCountdown(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));

@@ -1,3 +1,4 @@
+import { PublicSourceNote } from './PublicSourceNote';
 import { useState, type FormEvent } from 'react';
 import { BingoMascot } from './BingoMascot';
 import { LearningGuide } from './LearningGuide';
@@ -165,6 +166,7 @@ export function ProjectorScreen({
                   ))}
                 </div>
                 <h2>{reveal.explanation}</h2>
+                <PublicSourceNote reveal={reveal} />
               </div>
             )}
             {state.phase === 'ROUND_REVEALED' && <LearningGuide state={state} role="projector" />}
