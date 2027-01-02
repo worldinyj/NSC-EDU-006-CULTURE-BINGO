@@ -36,7 +36,7 @@ export function classify(records,env=process.env){
   if(bad.length)reasons.push(bad.length+' unexpected skip(s)');
   if(lp.pass)reasons.push('local-positive ran inside a managed runtime');
  }
- return {profile,signals,totals,localPositive:{...lp,acceptedHere:profile==='local'&&!reasons.length,status:profile==='local'?(lp.pass&&!lp.fail?'pass':'fail'):'not_applicable'},managedNegative:{...mn,status:mn.pass&&!mn.fail&&!mn.skip?'pass':'fail'},accepted:reasons.length===0,reasons,failing:top.filter(r=>r.result==='fail').map(r=>({file:r.file,name:r.name})),notEvidenceOf:['real IAP authentication','managed deployment','production approval','real participants']};
+ return {profile,signals,totals,localPositive:{...lp,acceptedHere:profile==='local'&&!reasons.length,status:profile==='local'?(lp.pass&&!lp.fail?'pass':'fail'):'not_applicable'},managedNegative:{...mn,status:mn.pass&&!mn.fail&&!mn.skip?'pass':'fail'},accepted:reasons.length===0,reasons,failing:top.filter(r=>r.result==='fail').map(r=>{const detail=records.filter(x=>x.result==='fail'&&x.file===r.file&&x.error).map(x=>(x.nesting?x.name+': ':'')+x.error);return {file:r.file,name:r.name,...(detail.length?{detail:detail.slice(0,5)}:{})};}),notEvidenceOf:['real IAP authentication','managed deployment','production approval','real participants']};
 }
 async function main(){
  const args=process.argv.slice(2),root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -44,7 +44,7 @@ async function main(){
  const out=args.includes('--out')?args[args.indexOf('--out')+1]:null;
  const records=[];
  const stream=run({files,concurrency:args.includes('--sequential')?1:true});
- stream.on('test:fail',d=>records.push({nesting:d.nesting,name:d.name,file:basename(d.file??''),result:'fail'}));
+ stream.on('test:fail',d=>{const e=d.details?.error;const msg=e?String(e.cause?.message??e.message??e).replace(/\s+/g,' ').slice(0,400):undefined;records.push({nesting:d.nesting,name:d.name,file:basename(d.file??''),result:'fail',...(msg?{error:msg}:{})});});
  stream.on('test:pass',d=>records.push({nesting:d.nesting,name:d.name,file:basename(d.file??''),result:d.skip!==undefined&&d.skip!==false?'skip':'pass',skipReason:typeof d.skip==='string'?d.skip:undefined}));
  for await(const _ of stream);
  const summary={files:files.length,...classify(records)};
