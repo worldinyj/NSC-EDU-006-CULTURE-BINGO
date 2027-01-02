@@ -22,7 +22,13 @@ test('real Chromium: 20 separate trainee browsers join by code and answer; count
 
   const N = 20;
   const trainees = await Promise.all(Array.from({ length: N }, (_, i) => ctx('t' + i, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })));
-  await Promise.all(trainees.map(p => traineeJoin(p, base, code)));
+  // People join over a few seconds in a real room; join in waves of 5 so a 2-core CI runner is not the bottleneck.
+  for (let i = 0; i < N; i += 5) {
+    await Promise.all(trainees.slice(i, i + 5).map(async (p, k) => {
+      try { await traineeJoin(p, base, code); }
+      catch (e) { throw new Error(`trainee ${i + k} did not reach the waiting screen: ${(await p.locator('body').innerText()).slice(0, 300)}`); }
+    }));
+  }
   await proj.getByText(new RegExp('현재 참가 인원\\s*' + N + '\\s*명')).first().waitFor({ timeout: 20000 });
 
   await host.locator('[data-command="start"]').click();
