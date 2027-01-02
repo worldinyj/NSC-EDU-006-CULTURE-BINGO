@@ -1,5 +1,6 @@
 # CULTURE BINGO | 개발 진행 현황
 
+> 2027-01-02 · v0.5.17-dev: 접근성 점검(9개 화면 이름표·대비·lang, 키보드만으로 참여, 프로젝터 1080p 18px 이상)과 20명 브라우저 수업 점검 추가. 프로젝터 작은 머리글(12·14px) 수정. CI 3개 작업 통과.
 > 2027-01-02 · v0.5.16-dev: 실제 Chromium 점검 확장(휴대폰 화면 44px·가로 스크롤, 새로고침·오프라인 복구, 모의 미리보기 프로젝터), 휴대폰 직접 점검표 docs/PHONE_CHECK.md. AI Studio는 큰 단계에서만 동기화(현재 c7e99da).
 > 2027-01-02 · v0.5.15-dev: GitHub Actions CI(기본 테스트·실제 Emulator 9개·실제 Chromium 교실 E2E) 추가, 3개 작업 모두 통과.
 > 2027-01-02 · v0.5.14-dev: 실제 Firebase Auth·Firestore Emulator 통합 9/9 통과(프로젝터 연결 코드 신규 포함). 소규모 보호 규칙에 맞게 통합 테스트 기대값 5개 수정. 헤드리스 브라우저 E2E는 이 환경에서 Chromium을 받을 수 없어 not_run.
