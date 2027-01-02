@@ -96,6 +96,7 @@ export function App(props: AppProps = {}) {
             initialJoinCode={controller.initialJoinCode}
             chosenTileId={controller.chosenTileId}
             pendingSubmission={controller.pendingSubmission}
+            priorReceiptUnknown={controller.priorReceiptUnknown}
             busy={controller.busy}
             remainingSec={remainingSec}
             isLowTime={isLowTime}
