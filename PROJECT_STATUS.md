@@ -1,5 +1,6 @@
 # CULTURE BINGO | 개발 진행 현황
 
+> 2027-01-02 · v0.5.12-dev: 프로젝터 6자리 연결 코드(로컬·Firebase·AI Studio 미리보기, 1회용·10분·시도 제한), 회귀 287/287 (로컬)·286+1 not_applicable (관리형).
 > 2027-01-02 · v0.5.11-dev: Firebase(Firestore) 모드 프로젝터 전용 권한(해시 저장·다중 서버 공유·폐기), 강사 링크 카드 UI 테스트, 회귀 283/283 (로컬)·282+1 not_applicable (관리형). 실제 Firestore Emulator는 not_run.
 > 2027-01-02 · v0.5.10-dev: 프로젝터 별도 읽기 전용 권한, QR PNG 여백 정확히 4모듈, 회귀 281/281 (로컬)·280+1 not_applicable (관리형).
 > 2027-01-02 · v0.5.9-dev: [관리형 환경 인수 분리·라운드 정책](MANAGED_ACCEPTANCE_v0.5.9-dev.md). K_SERVICE 회귀를 로컬 positive/관리형 negative로 독립 인수, 기본 60초, 공개 분포 소규모 보호 강화, 마감 경합·원칙 40속성 고정 검사. 전체 회귀 277/277(로컬), 관리형 276+1 not_applicable. P0/P1 가중 점수는 실제 승인·실기 증거 필요 항목이 남아 90.9%/66.7% 유지. 운영 NO-GO.

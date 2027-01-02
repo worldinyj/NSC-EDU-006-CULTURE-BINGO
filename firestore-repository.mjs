@@ -695,7 +695,39 @@ export class FirestoreGameRepository {
     const existing = await this.db.collection('projectorCapabilities').where('sid', '==', sid).get();
     let revoked = 0;
     for (const d of existing.docs) { const c = d.data(); if (!c.revokedAt && c.expiresAt > now) { await this._projectorCapRef(d.id).update({ revokedAt: now }); revoked++; } }
+    const pairs = await this.db.collection('projectorPairs').where('sid', '==', sid).get();
+    for (const d of pairs.docs) if (!d.data().usedAt) await this.db.collection('projectorPairs').doc(d.id).update({ usedAt: now });
     return revoked;
+  }
+
+  // 6-digit pairing code, stored server-only as projectorPairs/{sha256(code)}; single use, 10 minutes.
+  async issueProjectorPairCode(sid, hostUid, codeHash) {
+    if (!/^[a-f0-9]{64}$/.test(String(codeHash))) fail('INVALID_REQUEST', '요청 형식 오류', 400);
+    const now = this.clock();
+    const sSnap = await this._sessionRef(sid).get();
+    if (!sSnap.exists || sSnap.data().expiresAt <= now) fail('SESSION_NOT_FOUND', '세션이 없거나 만료되었습니다.', 404);
+    if (sSnap.data().ownerUid !== hostUid) fail('FORBIDDEN', '강사 권한이 필요합니다.', 403);
+    const ref = this.db.collection('projectorPairs').doc(codeHash);
+    return this.db.runTransaction(async tx => {
+      const cur = await tx.get(ref);
+      if (cur.exists && !cur.data().usedAt && cur.data().expiresAt > now) return { collision: true };
+      const expiresAt = now + 10 * 60 * 1000;
+      tx.set(ref, { sid, ownerUid: hostUid, createdAt: now, expiresAt, usedAt: null });
+      return { collision: false, expiresAt };
+    });
+  }
+
+  async redeemProjectorPairCode(codeHash, tokenHash) {
+    const now = this.clock();
+    const ref = this.db.collection('projectorPairs').doc(codeHash);
+    const pair = await this.db.runTransaction(async tx => {
+      const cur = await tx.get(ref);
+      const d = cur.exists ? cur.data() : null;
+      if (!d || d.usedAt || d.expiresAt <= now) fail('PAIR_CODE_INVALID', '연결 코드가 맞지 않거나 만료되었어요. 강사 화면의 새 코드를 확인해 주세요.', 404);
+      tx.update(ref, { usedAt: now });
+      return d;
+    });
+    return this.issueProjectorCapability(pair.sid, pair.ownerUid, tokenHash);
   }
 
   async resolveProjectorCapability(tokenHash) {

@@ -6,13 +6,18 @@ interface Props {
   sid: string;
   transport: ClientTransport;
   getToken: () => Promise<string | null>;
+  preview?: boolean;
 }
+
+interface IssueResult { projectorToken: string; pairCode?: string; pairExpiresAt?: number }
 
 // Instructor-only: issues a read-only projector link for this session (local
 // development server). The projector screen then runs on its own device with
 // its own limited permission, not with the instructor's sign-in.
-export function ProjectorLinkCard({ sid, transport, getToken }: Props) {
+export function ProjectorLinkCard({ sid, transport, getToken, preview = false }: Props) {
   const [link, setLink] = useState<string | null>(null);
+  const [pairCode, setPairCode] = useState<string | null>(null);
+  const call = <T,>(path: string, token: string) => (preview ? transport.previewApi<T>(path, { method: 'POST', data: {}, token }) : transport.api<T>(path, { method: 'POST', data: {}, token }));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>('');
 
@@ -21,9 +26,10 @@ export function ProjectorLinkCard({ sid, transport, getToken }: Props) {
     try {
       const token = await getToken();
       if (!token) throw new Error('no token');
-      const out = await transport.api<{ projectorToken: string }>(`/sessions/${sid}/projector`, { method: 'POST', data: {}, token });
-      setLink(projectorLink(window.location.origin, out.projectorToken));
-      setMessage('프로젝터 전용 링크를 만들었어요. 프로젝터 PC 브라우저에서 열어 주세요.');
+      const out = await call<IssueResult>(`/sessions/${sid}/projector`, token);
+      setLink(projectorLink(window.location.origin, out.projectorToken, preview));
+      setPairCode(out.pairCode ?? null);
+      setMessage('프로젝터 PC에서 /projector 화면을 열고 연결 코드를 입력하거나 링크를 여세요. 코드는 10분 동안 한 번만 쓸 수 있어요.');
     } catch {
       setMessage('프로젝터 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
     } finally { setBusy(false); }
@@ -34,8 +40,9 @@ export function ProjectorLinkCard({ sid, transport, getToken }: Props) {
     try {
       const token = await getToken();
       if (!token) throw new Error('no token');
-      await transport.api(`/sessions/${sid}/projector/revoke`, { method: 'POST', data: {}, token });
+      await call(`/sessions/${sid}/projector/revoke`, token);
       setLink(null);
+      setPairCode(null);
       setMessage('프로젝터 링크를 모두 끊었어요.');
     } catch {
       setMessage('프로젝터 링크를 끊지 못했어요. 다시 시도해 주세요.');
@@ -52,6 +59,11 @@ export function ProjectorLinkCard({ sid, transport, getToken }: Props) {
         </button>
         <button type="button" data-action="projector-revoke" disabled={busy} onClick={() => void revoke()}>링크 끊기</button>
       </div>
+      {pairCode && (
+        <p className="projector-pair-code" aria-label={`프로젝터 연결 코드 ${pairCode.split('').join(' ')}`}>
+          <span className="muted">프로젝터 연결 코드</span> <strong className="code" data-projector-pair-code>{pairCode}</strong>
+        </p>
+      )}
       {link && (
         <p className="projector-link-value">
           <label htmlFor="projector-link-input">프로젝터 링크</label>

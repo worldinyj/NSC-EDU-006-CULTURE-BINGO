@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from 'react';
 import { BingoMascot } from './BingoMascot';
 import { LearningGuide } from './LearningGuide';
 import { PracticeDebrief } from './PracticeDebrief';
@@ -23,6 +24,7 @@ interface ProjectorScreenProps {
   onStartPreview: () => Promise<void>;
   onSwitchRole: (role: Role) => void;
   standalone?: boolean;
+  onPairCode?: (code: string) => Promise<boolean>;
 }
 
 export function ProjectorScreen({
@@ -38,6 +40,7 @@ export function ProjectorScreen({
   onStartPreview,
   onSwitchRole,
   standalone = false,
+  onPairCode,
 }: ProjectorScreenProps) {
   if (!state && standalone) {
     return (
@@ -66,6 +69,7 @@ export function ProjectorScreen({
             강사 화면으로
           </button>
         </section>
+        {onPairCode && <ProjectorPairForm onPairCode={onPairCode} />}
         {previewAvailable && !previewMode && (
           <PreviewEntryCard busy={busy} onStartPreview={() => void onStartPreview()} />
         )}
@@ -166,6 +170,34 @@ export function ProjectorScreen({
             {state.phase === 'ROUND_REVEALED' && <LearningGuide state={state} role="projector" />}
           </div>
         )}
+    </section>
+  );
+}
+
+// Separate projector device: type the 6-digit code shown on the instructor screen.
+function ProjectorPairForm({ onPairCode }: { onPairCode: (code: string) => Promise<boolean> }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(code)) { setMessage('6자리 숫자를 입력해 주세요.'); return; }
+    setBusy(true); setMessage('');
+    const ok = await onPairCode(code).catch(() => false);
+    setBusy(false);
+    if (!ok) setMessage('연결 코드가 맞지 않거나 만료되었어요. 강사 화면의 새 코드를 확인해 주세요.');
+  }
+  return (
+    <section className="card projector-pair-card" aria-labelledby="projector-pair-heading">
+      <h2 id="projector-pair-heading">프로젝터 연결 코드로 연결</h2>
+      <p className="muted">강사 화면의 "프로젝터 전용 화면"에서 받은 6자리 코드를 입력하면 이 기기가 읽기 전용 프로젝터가 돼요.</p>
+      <form id="projector-pair" onSubmit={e => void submit(e)}>
+        <label htmlFor="projector-pair-code">연결 코드</label>
+        <input id="projector-pair-code" name="pairCode" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6}
+          value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+        <button type="submit" className="primary" disabled={busy}>{busy ? '연결 중…' : '프로젝터로 연결'}</button>
+      </form>
+      <p className="muted" role="status" aria-live="polite">{message}</p>
     </section>
   );
 }

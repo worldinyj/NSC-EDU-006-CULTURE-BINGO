@@ -9,12 +9,13 @@ import { ProjectorScreen } from './ProjectorScreen';
 
 interface Props {
   token: string;
+  preview?: boolean;
   transport?: ClientTransport;
   pollIntervalMs?: number;
 }
 
 // Standalone projector display driven only by the read-only projector token.
-export function ProjectorCapabilityView({ token, transport: injected, pollIntervalMs = 1500 }: Props) {
+export function ProjectorCapabilityView({ token, preview = false, transport: injected, pollIntervalMs = 1500 }: Props) {
   const transportRef = useRef<ClientTransport>(injected ?? createTransport());
   const [state, setState] = useState<PublicGameState | null>(null);
   const [offset, setOffset] = useState(0);
@@ -28,7 +29,9 @@ export function ProjectorCapabilityView({ token, transport: injected, pollInterv
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
       try {
-        const next = await transportRef.current.api<PublicGameState>('/projector/state', { token });
+        const next = preview
+          ? await transportRef.current.previewApi<PublicGameState>('/projector/state', { token })
+          : await transportRef.current.api<PublicGameState>('/projector/state', { token });
         if (stop) return;
         setState(next); setOffset(next.serverNow - Date.now());
       } catch (e) {
@@ -40,17 +43,17 @@ export function ProjectorCapabilityView({ token, transport: injected, pollInterv
     };
     void tick();
     return () => { stop = true; if (timer) clearTimeout(timer); };
-  }, [token, pollIntervalMs]);
+  }, [token, preview, pollIntervalMs]);
 
   useEffect(() => {
-    if (!lobby || !transportRef.current.fetchProjectorQrBlob) { setQrUrl(null); return; }
+    if (!lobby || preview || !transportRef.current.fetchProjectorQrBlob) { setQrUrl(null); return; }
     const ctrl = new AbortController();
     let url: string | null = null;
     transportRef.current.fetchProjectorQrBlob(token, ctrl.signal)
       .then(blob => { url = URL.createObjectURL(blob); setQrUrl(url); setQrError(false); })
       .catch(() => { if (!ctrl.signal.aborted) setQrError(true); });
     return () => { ctrl.abort(); if (url) URL.revokeObjectURL(url); };
-  }, [lobby, token]);
+  }, [lobby, token, preview]);
 
   const { remainingSec, isLowTime } = useServerClock(state?.phase, state?.round?.deadlineAt, offset);
 
@@ -75,7 +78,7 @@ export function ProjectorCapabilityView({ token, transport: injected, pollInterv
         isLowTime={isLowTime}
         qrUrl={qrUrl}
         qrError={qrError}
-        qrLoading={lobby && !qrUrl && !qrError}
+        qrLoading={lobby && !preview && !qrUrl && !qrError}
         onStartPreview={async () => {}}
         onSwitchRole={() => {}}
         standalone

@@ -48,6 +48,7 @@ export interface CultureBingoController {
   chosenTileId: string | null;
   pendingSubmission: PendingSubmission | null;
   priorReceiptUnknown: boolean;
+  getPreviewToken: () => Promise<string | null>;
   confirmCancel: boolean;
   busy: boolean;
   errorMessage: string;
@@ -202,6 +203,8 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
       setPendingSubmission(null);
     }
   }, []);
+
+  const getPreviewToken = useCallback(async () => previewTokenRef.current, []);
 
   const bumpAuthTick = useCallback(() => {
     setAuthTick(v => v + 1);
@@ -925,6 +928,7 @@ export function useCultureBingo(options: UseCultureBingoOptions = {}): CultureBi
     chosenTileId,
     pendingSubmission,
     priorReceiptUnknown,
+    getPreviewToken,
     confirmCancel,
     busy,
     errorMessage,

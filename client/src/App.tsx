@@ -16,21 +16,38 @@ import { useServerClock } from './hooks/useServerClock';
 import { useState } from 'react';
 import { ProjectorCapabilityView } from './components/ProjectorCapabilityView';
 import { ProjectorLinkCard } from './components/ProjectorLinkCard';
-import { takeProjectorCapability } from './projectorCapability';
+import { saveProjectorCapability, takeProjectorCapability, type ProjectorCapability } from './projectorCapability';
 
 export interface AppProps extends UseCultureBingoOptions {
   projectorToken?: string | null;
+  projectorPreview?: boolean;
 }
 
 export function App(props: AppProps = {}) {
   // A separate projector device opens /projector#pt=… and uses only that read-only token.
-  const [projectorToken] = useState<string | null>(() => props.projectorToken !== undefined ? props.projectorToken : takeProjectorCapability());
-  if (projectorToken) return <ProjectorCapabilityView token={projectorToken} transport={props.transport} pollIntervalMs={props.pollIntervalMs} />;
-  return <MainApp {...props} />;
+  const [cap, setCap] = useState<ProjectorCapability | null>(() =>
+    props.projectorToken !== undefined ? (props.projectorToken ? { token: props.projectorToken, preview: Boolean(props.projectorPreview) } : null) : takeProjectorCapability());
+  if (cap) return <ProjectorCapabilityView token={cap.token} preview={cap.preview} transport={props.transport} pollIntervalMs={props.pollIntervalMs} />;
+  return <MainApp {...props} onProjectorPaired={c => { saveProjectorCapability(c); setCap(c); }} />;
 }
 
-function MainApp(props: AppProps) {
+function MainApp(props: AppProps & { onProjectorPaired: (cap: ProjectorCapability) => void }) {
   const controller = useCultureBingo(props);
+  const { onProjectorPaired } = props;
+  // A separate projector device exchanges a 6-digit code for a read-only token.
+  const pairProjector = async (code: string): Promise<boolean> => {
+    const tries: Array<'preview' | 'local'> = controller.previewAvailable ? ['preview', 'local'] : ['local'];
+    for (const kind of tries) {
+      try {
+        const out = kind === 'preview'
+          ? await controller.transport.previewApi<{ projectorToken: string }>('/projector/pair', { method: 'POST', data: { code } })
+          : await controller.transport.api<{ projectorToken: string }>('/projector/pair', { method: 'POST', data: { code } });
+        onProjectorPaired({ token: out.projectorToken, preview: kind === 'preview' });
+        return true;
+      } catch { /* try the next route */ }
+    }
+    return false;
+  };
 
   const { remainingSec, isLowTime } = useServerClock(
     controller.state?.phase,
@@ -160,8 +177,9 @@ function MainApp(props: AppProps) {
         )}
 
         {controller.role === 'host' && !controller.state && (controller.previewAvailable || controller.authSignedIn) && <TeamBingo />}
-        {controller.role === 'host' && controller.state?.role==='host' && (controller.authMode === 'local' || controller.authMode === 'firebase_emulator') && !controller.previewMode && controller.state.phase !== 'CANCELLED' && (
-          <ProjectorLinkCard key={controller.state.sid} sid={controller.state.sid} transport={controller.transport} getToken={controller.getHostBearerToken} />
+        {controller.role === 'host' && controller.state?.role==='host' && (controller.previewMode || controller.authMode === 'local' || controller.authMode === 'firebase_emulator') && controller.state.phase !== 'CANCELLED' && (
+          <ProjectorLinkCard key={controller.state.sid} sid={controller.state.sid} transport={controller.transport}
+            getToken={controller.previewMode ? controller.getPreviewToken : controller.getHostBearerToken} preview={controller.previewMode} />
         )}
         {controller.role === 'host' && controller.state?.role==='host' && controller.state.phase==='FINISHED' && controller.state.practiceCollection==='closed' && <AggregateExport state={controller.state} />}
 
@@ -196,6 +214,7 @@ function MainApp(props: AppProps) {
             qrLoading={qrLoading}
             onStartPreview={controller.startPreview}
             onSwitchRole={controller.switchRole}
+            onPairCode={pairProjector}
           />
         )}
         </div>

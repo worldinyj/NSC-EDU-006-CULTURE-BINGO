@@ -91,3 +91,17 @@ React(happy-dom) + 실제 로컬 HTTP 서버: 로그인 → 세션 생성 → �
 
 ## 실행 결과
 build PASS, lint(tsc) PASS, `npm test` 283/283, 인수 실행기 local 283 accepted, `K_SERVICE` managed 282 pass + 1 not_applicable accepted.
+
+---
+
+# v0.5.12-dev 추가 (2027-01-02)
+
+## 프로젝터 6자리 연결 코드
+- 강사가 프로젝터 링크를 만들면 6자리 연결 코드도 함께 나온다. 프로젝터 기기에서 `/projector`를 열고 코드를 입력하면 읽기 전용 프로젝터 토큰으로 바뀐다. 긴 링크를 옮기지 않아도 되고, 링크의 `#` 뒷부분이 사라지는 AI Studio 내장 미리보기에서도 쓸 수 있다.
+- 코드: 1회용, 10분 유효, 같은 세션에서 새 코드를 만들면 이전 미사용 코드는 무효, 링크 끊기 시 대기 중 코드도 무효, 주소별 분당 10회까지만 시도.
+- 로컬 모드: 서버 메모리. Firebase 모드: `projectorPairs/{sha256(code)}` 서버 전용 문서(원문 코드 미저장), 트랜잭션으로 한 번만 사용, 서버 여러 대 공유.
+- 미리보기 모드(AI Studio 시연): `/api/v1/preview/sessions/:sid/projector`로 발급, `/api/v1/preview/projector/pair`로 연결, `/api/v1/preview/projector/state`는 가상 참여자 이름 없이 DEMO00과 공개 허용 정보만. 합성 IAP 경계 모드에서는 같은 합성 subject만 연결. 로그아웃·끊기로 종료.
+- 화면: 강사 카드에 연결 코드 표시, 프로젝터 대기 화면에 라벨 있는 6자리 입력칸.
+
+## 실행 결과
+build PASS, lint(tsc) PASS, `npm test` 287/287, 인수 실행기 local 287 accepted, `K_SERVICE` managed 286 pass + 1 not_applicable accepted. 실제 Firestore Emulator·실기 브라우저는 not_run.

@@ -1424,3 +1424,41 @@ test('React host projector link card: issue read-only link, then revoke it', asy
   assert.equal(env.container.querySelector('#projector-link-input'), null);
   assert.equal((await fetch(baseUrl + '/api/v1/projector/state', { headers: { Authorization: 'Bearer ' + pt } })).status, 401);
 });
+
+test('React preview projector pairing: host gets a 6-digit code, a separate projector device types it and shows a read-only view', async t => {
+  const { server } = createServer({ previewDemoMode: true });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const baseUrl = 'http://127.0.0.1:' + server.address().port;
+  const transport = makeServerTransport(baseUrl);
+  // Instructor device (AI Studio-style preview demo).
+  const host = setupDomEnvironment(baseUrl + '/host');
+  await host.mount(React.createElement(App, { initialRole: 'host', pollIntervalMs: 0, transport, storage: host.storage, projectorToken: null }));
+  await waitFor(() => Boolean(host.container.querySelector('[data-action="preview-start"]')));
+  await clickEl(host.container.querySelector('[data-action="preview-start"]'));
+  await waitFor(() => Boolean(host.container.querySelector('[data-action="projector-link"]')));
+  await clickEl(host.container.querySelector('[data-action="projector-link"]'));
+  await waitFor(() => Boolean(host.container.querySelector('[data-projector-pair-code]')));
+  const code = host.container.querySelector('[data-projector-pair-code]').textContent.trim();
+  assert.match(code, /^\d{6}$/);
+  assert.match(host.container.querySelector('#projector-link-input').value, /\/projector#pp=[A-Za-z0-9_-]{43}$/);
+  await host.cleanup();
+  // Separate projector device: no session of its own, types the code.
+  const proj = setupDomEnvironment(baseUrl + '/projector');
+  t.after(() => proj.cleanup());
+  await proj.mount(React.createElement(App, { initialRole: 'projector', pollIntervalMs: 50, transport, storage: proj.storage }));
+  await waitFor(() => Boolean(proj.container.querySelector('#projector-pair')));
+  const input = proj.container.querySelector('#projector-pair-code');
+  assert.ok(proj.container.querySelector('label[for="projector-pair-code"]'), 'code field has a label');
+  await setInputValue(proj.win, input, '000000' === code ? '111111' : '000000');
+  await act(async () => { proj.container.querySelector('#projector-pair').dispatchEvent(new proj.win.Event('submit', { bubbles: true, cancelable: true })); });
+  await waitFor(() => proj.container.textContent.includes('연결 코드가 맞지 않거나 만료되었어요'));
+  await setInputValue(proj.win, proj.container.querySelector('#projector-pair-code'), code);
+  await act(async () => { proj.container.querySelector('#projector-pair').dispatchEvent(new proj.win.Event('submit', { bubbles: true, cancelable: true })); });
+  await waitFor(() => proj.container.querySelector('[data-projector-capability="true"]') !== null && proj.container.textContent.includes('함께 참여해 주세요'));
+  assert.ok(proj.container.textContent.includes('DEMO00'));
+  assert.ok(proj.container.textContent.includes('PREVIEW DEMO'));
+  assert.doesNotMatch(proj.container.textContent, /미리보기 체험자|모의 참여자 0/);
+  const stored = JSON.parse(proj.win.sessionStorage.getItem('nsc006-projector-capability'));
+  assert.equal(stored.preview, true);
+});
