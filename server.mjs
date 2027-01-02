@@ -97,7 +97,7 @@ export function createServer({hostKey=token(),baseUrl='http://127.0.0.1:3000',cl
   });
   return {simulated,submittedCount:r.submissions.size};
  }
- const server=http.createServer(async(req,res)=>{try{
+ const server=http.createServer(async(req,res)=>{res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');try{
   let syntheticSubject;
   if(syntheticIapBoundary){
    try{syntheticSubject=syntheticIapBoundary.verifyRequest(req,server.address());}catch{err('UNAUTHENTICATED','합성 접근 검증에 실패했습니다.',401);}

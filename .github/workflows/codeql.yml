@@ -1,0 +1,34 @@
+name: codeql
+# Free static security analysis. Results are not uploaded to the Security tab (upload: never);
+# the job prints only rule ids and counts, and fails on any error-level finding.
+on:
+  push:
+    branches: ['dev/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: '/language:javascript-typescript'
+          upload: never
+          output: sarif-results
+      - name: Summarize findings
+        run: |
+          node -e '
+          const fs=require("fs"),p=require("path");
+          const dir="sarif-results";let all=[];
+          for(const f of fs.readdirSync(dir))if(f.endsWith(".sarif")){const s=JSON.parse(fs.readFileSync(p.join(dir,f)));for(const r of s.runs){const rules=Object.fromEntries((r.tool.driver.rules||[]).map(x=>[x.id,x]));for(const res of r.results||[])all.push({rule:res.ruleId,level:res.level||rules[res.ruleId]?.defaultConfiguration?.level||"warning",file:res.locations?.[0]?.physicalLocation?.artifactLocation?.uri})}}
+          const by={};for(const x of all){const k=x.level+" "+x.rule;by[k]=(by[k]||[]);by[k].push(x.file)}
+          for(const [k,v] of Object.entries(by))console.log(k+": "+v.length+" ("+[...new Set(v)].slice(0,5).join(", ")+")");
+          console.log("total findings: "+all.length);
+          if(all.some(x=>x.level==="error"))process.exit(1);'
