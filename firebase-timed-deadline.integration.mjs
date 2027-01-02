@@ -158,9 +158,10 @@ if (process.argv.includes('--worker')) {
     const revealed=await req(a,commandPath,'POST',{action:'reveal',roundId:rid,expectedRevision:closed.data.revision});
     assert.equal(revealed.status,200);
     assert.equal(revealed.data.round.reveal.aggregate.submitted,80);
-    assert.equal(revealed.data.round.reveal.aggregate.pass,10);
-    assert.equal(revealed.data.round.reveal.aggregate.absent,20);
-    assert.equal(revealed.data.round.reveal.aggregate.counts.B01,70);
+    // v0.5.9 small-group rule: 70 on one tile is a single row, so pass/absent/counts stay hidden.
+    assert.equal(revealed.data.round.reveal.aggregate.privacySuppressed,true);
+    assert.equal(revealed.data.round.reveal.aggregate.counts,undefined);
+    assert.equal(revealed.data.round.reveal.aggregate.pass,undefined);
     const next=await req(b,commandPath,'POST',{action:'next',roundId:rid,expectedRevision:revealed.data.revision});
     assert.equal(next.status,200);assert.notEqual(next.data.round.rid,rid);
     assert.equal(next.data.round.submittedCount,0);

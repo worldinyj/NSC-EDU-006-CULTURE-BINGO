@@ -34,7 +34,8 @@
     "content:review-queue": "node content-review-queue.mjs",
     "staging:runtime-smoke": "node staging-runtime-smoke.mjs",
     "staging:lifecycle-smoke": "node staging-lifecycle-smoke.mjs",
-    "content:expert-worksheet": "node expert-review-worksheet.mjs"
+    "content:expert-worksheet": "node expert-review-worksheet.mjs",
+    "test:projector-emulator": "firebase emulators:exec --only auth,firestore --project demo-nsc-edu-006 \"node --test firebase-projector-emulator.integration.mjs\""
   },
   "dependencies": {
     "esbuild": "0.28.2",

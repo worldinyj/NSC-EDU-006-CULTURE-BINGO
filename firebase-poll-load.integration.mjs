@@ -168,7 +168,8 @@ if (process.argv.includes('--worker')) {
     const st=await req(c,'/sessions/'+sid+'/state');
     assert.equal(st.status,200);assert.equal(st.data.participants,100);
     assert.equal(st.data.phase,'ROUND_REVEALED');
-    assert.equal(st.data.round.reveal.aggregate.counts.B01,100);
+    assert.equal(st.data.round.reveal.aggregate.privacySuppressed,true); // single row: hidden (v0.5.9)
+    assert.equal(st.data.round.reveal.aggregate.counts,undefined);
     assert.equal(st.data.round.reveal.aggregate.submitted,100);
     console.info('Cross-process recovery, sustained polling, receipt and reveal: PASS');
   });

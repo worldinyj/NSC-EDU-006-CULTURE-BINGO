@@ -121,5 +121,8 @@ test('FULL Firebase Auth + Firestore Emulator integration: deny-all rules, concu
   assert.equal(stAfter.phase, 'ROUND_CLOSED');
   const rev = await req(`/sessions/${sid}/command`, 'POST', { action: 'reveal', expectedRevision: stAfter.revision, roundId: rid }, host1.idToken);
   assert.equal(rev.status, 200);
-  assert.equal(rev.x.round.reveal.aggregate.counts.B01, 10);
+  // v0.5.9 small-group rule: 10 selections on one tile is a single row (<2 rows), so the distribution stays hidden.
+  assert.equal(rev.x.round.reveal.aggregate.submitted, 10);
+  assert.equal(rev.x.round.reveal.aggregate.privacySuppressed, true);
+  assert.equal(rev.x.round.reveal.aggregate.counts, undefined);
 });

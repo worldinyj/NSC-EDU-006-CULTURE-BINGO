@@ -120,7 +120,8 @@ if (process.argv.includes('--worker')) {
     assert.equal(closed.status,200);
     const revealed=await req(b,'/sessions/'+sid+'/command','POST',{action:'reveal',expectedRevision:closed.data.revision,roundId:rid});
     assert.equal(revealed.status,200);
-    assert.equal(revealed.data.round.reveal.aggregate.counts.B01,100);
+    assert.equal(revealed.data.round.reveal.aggregate.privacySuppressed,true); // single row: hidden (v0.5.9)
+    assert.equal(revealed.data.round.reveal.aggregate.counts,undefined);
     assert.equal(revealed.data.round.reveal.aggregate.submitted,100);
     console.info('Cross-process recovery, exact roster, immutable submission and reveal: PASS');
   });

@@ -138,5 +138,7 @@ test('Firebase local emulator 100-client concurrency: transactions, deadlines, r
   assert.equal(stAfter.phase, 'ROUND_CLOSED');
   const rev = await req(`/sessions/${sid}/command`, 'POST', { action: 'reveal', expectedRevision: stAfter.revision, roundId: rid }, host1.idToken);
   assert.equal(rev.status, 200);
-  assert.equal(rev.x.round.reveal.aggregate.counts.B01, 100);
+  assert.equal(rev.x.round.reveal.aggregate.submitted, 100);
+  assert.equal(rev.x.round.reveal.aggregate.privacySuppressed, true); // single row: hidden (v0.5.9)
+  assert.equal(rev.x.round.reveal.aggregate.counts, undefined);
 });

@@ -116,3 +116,13 @@ build PASS, lint(tsc) PASS, `npm test` 287/287, 인수 실행기 local 287 accep
 - 강사 탭에서 게임 시작 → 프로젝터 탭에 ROUND 1/8, 상황 문장, 타이머(60초 기본에서 카운트다운), 0/6 응답만 표시되고 정답·분포는 없음.
 - 발견: 연결 코드 칸의 `autocomplete="one-time-code"` 때문에 브라우저 확장(비밀번호 관리자류) 오버레이가 떠서 입력을 가렸다. 로그인 코드가 아니므로 `autocomplete="off"`로 바꾸고 테스트를 추가했다.
 - 실제 휴대폰·물리 프로젝터·교육장망은 여전히 not_run.
+
+---
+
+# v0.5.14-dev 실제 Firebase Emulator 점검 (2027-01-02)
+
+- 환경: 클라우드 작업 공간, OpenJDK 21.0.13, firebase-tools 15.39.0(작업 공간 전용 설치, 저장소 의존성 아님; 16.x는 Java 25 이상 요구), 프로젝트 ID `demo-nsc-edu-006`, 합성 계정만 사용.
+- 실제 Auth + Firestore Emulator 통합 9/9 통과: auth, full, timed-deadline, multi-instance, classroom-rehearsal, poll-load, load(100명), client SDK, projector(신규).
+- 처음 돌렸을 때 5개 통합 테스트가 실패했다. 원인은 코드가 아니라 기대값이었다. 모두가 같은 칸(B01)을 고르는 시나리오라 v0.5.9 소규모 보호 규칙(항목 2개 이상, 항목별 3명 이상)에 따라 분포가 비공개가 되는데, 테스트가 이전처럼 `counts.B01`을 기대했다. 기대값을 `privacySuppressed: true`, `counts` 없음으로 바꿨다. 이 파일들은 `npm test` 대상이 아니라서 v0.5.9~v0.5.13 회귀에서 드러나지 않았다.
+- 신규 `firebase-projector-emulator.integration.mjs`(`npm run test:projector-emulator`): 실제 Firestore에 토큰·코드가 SHA-256 해시로만 저장되는지, 서버 두 대가 같은 코드를 동시에 쓰면 정확히 1번만 성공하는지, 읽기 전용 범위, 공개 전 정답·분포 미노출, 해지 후 두 토큰과 대기 코드 무효, 10분 만료를 확인한다.
+- 헤드리스 브라우저 E2E: not_run. Playwright 패키지는 설치했지만 이 환경이 Chromium 내려받기를 막고 있고 미리 설치된 브라우저도 없다. 대신 v0.5.13에서 사용자 Chrome으로 AI Studio 미리보기를 직접 확인했다.
